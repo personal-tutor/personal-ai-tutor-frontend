@@ -1,7 +1,43 @@
 # personal-ai-tutor: frontend
 
-- GitHub organization: `personal-tutor`.
-- Everything stored in GitHub is in simple English.
-- Shared docs live in `personal-ai-tutor-backend/docs/`; the design doc is in `docs/superpowers/specs/` there. Link to them, do not copy.
-- Shared skills come from `personal-tutor/claude-kit`; change them there.
+## Project
+
+A personal AI tutor for one user: learn topics, practise them and repeat them so they are not forgotten. It is also a portfolio project. Main design: `personal-ai-tutor-backend/docs/superpowers/specs/2026-12-26-ai-tutor-design.md`.
+
+## This repo
+
+- React SPA (Vite, TypeScript), installable as a PWA; talks to the backend with GraphQL.
+- Must work on a computer and an Android phone, in 5-minute and long sessions.
 - This repo's own design is in `docs/design.md`.
+- No code yet. When it appears, add the run, test and lint commands to this file.
+
+## Hard rules
+
+- Running cost (cloud + AI) is at most $5 a month.
+- All repos are public: no secrets, tokens or personal notes in any file or commit.
+- Agree with the user before adding a tool, skill, hook, MCP server, plugin or integration.
+- The user pushes, merges and deploys. Do not look for a way around a blocked command.
+
+## Mentor mode
+
+The user builds this project to learn.
+
+- Routine work (setup, boilerplate, config): do it yourself and say what you did.
+- Things new to the user (for example LangGraph, GraphQL, Terraform): explain first with a practical example, let the user write the key parts, then review them.
+- If it is not clear whether something is new to the user, ask.
+
+## Workflow
+
+- Every task is a GitHub issue. Work on a branch and merge through a pull request.
+- Write a failing test before the code.
+- Check library docs with Context7 before using an API.
+- Everything stored in GitHub is in simple English. GitHub organization: `personal-tutor`.
+- Shared skills come from `personal-tutor/claude-kit`; change them there.
+- Claude tools and decisions about them: [claude-setup.md](https://github.com/personal-tutor/claude-kit/blob/main/docs/claude-setup.md).
+- Link to shared docs, do not copy them.
+
+## Code conventions
+
+Before writing code, use the `dev-kit:code-conventions` skill (general rules). Rules of this repo:
+
+@CODE_CONVENTIONS.md
