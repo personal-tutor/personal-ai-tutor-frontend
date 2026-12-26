@@ -1,6 +1,6 @@
 # Frontend code conventions
 
-Read the [general conventions](https://github.com/personal-tutor/personal-ai-tutor-backend/blob/main/docs/general-conventions.md) first. Tool choices are confirmed in the skeleton task (#1).
+Read the [general conventions](https://github.com/personal-tutor/claude-kit/blob/main/skills/code-conventions/SKILL.md) first. Tool choices are confirmed in the skeleton task (#1).
 
 ## TypeScript and React
 
