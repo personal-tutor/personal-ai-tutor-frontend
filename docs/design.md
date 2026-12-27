@@ -1,6 +1,6 @@
 # Frontend design
 
-The product and the architecture are described in the [main design](https://github.com/personal-tutor/personal-ai-tutor-backend/blob/main/docs/superpowers/specs/2026-12-26-ai-tutor-design.md). This file holds what concerns only the frontend.
+The product and the architecture are described in the [main design](https://github.com/personal-tutor/claude-kit/blob/main/docs/product/ai-tutor-design.md). This file holds what concerns only the frontend.
 
 ## Stack
 
