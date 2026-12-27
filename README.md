@@ -16,13 +16,13 @@ It is made for a computer and a phone, for both short (5 minute) and long sessio
 ## Docs
 
 - [Frontend design](docs/design.md)
-- [Main design](https://github.com/personal-tutor/personal-ai-tutor-backend/blob/main/docs/superpowers/specs/2026-12-26-ai-tutor-design.md): product and architecture
+- [Main design](https://github.com/personal-tutor/claude-kit/blob/main/docs/product/ai-tutor-design.md): product and architecture
 
 ## Repositories
 
 | Repository | What it holds |
 |---|---|
-| [backend](https://github.com/personal-tutor/personal-ai-tutor-backend) | API, AI service, main design |
+| [backend](https://github.com/personal-tutor/personal-ai-tutor-backend) | API and AI service |
 | frontend (this one) | Web app |
 | [infrastructure](https://github.com/personal-tutor/personal-ai-tutor-infrastructure) | Cloud setup |
 | [claude-kit](https://github.com/personal-tutor/claude-kit) | Shared Claude Code skills and settings |
