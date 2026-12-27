@@ -10,6 +10,7 @@ A personal AI tutor for one user: learn topics, practise them and repeat them so
 - Must work on a computer and an Android phone, in 5-minute and long sessions.
 - This repo's own design is in `docs/design.md`.
 - No code yet. When it appears, add the run, test and lint commands to this file.
+- Git hooks: run `lefthook install` once per clone. Setup: [claude-setup.md](https://github.com/personal-tutor/claude-kit/blob/main/docs/claude-setup.md#git-hooks).
 
 ## Hard rules
 
