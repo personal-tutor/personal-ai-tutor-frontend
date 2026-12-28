@@ -18,5 +18,6 @@ Read the [general conventions](https://github.com/personal-tutor/claude-kit/blob
 - Mobile first; check a phone and a desktop width.
 - Semantic HTML, keyboard access, visible focus, labels on inputs, WCAG AA contrast.
 - Colors, spacing and fonts come from shared tokens.
+- Colors are CSS variables from the theme file (`docs/design.md`); no hex values in components.
 - Sanitize any HTML or Markdown from AI before showing it.
 - Load heavy parts (Mermaid, code editor) only when needed.
