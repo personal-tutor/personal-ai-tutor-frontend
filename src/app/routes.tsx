@@ -6,10 +6,10 @@ import { ProgressPage } from '@/features/progress/ProgressPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { TodayPage } from '@/features/today/TodayPage';
 import { TopicsPage } from '@/features/topics/TopicsPage';
-import { AppShell } from './AppShell';
-import { ErrorPage } from './ErrorPage';
-import { NotFoundPage } from './NotFoundPage';
-import { sections, type SectionPath } from './sections';
+import { AppShell } from './shell/AppShell';
+import { ErrorPage } from './pages/ErrorPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { sections, type SectionPath } from './shell/sections';
 
 const sectionPages: Record<SectionPath, ReactNode> = {
   '/': <TodayPage status={<HealthStatus />} />,

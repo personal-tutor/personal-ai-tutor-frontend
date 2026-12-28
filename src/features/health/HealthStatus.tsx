@@ -1,5 +1,5 @@
 import { useQuery } from 'urql';
-import { HealthQuery } from './health';
+import { HealthQuery } from './healthQuery';
 import styles from './HealthStatus.module.css';
 
 const TEXT = {
