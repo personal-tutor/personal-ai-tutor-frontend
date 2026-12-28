@@ -1,3 +1,4 @@
+import { paths } from '@/shared/routing/paths';
 import type { ReactNode } from 'react';
 import type { RouteObject } from 'react-router';
 import { HealthStatus } from '@/features/health/HealthStatus';
@@ -12,10 +13,10 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { sections, type SectionPath } from './shell/sections';
 
 const sectionPages: Record<SectionPath, ReactNode> = {
-  '/': <TodayPage status={<HealthStatus />} />,
-  '/topics': <TopicsPage />,
-  '/library': <LibraryPage />,
-  '/progress': <ProgressPage />,
+  [paths.today]: <TodayPage status={<HealthStatus />} />,
+  [paths.topics]: <TopicsPage />,
+  [paths.library]: <LibraryPage />,
+  [paths.progress]: <ProgressPage />,
 };
 
 export const routes: RouteObject[] = [
@@ -31,7 +32,7 @@ export const routes: RouteObject[] = [
             element: sectionPages[path],
             handle: { title: label },
           })),
-          { path: '/settings', element: <SettingsPage />, handle: { title: 'Налаштування' } },
+          { path: paths.settings, element: <SettingsPage />, handle: { title: 'Налаштування' } },
           { path: '*', element: <NotFoundPage />, handle: { title: 'Сторінку не знайдено' } },
         ],
       },

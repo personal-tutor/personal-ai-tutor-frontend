@@ -1,3 +1,4 @@
+import { paths } from '@/shared/routing/paths';
 import { Settings } from 'lucide-react';
 import { Link, Outlet, useMatches } from 'react-router';
 import styles from './AppShell.module.css';
@@ -24,7 +25,7 @@ export function AppShell() {
       </a>
       <header className={styles.header}>
         <h1 className={styles.title}>{title}</h1>
-        <Link className={styles.settings} to="/settings" aria-label="Налаштування">
+        <Link className={styles.settings} to={paths.settings} aria-label="Налаштування">
           <Settings aria-hidden="true" />
         </Link>
       </header>
