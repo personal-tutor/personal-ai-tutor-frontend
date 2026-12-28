@@ -16,6 +16,7 @@ It is made for a computer and a phone, for both short (5 minute) and long sessio
 ## Docs
 
 - [Frontend design](docs/design.md)
+- [UI design in Figma](https://www.figma.com/design/4y00WjfJAeESCkqpSwQy6o): screens, components and a clickable prototype
 - [Main design](https://github.com/personal-tutor/claude-kit/blob/main/docs/product/ai-tutor-design.md): product and architecture
 
 ## Repositories
