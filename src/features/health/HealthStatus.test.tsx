@@ -48,7 +48,7 @@ describe('HealthStatus', () => {
     ['the answer is an HTML page', () => HttpResponse.html('<h1>Sign in</h1>')],
     [
       'the status is not ok',
-      () => HttpResponse.json({ data: { health: { __typename: 'Health', status: 'down' } } }),
+      () => HttpResponse.json({ data: { health: { __typename: 'HealthStatus', status: 'down' } } }),
     ],
   ])('shows an error with a retry button when %s', async (_case, answer) => {
     server.use(api.query('Health', answer));
@@ -84,7 +84,8 @@ describe('HealthStatus', () => {
     server.use(
       api.query(
         'Health',
-        () => HttpResponse.json({ data: { health: { __typename: 'Health', status: 'down' } } }),
+        () =>
+          HttpResponse.json({ data: { health: { __typename: 'HealthStatus', status: 'down' } } }),
         { once: true },
       ),
     );

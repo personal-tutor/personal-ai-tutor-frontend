@@ -1,8 +1,12 @@
-# Temporary copy. Replace with the backend schema.gql (personal-ai-tutor-backend#2).
-type Health {
+# Copy of schema.gql of personal-ai-tutor-backend. Do not edit by hand.
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type HealthStatus {
   status: String!
 }
 
 type Query {
-  health: Health!
+  health: HealthStatus!
 }
