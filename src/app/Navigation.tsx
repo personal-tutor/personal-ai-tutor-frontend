@@ -1,3 +1,4 @@
+import { Settings } from 'lucide-react';
 import { NavLink } from 'react-router';
 import styles from './Navigation.module.css';
 import { sections } from './sections';
@@ -14,6 +15,13 @@ export function Navigation() {
             </NavLink>
           </li>
         ))}
+        {/* On a phone settings open from the top bar, so CSS hides this item there. */}
+        <li className={styles.settings}>
+          <NavLink className={styles.link} to="/settings">
+            <Settings aria-hidden="true" />
+            <span>Налаштування</span>
+          </NavLink>
+        </li>
       </ul>
     </nav>
   );

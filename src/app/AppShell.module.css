@@ -67,7 +67,11 @@
   .shell {
     grid-template:
       'navigation header' auto
-      'navigation content' 1fr / 6rem minmax(0, 1fr);
+      'navigation content' 1fr / 7.5rem minmax(0, 1fr);
+  }
+
+  .settings {
+    display: none;
   }
 
   .navigation {

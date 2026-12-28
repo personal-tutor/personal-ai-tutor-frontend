@@ -22,14 +22,14 @@ function navigation() {
 }
 
 describe('navigation', () => {
-  it('shows the four sections', () => {
+  it('shows the four sections and then settings', () => {
     openAt('/');
 
     const names = navigation()
       .getAllByRole('link')
       .map((link) => link.textContent);
 
-    expect(names).toEqual(['Сьогодні', 'Теми', 'Бібліотека', 'Прогрес']);
+    expect(names).toEqual(['Сьогодні', 'Теми', 'Бібліотека', 'Прогрес', 'Налаштування']);
   });
 
   it.each(['/topics', '/topics/'])('marks only the section of the address %s', (path) => {
@@ -50,10 +50,14 @@ describe('navigation', () => {
     expect(await screen.findByRole('heading', { name: 'Бібліотека' })).toBeVisible();
   });
 
-  it('opens settings from the top bar', async () => {
+  // CSS shows one of the two links: the top bar on a phone, the menu on a wider screen.
+  it.each([
+    ['the top bar', 'banner'],
+    ['the navigation', 'navigation'],
+  ])('opens settings from %s', async (_place, role) => {
     const user = openAt('/');
 
-    await user.click(screen.getByRole('link', { name: 'Налаштування' }));
+    await user.click(within(screen.getByRole(role)).getByRole('link', { name: 'Налаштування' }));
 
     expect(await screen.findByRole('heading', { name: 'Налаштування' })).toBeVisible();
   });

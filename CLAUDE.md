@@ -9,7 +9,9 @@ A personal AI tutor for one user: learn topics, practise them and repeat them so
 - React SPA (Vite, TypeScript), installable as a PWA; talks to the backend with GraphQL.
 - Must work on a computer and an Android phone, in 5-minute and long sessions.
 - This repo's own design is in `docs/design.md`.
-- No code yet. When it appears, add the run, test and lint commands to this file.
+- Run: `pnpm dev` (backend on port 3000) or `pnpm dev:mock` (mocked API).
+- Check: `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm build`.
+- After a change of `schema.gql` or a query: `pnpm codegen`, and commit `src/gql/`.
 - Git hooks: run `lefthook install` once per clone. Setup: [claude-setup.md](https://github.com/personal-tutor/claude-kit/blob/main/docs/claude-setup.md#git-hooks).
 
 ## Hard rules
