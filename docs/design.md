@@ -26,7 +26,7 @@ The built SPA is served by the same Cloud Run service as Nest.js. Access is cont
 
 # UI and UX
 
-**Status:** draft. The screens of step A are generated in Stitch (project "Personal AI Tutor: learning core") and reviewed; the theme is chosen. Step B, desktop and the exercise sketches of stage 2 are generated and reviewed too. Nothing is tried in code yet.
+**Status:** the screens of step A and step B, desktop and the exercise sketches of stage 2 are designed in [Figma](https://www.figma.com/design/4y00WjfJAeESCkqpSwQy6o) (see [Design file](#design-file)); the theme is chosen.
 
 ## Principles
 
@@ -53,11 +53,17 @@ All colours are CSS variables in one theme file. Components use the variables on
   --color-text-muted: light-dark(#665c4e, #b5aa99);
   --color-primary: light-dark(#2f4a7a, #9db8ec);
   --color-on-primary: light-dark(#ffffff, #1a1714);
-  --color-primary-soft: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+  --color-primary-soft: light-dark(#dce6fa, #2a3550);
 
   --color-learned: light-dark(#1f7a4d, #6fcf97);
   --color-fading: light-dark(#8a5a00, #e8b04b);
   --color-gap: light-dark(#b3382c, #ff8a7a);
+
+  /* Add to the theme file with the first component that uses them. */
+  --color-learned-soft: color-mix(in srgb, var(--color-learned) 12%, var(--color-surface));
+  --color-fading-soft: color-mix(in srgb, var(--color-fading) 12%, var(--color-surface));
+  --color-gap-soft: color-mix(in srgb, var(--color-gap) 12%, var(--color-surface));
+  --color-scrim: light-dark(rgb(43 38 32 / 40%), rgb(0 0 0 / 60%));
 }
 
 /* A manual choice, if a switch is added later. Without it the system setting wins. */
@@ -77,6 +83,7 @@ Text and state colours have a contrast of at least 4.5:1 on background and surfa
 - **Type scale:** 14, 16, 18, 22, 28 px. Body text is at least 16 px; summaries 18 px with line height 1.6 and at most 70 characters in a line.
 - **Spacing:** steps of 4 px. **Corners:** 8 px for controls, 12 px for panels.
 - **Memory state:** colour, icon and word together, never colour alone.
+- **Icons:** Material Symbols Outlined. How they get into the code (a new package) is not decided yet.
 
 ## Layout and navigation
 
@@ -86,7 +93,7 @@ Text and state colours have a contrast of at least 4.5:1 on background and surfa
 | 600 to 1023 px | side rail  | one column, centred                         |
 | From 1024 px   | side menu  | two columns where useful (summary and chat) |
 
-Four sections: **Сьогодні** (start), **Теми**, **Бібліотека**, **Прогрес**. Settings open from an icon at the top. The bar is hidden during an exercise, so that the screen has one task.
+Four sections: **Сьогодні** (start), **Теми**, **Бібліотека**, **Прогрес**. Settings open from an icon at the top; in the side rail and the side menu, from its last item. The bar is hidden during an exercise, so that the screen has one task.
 
 ## App map
 
@@ -95,10 +102,10 @@ The map shows where later features go, so that the navigation does not change. S
 | Place      | Step A                                     | Later                                                                                 |
 | ---------- | ------------------------------------------ | ------------------------------------------------------------------------------------- |
 | Сьогодні   | repetition, next subtopic                  | weekly summary card (stage 2)                                                         |
-| Теми       | list, plan, subtopic, chat                 | sessions and study notes of a topic (step B), branches (v1.1)                         |
+| Теми       | list, plan, subtopic, chat, archive        | sessions and study notes of a topic (step B), branches (v1.1)                         |
 | Бібліотека | mistakes, saved exercises                  | all sessions with search (step B), summaries to download (step B), podcasts (stage 3) |
 | Прогрес    | repeated this week, topics by memory state | topic map (step B), weekly summaries (stage 2)                                        |
-| Settings   | spend and limit                            | agent memory (step B), Telegram, language, career module switch (stage 4)             |
+| Settings   | spend and limit, colour theme              | agent memory (step B), Telegram, language, career module switch (stage 4)             |
 
 A session belongs to a topic, so there is no separate section for chats. The career module gets its own section only when it is on.
 
@@ -127,12 +134,16 @@ New exercise types (code, diagram, open answer, case) use the same frame as a qu
 
 A list of topics: name, progress (passed subtopics of all), memory state, status. Button "Нова тема".
 
+**Archive:** "Архів тем (N)" under the list opens the archived topics. They take no part in repetition; "Повернути з архіву" brings a topic back.
+
 ### New topic
 
-1. Name, optional links and pasted text.
+1. Name, optional links and pasted text. PDF files from step B ("Додати PDF").
 2. Search in progress: the current step is shown; the user can leave and come back.
 3. Sources (tick or untick) and the plan by sections: remove, add, reorder. Reordering works with "up" and "down" buttons, always visible; dragging is added on a wide screen only.
 4. "Затвердити план". Nothing is generated before this.
+
+**Starting test (step B):** before the plan, the app offers a short test ("Пройти тест" or "Пропустити"). The plan then names the subtopics the user already knows; the user removes or keeps them.
 
 ### Topic
 
@@ -147,7 +158,7 @@ The plan by sections, each subtopic with its state: not started, generating, rea
 
 ### Бібліотека
 
-Two tabs.
+Two tabs in step A; step B adds "Сесії" and "Конспекти".
 
 - **Помилки:** open mistakes first, then closed ones. Each shows the question, the subtopic and what is left to close it. One main button, "Повторити помилки (N)", N is at most 10. A tap on a mistake opens that one exercise; each has "Обговорити".
 - **Збережене:** saved exercises with a filter by topic. Actions: open, "Обговорити", remove from saved.
@@ -159,6 +170,8 @@ Exercises repeated in the last 7 days, and topics grouped by memory state. The c
 ### Settings
 
 The spend of this month against the limit, for example "$1.20 із $5".
+
+**Theme:** "Як у системі" (default), "Світла", "Темна".
 
 ## Step B: sessions, memory, topic map
 
@@ -174,6 +187,7 @@ The data and the behaviour are in [topics and sessions](https://github.com/perso
 - **Study notes:** "Читати" opens the topic document as a reading page, like a summary.
 - **Desktop session:** three columns: menu, session list, chat.
 - **Search across sessions:** a third tab "Сесії" in Бібліотека.
+- **Study notes to download:** a fourth tab "Конспекти" in Бібліотека: the document of each topic and a summary of the open mistakes.
 - **Memory:** notes about a topic are in the "Нотатки" tab, notes about the user are in Settings. Each note can be edited and deleted.
 - **Topic map:** a list of topics and subtopics with their memory state, opened from Прогрес. No graph drawing.
 
@@ -194,6 +208,7 @@ Every data view has loading, empty and error states.
 | Generating            | the step and that it is safe to leave                  |
 | Generation failed     | the reason and "Спробувати ще раз"                     |
 | Monthly limit reached | what is paused (generation, chat) and what still works |
+| Hard limit reached    | the app is stopped and where to check the spend        |
 | Sign-in session ended | "Увійти знову", keeping the current screen             |
 | No network            | a clear message; step A does not work offline          |
 
@@ -209,6 +224,10 @@ Every data view has loading, empty and error states.
 
 Ukrainian with English technical terms. Buttons say what happens ("Затвердити план", not "Ок"). An action keeps one name everywhere. Messages do not apologise and do not blame.
 
-## Screen generation (Stitch)
+## Design file
 
-Stitch screens show how a screen should look. They are not the source of truth: colours come from the tokens above, and the top bar and navigation are shared components, the same on every screen. The top bar has the title on the left and no logo; the active navigation item has a `--color-primary-soft` background.
+The screens are in [Figma](https://www.figma.com/design/4y00WjfJAeESCkqpSwQy6o). Pages: the style guide, the components, the phone screens with a clickable prototype, the states, desktop and tablet, and the dark theme.
+
+The file shows how a screen should look. It is not the source of truth for values: colours come from the tokens above, and the Figma variables have the same names as the CSS variables. A change of a token is made in both places.
+
+The first screens were generated in Stitch. They are not updated any more.
