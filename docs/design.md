@@ -26,7 +26,7 @@ The built SPA is served by the same Cloud Run service as Nest.js. Access is cont
 
 # UI and UX
 
-**Status:** draft. The screens of step A are generated in Stitch (project "Personal AI Tutor: learning core") and reviewed; the theme is chosen. Nothing is tried in code yet.
+**Status:** draft. The screens of step A are generated in Stitch (project "Personal AI Tutor: learning core") and reviewed; the theme is chosen. Step B, desktop and the exercise sketches of stage 2 are generated and reviewed too. Nothing is tried in code yet.
 
 ## Principles
 
@@ -90,7 +90,7 @@ Four sections: **Сьогодні** (start), **Теми**, **Бібліотек�
 
 ## App map
 
-The map shows where later features go, so that the navigation does not change. Only step A is designed in detail.
+The map shows where later features go, so that the navigation does not change. Step A and step B are designed.
 
 | Place      | Step A                                     | Later                                                                                 |
 | ---------- | ------------------------------------------ | ------------------------------------------------------------------------------------- |
@@ -119,6 +119,7 @@ New exercise types (code, diagram, open answer, case) use the same frame as a qu
 - A menu holds edit, delete and regenerate. Delete asks to confirm.
 - **Quiz:** options are large buttons. The first wrong choice is marked and the hint appears. After the second wrong choice the correct answer, the explanation and the documentation link appear. "Далі" moves on; the screen never moves on by itself.
 - **Card:** the question stays at the top, the answer appears under it. "Показати відповідь", then "Не знаю", "Важко", "Знаю" at the bottom, under the thumb.
+- **Open answer and case (stage 2):** the agent gives feedback: what is right, what is missing and a documentation link. It suggests "Не знаю", "Важко" or "Знаю"; that button is already selected, and the user confirms or changes it with one tap.
 - **Keyboard:** 1 to 4 choose, Space shows the answer, Enter continues, Esc closes.
 - Closing in the middle keeps finished exercises; the current one is not saved.
 
@@ -135,12 +136,13 @@ A list of topics: name, progress (passed subtopics of all), memory state, status
 
 ### Topic
 
-The plan by sections, each subtopic with its state: not started, generating, ready, passed, fading. The next subtopic is highlighted and marked "Далі". A main button at the bottom, "Вчити: <subtopic>", opens it. Menu: archive, delete (with a warning).
+The plan by sections, each subtopic with its state: not started, generating, ready, passed, fading. The next subtopic is highlighted and marked "Далі". A main button at the bottom, "Вчити: <subtopic>", opens it. Menu: "Редагувати план" (the approval screen with a "Зберегти" button; removing a passed subtopic warns first; if the sources of the topic do not cover a new subtopic, the agent looks for more official documentation and the user confirms it before generation), archive, delete (with a warning).
 
 ### Subtopic
 
 - Summary with diagrams, examples and source links. A wide diagram or code block scrolls inside itself, not the page.
 - Button "Пройти квіз".
+- **Not generated yet** (the user opened a subtopic ahead of the queue): opening it generates nothing. The screen says so and has the button "Згенерувати зараз", so a wrong tap costs nothing. The usual queue (current and next) does not change. When the monthly limit is reached, the button is off and the screen says why.
 - **Chat:** opens from an icon in the top bar, so nothing covers the text. It is a bottom sheet on a phone, a right column on a wide screen. An answer shows its source and has "Додати в конспект" and "Зробити вправу". An answer from the model's own knowledge is marked.
 
 ### Бібліотека
@@ -157,6 +159,28 @@ Exercises repeated in the last 7 days, and topics grouped by memory state. The c
 ### Settings
 
 The spend of this month against the limit, for example "$1.20 із $5".
+
+## Step B: sessions, memory, topic map
+
+The data and the behaviour are in [topics and sessions](https://github.com/personal-tutor/claude-kit/blob/main/docs/product/topics-sessions-design.md).
+
+- **Topic page** gets three tabs: "План" (default, with the "Вчити" button), "Сесії", "Нотатки".
+- **Session list:** a card for each session with title, subtopics, weak spots and date. Search field on top, "Нова сесія" at the bottom.
+- **Session chat:** full screen. The top bar has a menu, on a phone and on a computer: the answer mode, "Редагувати картку" (a bottom sheet) and "Видалити сесію".
+- **Answer mode:** "З перевірочним запитанням" (default), "Лише відповідь", "Поясни мені".
+- **Sources in answers:** a topic source, official documentation (marked, with "Додати в джерела") or the model's own knowledge (marked).
+- **Offers in the chat** use one card with two buttons, for example "Додати підтему в план". After "no" it is not asked again. Version 1.1 uses the same card for a branch, a new topic and a topic link. A branch is a new session, not a new subtopic, so its card says "Це вже про Store. Обговорити в окремій сесії?" with "Нова сесія" and "Ні, тут".
+- **Delete a session:** asks to confirm and says that notes and cards made from it stay.
+- **Study notes:** "Читати" opens the topic document as a reading page, like a summary.
+- **Desktop session:** three columns: menu, session list, chat.
+- **Search across sessions:** a third tab "Сесії" in Бібліотека.
+- **Memory:** notes about a topic are in the "Нотатки" tab, notes about the user are in Settings. Each note can be edited and deleted.
+- **Topic map:** a list of topics and subtopics with their memory state, opened from Прогрес. No graph drawing.
+
+## Desktop
+
+- From 1024 px: side menu. A summary and its chat are two columns, and the chat column can be closed.
+- An exercise is one narrow centred column without the menu, with key hints (1 to 4, Space, Enter, Esc).
 
 ## States
 
