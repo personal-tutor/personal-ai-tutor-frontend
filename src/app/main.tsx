@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import '@/shared/styles/fonts';
 import '@/shared/styles/theme.css';
 import '@/shared/styles/base.css';
+import { IS_MOCK } from '@/shared/config/env';
 import { App } from './App';
 
 const root = document.getElementById('root');
@@ -11,7 +12,7 @@ if (!root) {
 }
 
 // `pnpm dev:mock` answers API calls in the browser. The production build drops this block.
-if (import.meta.env.MODE === 'mock') {
+if (IS_MOCK) {
   const { worker } = await import('@/mocks/browser');
   await worker.start({ onUnhandledFrame: 'bypass' });
 }

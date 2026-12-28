@@ -46,5 +46,18 @@ export default defineConfig(
     },
   },
   featureBoundaries,
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/shared/config/env.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "MemberExpression[object.type='MetaProperty'][property.name='env']",
+          message: 'Read environment variables in shared/config/env.ts only.',
+        },
+      ],
+    },
+  },
   prettier,
 );
