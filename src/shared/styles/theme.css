@@ -1,0 +1,48 @@
+/* "Папір" theme. The only file that may contain hex colors. Source: docs/design.md */
+:root {
+  color-scheme: light dark;
+
+  --color-bg: light-dark(#f7f2e8, #1a1714);
+  --color-surface: light-dark(#fffcf5, #24201b);
+  --color-border: light-dark(#e5ddcb, #38322b);
+  --color-text: light-dark(#2b2620, #ede6da);
+  --color-text-muted: light-dark(#665c4e, #b5aa99);
+  --color-primary: light-dark(#2f4a7a, #9db8ec);
+  --color-on-primary: light-dark(#fff, #1a1714);
+  --color-primary-soft: light-dark(#dce6fa, #2a3550);
+  --color-learned: light-dark(#1f7a4d, #6fcf97);
+  --color-fading: light-dark(#8a5a00, #e8b04b);
+  --color-gap: light-dark(#b3382c, #ff8a7a);
+
+  --font-ui: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-reading: 'Literata', serif;
+  --font-code: 'JetBrains Mono', monospace;
+
+  --text-14: 0.875rem;
+  --text-16: 1rem;
+  --text-18: 1.125rem;
+  --text-22: 1.375rem;
+  --text-28: 1.75rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --touch-target: 48px;
+}
+
+/* A manual choice, if a switch is added later. Without it the system setting wins. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

@@ -2,7 +2,7 @@
 
 The web app of a personal AI tutor: study a topic, practise it, and repeat it so it is not forgotten.
 
-**Status:** design approved, no code yet. Progress is tracked in the [issues](https://github.com/personal-tutor/personal-ai-tutor-frontend/issues).
+**Status:** the app skeleton is ready; the learning screens are not built yet. Progress is tracked in the [issues](https://github.com/personal-tutor/personal-ai-tutor-frontend/issues).
 
 ## Stack
 
@@ -12,6 +12,28 @@ The web app of a personal AI tutor: study a topic, practise it, and repeat it so
 - Mermaid for diagrams
 
 It is made for a computer and a phone, for both short (5 minute) and long sessions.
+
+## Run it
+
+You need Node.js 24 or newer. Enable pnpm once with `corepack enable pnpm` (on Windows this needs an administrator terminal).
+
+```bash
+pnpm install
+pnpm dev:mock   # without a backend: the browser answers the API calls
+pnpm dev        # with the backend on http://localhost:3000 (set API_URL to change it)
+```
+
+Open the address that the command prints, usually http://localhost:5173.
+
+| Command | What it does |
+|---|---|
+| `pnpm test` | run the tests (`pnpm test:watch` while you work) |
+| `pnpm lint` | ESLint, Stylelint and Prettier (`pnpm lint:fix` fixes what it can) |
+| `pnpm typecheck` | check the TypeScript types |
+| `pnpm build` | build the production files into `dist/` |
+| `pnpm codegen` | update the GraphQL types after a change of `schema.gql` or of a query |
+
+If the tests stop with "out of memory", run them one file at a time: `pnpm test --no-file-parallelism`.
 
 ## Docs
 

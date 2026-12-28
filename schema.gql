@@ -1,0 +1,13 @@
+# DO NOT EDIT: a copy of schema.gql of personal-ai-tutor-backend.
+# It describes the API. "pnpm codegen" makes the TypeScript types from it.
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type HealthStatus {
+  status: String!
+}
+
+type Query {
+  health: HealthStatus!
+}

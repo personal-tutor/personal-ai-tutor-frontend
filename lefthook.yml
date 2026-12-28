@@ -14,3 +14,6 @@ pre-commit:
   jobs:
     - name: gitleaks
       run: gitleaks git --pre-commit --staged --redact --verbose
+    - name: stylelint
+      glob: "*.css"
+      run: pnpm exec stylelint {staged_files}
