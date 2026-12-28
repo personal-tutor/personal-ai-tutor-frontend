@@ -22,6 +22,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+      # The most serious problems are checked first.
       - name: Generated GraphQL types match the schema
         run: |
           pnpm codegen
@@ -34,8 +35,10 @@ jobs:
           fi
       - name: Type check
         run: pnpm typecheck
-      - name: Lint and format
+      - name: Lint
         run: pnpm lint
+      - name: Format
+        run: pnpm format:check
 
   test:
     name: Tests
