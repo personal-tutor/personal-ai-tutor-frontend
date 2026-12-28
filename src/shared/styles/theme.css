@@ -9,7 +9,7 @@
   --color-text-muted: light-dark(#665c4e, #b5aa99);
   --color-primary: light-dark(#2f4a7a, #9db8ec);
   --color-on-primary: light-dark(#fff, #1a1714);
-  --color-primary-soft: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+  --color-primary-soft: light-dark(#dce6fa, #2a3550);
   --color-learned: light-dark(#1f7a4d, #6fcf97);
   --color-fading: light-dark(#8a5a00, #e8b04b);
   --color-gap: light-dark(#b3382c, #ff8a7a);
