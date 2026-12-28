@@ -2,12 +2,18 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
+import { Provider } from 'urql';
 import { describe, expect, it } from 'vitest';
+import { createClient } from '@/shared/api/client';
 import { routes } from './routes';
 
 function openAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(<RouterProvider router={router} />);
+  render(
+    <Provider value={createClient()}>
+      <RouterProvider router={router} />
+    </Provider>,
+  );
   return userEvent.setup();
 }
 

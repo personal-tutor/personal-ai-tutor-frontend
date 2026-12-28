@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { RouteObject } from 'react-router';
+import { HealthStatus } from '@/features/health/HealthStatus';
 import { LibraryPage } from '@/features/library/LibraryPage';
 import { ProgressPage } from '@/features/progress/ProgressPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
@@ -11,7 +12,7 @@ import { NotFoundPage } from './NotFoundPage';
 import { sections, type SectionPath } from './sections';
 
 const sectionPages: Record<SectionPath, ReactNode> = {
-  '/': <TodayPage />,
+  '/': <TodayPage status={<HealthStatus />} />,
   '/topics': <TopicsPage />,
   '/library': <LibraryPage />,
   '/progress': <ProgressPage />,
