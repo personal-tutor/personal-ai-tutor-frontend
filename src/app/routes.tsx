@@ -1,0 +1,39 @@
+import type { ReactNode } from 'react';
+import type { RouteObject } from 'react-router';
+import { LibraryPage } from '@/features/library/LibraryPage';
+import { ProgressPage } from '@/features/progress/ProgressPage';
+import { SettingsPage } from '@/features/settings/SettingsPage';
+import { TodayPage } from '@/features/today/TodayPage';
+import { TopicsPage } from '@/features/topics/TopicsPage';
+import { AppShell } from './AppShell';
+import { ErrorPage } from './ErrorPage';
+import { NotFoundPage } from './NotFoundPage';
+import { sections, type SectionPath } from './sections';
+
+const sectionPages: Record<SectionPath, ReactNode> = {
+  '/': <TodayPage />,
+  '/topics': <TopicsPage />,
+  '/library': <LibraryPage />,
+  '/progress': <ProgressPage />,
+};
+
+export const routes: RouteObject[] = [
+  {
+    element: <AppShell />,
+    children: [
+      {
+        // Errors of a page are caught here, so the navigation stays on the screen.
+        errorElement: <ErrorPage />,
+        children: [
+          ...sections.map(({ path, label }) => ({
+            path,
+            element: sectionPages[path],
+            handle: { title: label },
+          })),
+          { path: '/settings', element: <SettingsPage />, handle: { title: 'Налаштування' } },
+          { path: '*', element: <NotFoundPage />, handle: { title: 'Сторінку не знайдено' } },
+        ],
+      },
+    ],
+  },
+];

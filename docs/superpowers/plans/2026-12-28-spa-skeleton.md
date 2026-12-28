@@ -63,8 +63,8 @@
 ### Task 3: App shell, navigation and routes
 
 **Files:**
-- Create: `src/app/{App,AppShell,Navigation,ErrorBoundary,NotFoundPage}.tsx` with CSS Modules, `src/app/sections.ts`, `src/app/routes.tsx`, `src/features/{today,topics,library,progress,settings}/*Page.tsx`
-- Test: `src/app/routes.test.tsx`, `src/app/ErrorBoundary.test.tsx`
+- Create: `src/app/{App,AppShell,Navigation,ErrorPage,NotFoundPage}.tsx` with CSS Modules, `src/app/sections.ts`, `src/app/routes.tsx`, `src/features/{today,topics,library,progress,settings}/*Page.tsx`
+- Test: `src/app/routes.test.tsx`, `src/app/ErrorPage.test.tsx`
 
 **Interfaces:**
 - Produces: `sections: readonly { path: string; label: string; icon: LucideIcon }[]`; `routes: RouteObject[]`; `App(): JSX.Element`; `TodayPage(): JSX.Element`.
@@ -75,7 +75,7 @@
   - `opens a section with the keyboard`: tab to "Бібліотека", Enter, heading "Бібліотека".
   - `opens settings from the top bar`: link "Налаштування", heading "Налаштування".
   - `shows a not found page with a way back`: at `/nope`, heading "Сторінку не знайдено", link "На Сьогодні" with `href="/"`.
-  - `shows a fallback instead of a blank screen`: a child that throws gives role `alert`.
+  - `shows a fallback instead of a blank screen`: a route that throws shows role `alert` (route `errorElement`, because the data router catches render errors itself).
 - [ ] **Step 2:** Run `pnpm test`. Expected: FAIL, modules not found.
 - [ ] **Step 3:** Implement. One `Navigation`; CSS media queries at 600 px and 1024 px. A skip link to the content.
 - [ ] **Step 4:** Run `pnpm test && pnpm lint && pnpm typecheck`. Expected: PASS.

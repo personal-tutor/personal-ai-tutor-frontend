@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import '@/shared/styles/fonts';
 import '@/shared/styles/theme.css';
 import '@/shared/styles/base.css';
+import { App } from './App';
 
 const root = document.getElementById('root');
 if (!root) {
@@ -11,6 +12,6 @@ if (!root) {
 
 createRoot(root).render(
   <StrictMode>
-    <p>AI Tutor</p>
+    <App />
   </StrictMode>,
 );
