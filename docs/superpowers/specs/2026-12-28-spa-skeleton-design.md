@@ -50,6 +50,6 @@ The tools of the issue, Stylelint, and what they need: `typescript-eslint`, `esl
 
 ## Checks
 
-- `pnpm lint` (ESLint, Stylelint, Prettier), `pnpm typecheck`, `pnpm test`, `pnpm build`.
+- `pnpm lint` (ESLint, Stylelint), `pnpm format:check` (Prettier), `pnpm typecheck`, `pnpm test`, `pnpm build`.
 - Stylelint is added to `lefthook.yml` of this repo.
 - By hand in a browser: widths 360, 800 and 1280 px, dark theme, keyboard.

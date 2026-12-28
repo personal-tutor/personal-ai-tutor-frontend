@@ -28,7 +28,8 @@ Open the address that the command prints, usually http://localhost:5173.
 | Command | What it does |
 |---|---|
 | `pnpm test` | run the tests (`pnpm test:watch` while you work) |
-| `pnpm lint` | ESLint, Stylelint and Prettier (`pnpm lint:fix` fixes what it can) |
+| `pnpm lint` | ESLint and Stylelint (`pnpm lint:fix` fixes what it can) |
+| `pnpm format:check` | check the formatting with Prettier (`pnpm format` rewrites the files) |
 | `pnpm typecheck` | check the TypeScript types |
 | `pnpm build` | build the production files into `dist/` |
 | `pnpm codegen` | update the GraphQL types after a change of `schema.gql` or of a query |
