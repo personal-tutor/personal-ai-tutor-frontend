@@ -1,0 +1,9 @@
+dist
+coverage
+pnpm-lock.yaml
+mock-public
+src/gql
+*.md
+.claude
+.mcp.json
+lefthook.yml
