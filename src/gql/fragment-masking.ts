@@ -1,3 +1,5 @@
+// GENERATED FILE, DO NOT EDIT: "pnpm codegen" writes it again.
+// Helpers for GraphQL fragments: a component reads only its own fields.
 /* eslint-disable */
 import type { ResultOf, DocumentTypeDecoration, TypedDocumentNode } from '@graphql-typed-document-node/core';
 import type { FragmentDefinitionNode } from 'graphql';

@@ -1,3 +1,5 @@
+// GENERATED FILE, DO NOT EDIT: "pnpm codegen" writes it again.
+// TypeScript types and documents of the queries.
 /* eslint-disable */
 import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
 /** Internal type. DO NOT USE DIRECTLY. */

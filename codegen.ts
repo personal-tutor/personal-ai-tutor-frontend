@@ -10,6 +10,8 @@ const config: CodegenConfig = {
       config: { useTypeImports: true },
     },
   },
+  // The notes are added by a script, because a manual edit is lost on the next run.
+  hooks: { afterAllFileWrite: ['node scripts/annotate-generated.js'] },
 };
 
 export default config;

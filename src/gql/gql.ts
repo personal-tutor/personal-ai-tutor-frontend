@@ -1,3 +1,5 @@
+// GENERATED FILE, DO NOT EDIT: "pnpm codegen" writes it again.
+// The graphql() function: it gives each query in the code its types.
 /* eslint-disable */
 import * as types from './graphql';
 import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';

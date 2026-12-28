@@ -1,4 +1,5 @@
-# Copy of schema.gql of personal-ai-tutor-backend. Do not edit by hand.
+# DO NOT EDIT: a copy of schema.gql of personal-ai-tutor-backend.
+# It describes the API. "pnpm codegen" makes the TypeScript types from it.
 # ------------------------------------------------------
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
