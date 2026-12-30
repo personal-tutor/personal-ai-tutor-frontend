@@ -7,3 +7,5 @@ src/gql
 .claude
 .mcp.json
 lefthook.yml
+# A copy: it stays as the backend wrote it.
+schema.gql
