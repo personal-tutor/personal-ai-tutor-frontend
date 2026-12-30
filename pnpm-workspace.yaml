@@ -1,0 +1,5 @@
+# Security fix for a version that the parent package still pins. Remove it when
+# graphql-config allows the fixed version itself.
+overrides:
+  # GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4
+  'graphql-config>minimatch': ^11.0.8
