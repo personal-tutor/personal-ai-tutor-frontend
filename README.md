@@ -33,6 +33,10 @@ Open the address that the command prints, usually http://localhost:5173.
 | `pnpm typecheck` | check the TypeScript types |
 | `pnpm build` | build the production files into `dist/` |
 | `pnpm codegen` | update the GraphQL types after a change of `schema.gql` or of a query |
+| `pnpm schema:update` | replace `schema.gql` with the schema on `main` of the backend and run `pnpm codegen` |
+| `pnpm schema:check` | check that `schema.gql` matches the schema on `main` of the backend (CI runs it) |
+
+`schema.gql` is a copy of the schema of the [backend](https://github.com/personal-tutor/personal-ai-tutor-backend). When the backend schema changes, CI fails here until you run `pnpm schema:update` and commit `schema.gql` and `src/gql`.
 
 If the tests stop with "out of memory", run them one file at a time: `pnpm test --no-file-parallelism`.
 
