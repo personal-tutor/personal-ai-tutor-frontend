@@ -5,8 +5,12 @@ import { Link, useNavigate } from 'react-router';
 import { useMutation } from 'urql';
 import button from '@/shared/ui/Button.module.css';
 import { Dialog } from '@/shared/ui/Dialog';
-import { TOPIC_CONTEXT } from './topicCache';
-import { ArchiveTopicMutation, DeleteTopicMutation, RestoreTopicMutation } from './topicOperations';
+import { TOPIC_CONTEXT } from '../common/topicCache';
+import {
+  ArchiveTopicMutation,
+  DeleteTopicMutation,
+  RestoreTopicMutation,
+} from '../common/topicOperations';
 import styles from './TopicMenu.module.css';
 
 interface TopicMenuProps {

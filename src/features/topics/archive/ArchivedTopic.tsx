@@ -2,9 +2,9 @@ import { paths } from '@/shared/routing/paths';
 import { Link } from 'react-router';
 import { useMutation } from 'urql';
 import button from '@/shared/ui/Button.module.css';
-import { TOPIC_CONTEXT } from './topicCache';
-import { RestoreTopicMutation } from './topicOperations';
-import styles from './TopicList.module.css';
+import { TOPIC_CONTEXT } from '../common/topicCache';
+import { RestoreTopicMutation } from '../common/topicOperations';
+import styles from '../common/TopicList.module.css';
 
 export function ArchivedTopic({ id, name }: { id: string; name: string }) {
   const [{ fetching, error }, restoreTopic] = useMutation(RestoreTopicMutation);

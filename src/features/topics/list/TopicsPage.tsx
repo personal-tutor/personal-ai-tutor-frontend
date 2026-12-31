@@ -3,9 +3,9 @@ import { Archive, Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { useQuery } from 'urql';
 import button from '@/shared/ui/Button.module.css';
-import { TOPIC_CONTEXT } from './topicCache';
-import { ArchivedTopicsQuery } from './topicOperations';
-import styles from './TopicList.module.css';
+import { TOPIC_CONTEXT } from '../common/topicCache';
+import { ArchivedTopicsQuery } from '../common/topicOperations';
+import styles from '../common/TopicList.module.css';
 import { TopicsListPage } from './TopicsListPage';
 
 export function TopicsPage() {

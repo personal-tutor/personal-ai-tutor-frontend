@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useQuery } from 'urql';
-import { PageFooter } from './PageFooter';
-import { TOPIC_CONTEXT } from './topicCache';
+import { PageFooter } from '../common/PageFooter';
+import { TOPIC_CONTEXT } from '../common/topicCache';
 import { TopicCard } from './TopicCard';
-import { TopicsQuery } from './topicOperations';
-import styles from './TopicList.module.css';
+import { TopicsQuery } from '../common/topicOperations';
+import styles from '../common/TopicList.module.css';
 
 /**
  * One page of topics, and after "Показати ще" the next one. Each page takes its cursor from
