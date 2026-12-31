@@ -69,9 +69,12 @@ export function TopicMenu({ id, name, isArchived }: TopicMenuProps) {
         type="button"
         aria-label="Меню теми"
         aria-haspopup="dialog"
-        disabled={busy}
+        // Not `disabled`: the focus comes back here from the menu, and must stay.
+        aria-disabled={busy}
         onClick={() => {
-          setOpen('menu');
+          if (!busy) {
+            setOpen('menu');
+          }
         }}
       >
         <EllipsisVertical aria-hidden="true" />
