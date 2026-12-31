@@ -158,3 +158,6 @@ vite.config.ts.timestamp-*
 
 # Screenshots and logs of the Playwright MCP
 .playwright-mcp/
+
+# Screenshots and traces of pnpm test:e2e
+test-results/

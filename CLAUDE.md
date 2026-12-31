@@ -10,7 +10,7 @@ A personal AI tutor for one user: learn topics, practise them and repeat them so
 - Must work on a computer and an Android phone, in 5-minute and long sessions.
 - This repo's own design is in `docs/design.md`.
 - Run: `pnpm dev` (backend on port 3000) or `pnpm dev:mock` (mocked API).
-- Check: `pnpm test`, `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm build`.
+- Check: `pnpm test`, `pnpm test:e2e`, `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm build`.
 - After a change of `schema.gql` or a query: `pnpm codegen`, and commit `src/gql/`.
 - Git hooks: run `lefthook install` once per clone. Setup: [claude-setup.md](https://github.com/personal-tutor/claude-kit/blob/main/docs/claude-setup.md#git-hooks).
 

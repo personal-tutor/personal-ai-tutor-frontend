@@ -27,7 +27,7 @@ const featureBoundaries = features.map((feature) => ({
 }));
 
 export default defineConfig(
-  globalIgnores(['dist', 'coverage', 'mock-public', 'src/gql']),
+  globalIgnores(['dist', 'coverage', 'mock-public', 'src/gql', 'test-results']),
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],

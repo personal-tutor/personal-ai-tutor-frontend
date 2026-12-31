@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 const apiUrl = process.env.API_URL ?? 'http://localhost:3000';
 
@@ -20,5 +20,7 @@ export default defineConfig(({ mode }) => ({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     restoreMocks: true,
+    // Playwright runs these, see playwright.config.ts.
+    exclude: [...configDefaults.exclude, 'e2e/**'],
   },
 }));
