@@ -81,7 +81,7 @@ test('Esc closes the delete dialog and removes nothing', async ({ page }, testIn
   await expect(page.getByRole('link', { name: 'LangGraph' })).toBeVisible();
 });
 
-test('nothing covers the navigation over a long list', async ({ page }) => {
+test('nothing covers the navigation over a long list', async ({ page }, testInfo) => {
   await page.goto('/topics');
   await expect(page.getByRole('link', { name: 'LangGraph' })).toBeVisible();
 
@@ -95,4 +95,5 @@ test('nothing covers the navigation over a long list', async ({ page }) => {
   const skipLink = page.getByRole('link', { name: 'До змісту' });
   await skipLink.focus();
   await skipLink.click({ trial: true, timeout: 3000 });
+  await screenshot(page, testInfo, 'topic-list-skip-link');
 });

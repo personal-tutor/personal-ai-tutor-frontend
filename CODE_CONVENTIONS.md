@@ -17,6 +17,7 @@ Read the [general conventions](https://github.com/personal-tutor/claude-kit/blob
 ## Browser tests
 
 - A change of a screen has an e2e test in `e2e/` (Playwright, `pnpm test:e2e`). Each test of a screen saves a full-page screenshot.
+- CI does not run these tests, so run them before a push.
 - The author looks at the screenshots on both widths, `desktop` and `phone`, and compares them with the Figma screen, when the ticket has one.
 - Do not change the Playwright version without asking: the installed browser must match it.
 - When the browser is missing, ask the user and do not download it. An unattended session stops with a question and does not spend its tries.
