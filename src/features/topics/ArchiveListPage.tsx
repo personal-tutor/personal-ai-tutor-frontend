@@ -8,7 +8,7 @@ import styles from './TopicList.module.css';
 
 /** One page of the archive, built the same way as `TopicsListPage`. */
 export function ArchiveListPage({ after }: { after: string | null }) {
-  const [{ data, fetching, error }, reexecute] = useQuery({
+  const [{ data, fetching, error, stale }, reexecute] = useQuery({
     query: ArchivedTopicsQuery,
     variables: { after },
     context: TOPIC_CONTEXT,
@@ -31,7 +31,7 @@ export function ArchiveListPage({ after }: { after: string | null }) {
       )}
       <PageFooter
         fetching={fetching}
-        failed={Boolean(error)}
+        failed={Boolean(error) && !stale}
         hasData={Boolean(data)}
         hasNextPage={Boolean(pageInfo?.hasNextPage)}
         nextPage={

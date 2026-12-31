@@ -11,7 +11,7 @@ import styles from './TopicList.module.css';
  * the one before it, so the pages stay together after a change of the list.
  */
 export function TopicsListPage({ after }: { after: string | null }) {
-  const [{ data, fetching, error }, reexecute] = useQuery({
+  const [{ data, fetching, error, stale }, reexecute] = useQuery({
     query: TopicsQuery,
     variables: { after },
     context: TOPIC_CONTEXT,
@@ -34,7 +34,7 @@ export function TopicsListPage({ after }: { after: string | null }) {
       )}
       <PageFooter
         fetching={fetching}
-        failed={Boolean(error)}
+        failed={Boolean(error) && !stale}
         hasData={Boolean(data)}
         hasNextPage={Boolean(pageInfo?.hasNextPage)}
         nextPage={

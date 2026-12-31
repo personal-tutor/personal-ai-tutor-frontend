@@ -84,6 +84,23 @@ describe('ArchivePage', () => {
     expect(screen.getByRole('link', { name: 'Стара 2' })).toBeVisible();
   });
 
+  it('updates the list after a later change, when one refetch was lost', async () => {
+    setMockTopics(archived(2));
+    const { user } = openTopicsAt('/topics/archive');
+    await screen.findByRole('link', { name: 'Стара 2' });
+    server.use(api.query('ArchivedTopics', () => HttpResponse.error(), { once: true }));
+    const restore = async (name: string) => {
+      const card = screen.getByRole('link', { name }).closest('li') as HTMLElement;
+      await user.click(within(card).getByRole('button', { name: RESTORE }));
+    };
+    await restore('Стара 1');
+    await screen.findByText('Не вдалося завантажити теми');
+
+    await restore('Стара 2');
+
+    expect(await screen.findByText('В архіві немає тем')).toBeVisible();
+  });
+
   it('shows an error when the list cannot be loaded', async () => {
     server.use(api.query('ArchivedTopics', () => HttpResponse.error()));
 

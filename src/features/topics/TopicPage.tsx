@@ -13,7 +13,7 @@ import styles from './TopicPage.module.css';
 
 export function TopicPage() {
   const { topicId = '' } = useParams();
-  const [{ data, fetching, error }, reexecute] = useQuery({
+  const [{ data, fetching, error, stale }, reexecute] = useQuery({
     query: TopicQuery,
     variables: { id: topicId },
     context: TOPIC_CONTEXT,
@@ -21,7 +21,7 @@ export function TopicPage() {
   // While the address changes, urql still holds the previous topic.
   const topic = data?.topic.id === topicId ? data.topic : undefined;
   const loadError =
-    error && !fetching ? (
+    error && !fetching && !stale ? (
       <LoadError
         message="Не вдалося завантажити тему"
         onRetry={() => {
