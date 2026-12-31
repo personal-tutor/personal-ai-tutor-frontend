@@ -1,7 +1,20 @@
+@import url('@/shared/styles/breakpoints.css');
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+/* A focused element scrolls to above the bottom bar of a phone, not under it. */
+html {
+  scroll-padding-bottom: calc(var(--touch-target) + var(--space-8));
+}
+
+@media (--from-tablet) {
+  html {
+    scroll-padding-bottom: 0;
+  }
 }
 
 body {

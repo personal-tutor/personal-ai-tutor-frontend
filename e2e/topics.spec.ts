@@ -97,3 +97,27 @@ test('nothing covers the navigation over a long list', async ({ page }, testInfo
   await skipLink.click({ trial: true, timeout: 3000 });
   await screenshot(page, testInfo, 'topic-list-skip-link');
 });
+
+test('a card focused with Tab is not under the bottom bar', async ({ page }) => {
+  await page.goto('/topics');
+  const last = page.getByRole('link', { name: 'Давня тема 16' });
+  await expect(last).toBeVisible();
+
+  for (let press = 0; press < 40; press++) {
+    await page.keyboard.press('Tab');
+    // The name of the card, which is where the browser scrolls to.
+    const covered = await page.evaluate(() => {
+      const link = document.activeElement;
+      if (!link?.closest('li:has(h2)')) {
+        return false;
+      }
+      const box = link.getBoundingClientRect();
+      return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) !== link;
+    });
+    expect(covered).toBe(false);
+    if (await last.evaluate((link) => link === document.activeElement)) {
+      break;
+    }
+  }
+  await expect(last).toBeFocused();
+});
