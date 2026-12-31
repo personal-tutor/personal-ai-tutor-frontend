@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { api } from '@/mocks/api';
 import { server } from '@/mocks/server';
 import { mockTopic, type MockTopic } from '@/mocks/topics/mockTopic';
@@ -105,6 +105,34 @@ describe('the approval of a plan', () => {
       expect(screen.queryByRole('link', { name: /^Відкрити:/ })).not.toBeInTheDocument();
     },
   );
+
+  it('works in a browser without URL.parse', async () => {
+    const parse = Object.getOwnPropertyDescriptor(URL, 'parse');
+    Reflect.deleteProperty(URL, 'parse');
+    onTestFinished(() => {
+      if (parse) {
+        Object.defineProperty(URL, 'parse', parse);
+      }
+    });
+
+    await openDraft();
+
+    expect(screen.getAllByRole('link', { name: /^Відкрити:/ })).toHaveLength(2);
+  });
+
+  it('says why a plan without sections takes no subtopic', async () => {
+    setMockTopics([{ ...draft, sections: [] }]);
+    const { user } = openTopicsAt('/topics/rust');
+    await user.click(await screen.findByRole('button', { name: 'Додати підтему' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Нова підтема' }));
+    const title = dialog.getByRole('textbox', { name: 'Назва підтеми' });
+    await user.type(title, 'Lifetimes');
+
+    await user.click(dialog.getByRole('button', { name: 'Додати' }));
+
+    expect(title).toHaveAccessibleDescription('У плані немає розділів, тому підтему не додати');
+    expect(title).toHaveValue('Lifetimes');
+  });
 
   it('approves the plan with all changes', async () => {
     const sent = sentPlans();

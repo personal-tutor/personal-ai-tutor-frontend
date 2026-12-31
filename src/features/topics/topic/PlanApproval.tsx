@@ -25,8 +25,12 @@ type PlanTopic = TopicQuery['topic'];
 
 /** The address comes from a search of the AI, so only a valid web address becomes a link. */
 function webAddress(url: string | null | undefined) {
-  const address = url ? URL.parse(url) : null;
-  return address && ['http:', 'https:'].includes(address.protocol) ? address : null;
+  try {
+    const address = new URL(url ?? '');
+    return ['http:', 'https:'].includes(address.protocol) ? address : null;
+  } catch {
+    return null;
+  }
 }
 
 function sourceName({ kind, url }: PlanTopic['sources'][number]) {
