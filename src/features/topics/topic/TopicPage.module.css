@@ -39,10 +39,28 @@
   list-style: none;
 }
 
-/* On a phone the button stays above the bottom bar while the plan scrolls. */
+/*
+ * On a phone the button stays above the bottom bar while the plan scrolls.
+ * The margin leaves room under the plan for the focus outline of the last row.
+ */
 .study {
   position: sticky;
+  margin-top: var(--space-2);
   bottom: calc(var(--touch-target) + var(--space-8));
+}
+
+/* A strip of the page colour, so that a stuck button does not touch the card under it. */
+.study::before {
+  content: '';
+  position: absolute;
+
+  /* Under the focus outline of the button, and still over the cards. */
+  z-index: -1;
+
+  /* The pixel is the border of the button, which the box of this strip does not include. */
+  inset: auto -1px calc(100% + 1px);
+  height: var(--space-3);
+  background: var(--color-bg);
 }
 
 @media (--from-tablet) {
