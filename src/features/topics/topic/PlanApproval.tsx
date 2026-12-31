@@ -67,7 +67,9 @@ export function PlanApproval({ topic }: { topic: PlanTopic }) {
   const [isFailed, setFailed] = useState(false);
   const [updating, updatePlan] = useMutation(UpdatePlanMutation);
   const [approving, approvePlan] = useMutation(ApprovePlanMutation);
-  const busy = updating.fetching || approving.fetching;
+  // After the approval the screen waits for the topic with its new status.
+  const isApproved = Boolean(approving.data) && !approving.error;
+  const busy = updating.fetching || approving.fetching || isApproved;
   const planRef = useRef<HTMLDivElement>(null);
   const dragged = useRef<string | null>(null);
   const newCount = useRef(0);
@@ -172,6 +174,7 @@ export function PlanApproval({ topic }: { topic: PlanTopic }) {
       <fieldset className={styles.columns} disabled={busy}>
         <fieldset className={styles.sources}>
           <legend className={styles.heading}>Джерела</legend>
+          {topic.sources.length === 0 && <p className={styles.note}>Джерел немає</p>}
           {topic.sources.map((source) => (
             <div key={source.id} className={styles.sourceRow}>
               <label className={styles.source}>

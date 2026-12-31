@@ -1,7 +1,7 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
-import { describe, expect, it, onTestFinished } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { api } from '@/mocks/api';
 import { server } from '@/mocks/server';
 import { mockTopic, type MockTopic } from '@/mocks/topics/mockTopic';
@@ -388,6 +388,40 @@ describe('the approval of a plan', () => {
     expect(screen.getByRole('checkbox', { name: 'Вставлений текст' })).toBeDisabled();
     expect(button('Прибрати: Ownership')).toBeDisabled();
     expect(button('Додати підтему')).toBeDisabled();
+  });
+
+  it('stays locked after the approval until the topic is loaded again', async () => {
+    const { user } = await openDraft();
+    let isApproved = false;
+    server.use(
+      api.query('Topic', async () => {
+        await delay('infinite');
+        return HttpResponse.error();
+      }),
+      api.mutation('ApprovePlan', () => {
+        isApproved = true;
+        const approvePlan = { __typename: 'Topic', id: 'rust', status: 'APPROVED' };
+        return HttpResponse.json({ data: { approvePlan } });
+      }),
+    );
+
+    await user.click(button(APPROVE));
+    await vi.waitFor(() => {
+      expect(isApproved).toBe(true);
+    });
+    // Time for the page to get the answer.
+    await act(() => delay(100));
+
+    expect(button(APPROVE)).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('checkbox', { name: 'Вставлений текст' })).toBeDisabled();
+  });
+
+  it('says when there are no sources', async () => {
+    setMockTopics([{ ...draft, sources: [] }]);
+
+    openTopicsAt('/topics/rust');
+
+    expect(await screen.findByText('Джерел немає')).toBeVisible();
   });
 
   it.each(['UpdatePlan', 'ApprovePlan'])(
