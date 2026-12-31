@@ -24,9 +24,12 @@ export function ArchivedTopic({ id, name }: { id: string; name: string }) {
       <button
         className={button.secondary}
         type="button"
-        disabled={fetching}
+        // Not `disabled`, which would drop the focus of a keyboard user.
+        aria-disabled={fetching}
         onClick={() => {
-          void restoreTopic({ id }, TOPIC_CONTEXT);
+          if (!fetching) {
+            void restoreTopic({ id }, TOPIC_CONTEXT);
+          }
         }}
       >
         Повернути з архіву
