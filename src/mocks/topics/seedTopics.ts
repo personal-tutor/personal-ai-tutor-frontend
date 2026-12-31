@@ -1,0 +1,66 @@
+import { mockTopic, type MockTopic } from './mockTopic';
+
+const langGraph: MockTopic = {
+  id: 'langgraph',
+  name: 'LangGraph',
+  status: 'APPROVED',
+  memoryState: 'FADING',
+  sections: [
+    {
+      id: 'langgraph-basics',
+      title: 'Основи',
+      subtopics: [
+        { id: 'state', title: 'State і nodes', state: 'PASSED' },
+        { id: 'edges', title: 'Edges', state: 'FADING' },
+      ],
+    },
+    {
+      id: 'langgraph-control',
+      title: 'Керування виконанням',
+      subtopics: [
+        { id: 'checkpointer', title: 'Checkpointer', state: 'READY' },
+        { id: 'interrupts', title: 'Interrupts', state: 'GENERATING' },
+      ],
+    },
+    {
+      id: 'langgraph-agents',
+      title: 'Агенти',
+      subtopics: [
+        { id: 'tools', title: 'Tools', state: 'NOT_STARTED' },
+        { id: 'subgraphs', title: 'Subgraphs', state: 'NOT_STARTED' },
+      ],
+    },
+  ],
+};
+
+// More than one page, to check "Показати ще" by hand.
+const olderTopics = Array.from({ length: 21 }, (_, index) =>
+  mockTopic(`older-${String(index + 1)}`, `Давня тема ${String(index + 1)}`),
+);
+
+export const seedTopics: MockTopic[] = [
+  langGraph,
+  mockTopic(
+    'graphql',
+    'GraphQL',
+    [
+      ['Schema', 'PASSED'],
+      ['Resolvers', 'PASSED'],
+      ['Subscriptions', 'NOT_STARTED'],
+    ],
+    { memoryState: 'LEARNED' },
+  ),
+  mockTopic(
+    'terraform',
+    'Terraform',
+    [
+      ['State', 'PASSED'],
+      ['Modules', 'NOT_STARTED'],
+    ],
+    { memoryState: 'GAP' },
+  ),
+  mockTopic('kubernetes', 'Kubernetes', [['Pods', 'NOT_STARTED']], { status: 'DRAFT' }),
+  ...olderTopics,
+  mockTopic('docker', 'Docker', [['Images', 'PASSED']], { status: 'ARCHIVED' }),
+  mockTopic('rest', 'REST API', [['Методи', 'PASSED']], { status: 'ARCHIVED' }),
+];

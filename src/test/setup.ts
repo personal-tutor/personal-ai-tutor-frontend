@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { server } from '@/mocks/server';
+import { resetMockTopics } from '@/mocks/topics/topicHandlers';
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
@@ -10,8 +11,20 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   server.resetHandlers();
+  resetMockTopics();
 });
 
 afterAll(() => {
   server.close();
 });
+
+// jsdom has no modal dialogs yet. Focus trapping and Esc are checked in a real browser.
+// Tests of the Node scripts have no DOM at all.
+if (typeof HTMLDialogElement !== 'undefined') {
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function close() {
+    this.open = false;
+  };
+}

@@ -1,0 +1,52 @@
+@import url('@/shared/styles/breakpoints.css');
+
+.page {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.name {
+  flex: 1;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-22);
+}
+
+.progress,
+.section {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-14);
+}
+
+.section {
+  margin-bottom: var(--space-2);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* On a phone the button stays above the bottom bar while the plan scrolls. */
+.study {
+  position: sticky;
+  bottom: calc(var(--touch-target) + var(--space-8));
+}
+
+@media (--from-tablet) {
+  .study {
+    bottom: var(--space-4);
+  }
+}

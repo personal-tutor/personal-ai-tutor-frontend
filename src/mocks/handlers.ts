@@ -1,8 +1,10 @@
-import { graphql } from 'msw/graphql';
 import { HttpResponse } from 'msw/http';
+import { api } from './api';
+import { topicHandlers } from './topics/topicHandlers';
 
-export const api = graphql.link('/graphql');
+export { api };
 
 export const handlers = [
   api.query('Health', () => HttpResponse.json({ data: { health: { status: 'ok' } } })),
+  ...topicHandlers,
 ];
