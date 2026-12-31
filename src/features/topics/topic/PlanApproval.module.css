@@ -158,6 +158,10 @@
   font: inherit;
 }
 
+.select[aria-invalid='true'] {
+  border-color: var(--color-gap);
+}
+
 .dialogActions {
   display: flex;
   justify-content: flex-end;

@@ -142,7 +142,9 @@ describe('NewTopicPage', () => {
 
     await user.click(screen.getByRole('button', { name: SUBMIT }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Не вдалося створити тему');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Не вдалося створити тему. Перевірте з’єднання і спробуйте ще раз.',
+    );
     expect(nameField()).toHaveValue('Rust');
   });
 });
