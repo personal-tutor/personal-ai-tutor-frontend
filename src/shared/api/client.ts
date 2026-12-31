@@ -4,10 +4,11 @@ const DEFAULT_TIMEOUT_MS = 10_000;
 
 // The document cache drops and asks again what a mutation names, also when the mutation
 // failed. Without a network that second request fails too, and the shown data is lost.
-const keepCacheOnFailure = mapExchange({
+// When the server did answer, the cache asks again: the data may have changed there.
+const keepCacheWithoutNetwork = mapExchange({
   onResult(result) {
     const { operation, error } = result;
-    if (operation.kind !== 'mutation' || !error || result.data) {
+    if (operation.kind !== 'mutation' || !error?.networkError) {
       return result;
     }
     const context = { ...operation.context, additionalTypenames: [] };
@@ -18,7 +19,7 @@ const keepCacheOnFailure = mapExchange({
 export function createClient({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}): Client {
   return new Client({
     url: '/graphql',
-    exchanges: [cacheExchange, keepCacheOnFailure, fetchExchange],
+    exchanges: [cacheExchange, keepCacheWithoutNetwork, fetchExchange],
     // urql uses GET for short queries by default, and Apollo Server blocks that as possible CSRF.
     preferGetMethod: false,
     // urql sets its own signal to cancel requests, so the time limit is added here.

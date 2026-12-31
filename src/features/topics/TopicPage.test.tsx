@@ -4,6 +4,8 @@ import { delay } from 'msw/utils/delay';
 import { describe, expect, it } from 'vitest';
 import { api } from '@/mocks/api';
 import { server } from '@/mocks/server';
+import { mockTopic } from '@/mocks/topics/mockTopic';
+import { setMockTopics } from '@/mocks/topics/topicHandlers';
 import { openTopicsAt } from './testTopics';
 
 const MENU = 'Меню теми';
@@ -141,6 +143,38 @@ describe('TopicPage', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('Не вдалося архівувати тему');
     expect(screen.getByRole('heading', { name: 'LangGraph' })).toBeVisible();
+  });
+
+  it('asks the server again when it refused the change', async () => {
+    const { user } = await openTopic();
+    // Deleted on another device.
+    setMockTopics([]);
+
+    await user.click(screen.getByRole('button', { name: MENU }));
+    await user.click(screen.getByRole('button', { name: 'Архівувати тему' }));
+
+    expect(await screen.findByText('Не вдалося завантажити тему')).toBeVisible();
+  });
+
+  it('shows the real list on the next visit when the answer to a change was lost', async () => {
+    const { user, router } = openTopicsAt('/topics');
+    await user.click(await screen.findByRole('link', { name: 'LangGraph' }));
+    await screen.findByRole('heading', { name: 'LangGraph' });
+    server.use(
+      api.mutation('ArchiveTopic', () => {
+        // The server did the change, and then the connection broke.
+        setMockTopics([mockTopic('other', 'Інша тема')]);
+        return HttpResponse.error();
+      }),
+    );
+
+    await user.click(screen.getByRole('button', { name: MENU }));
+    await user.click(screen.getByRole('button', { name: 'Архівувати тему' }));
+    await screen.findByRole('alert');
+    await router.navigate('/topics');
+
+    expect(await screen.findByRole('link', { name: 'Інша тема' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'LangGraph' })).not.toBeInTheDocument();
   });
 
   it('offers to restore an archived topic instead of archiving it', async () => {
