@@ -1,5 +1,6 @@
 import { act, screen, within } from '@testing-library/react';
 import { HttpResponse } from 'msw/http';
+import { delay } from 'msw/utils/delay';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TopicGenerationError } from '@/gql/graphql';
 import { api } from '@/mocks/api';
@@ -99,6 +100,25 @@ describe('a topic that is generating', () => {
     await vi.waitFor(() => {
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
+  });
+
+  it('does not hide the error while it asks again without a network', async () => {
+    generating(null);
+    open('/topics/rust');
+    await stepItems();
+    server.use(api.query('Topic', () => HttpResponse.error(), { once: true }));
+    await later(INTERVAL_MS);
+    const alert = await screen.findByRole('alert');
+    server.use(
+      api.query('Topic', async () => {
+        await delay('infinite');
+        return HttpResponse.error();
+      }),
+    );
+
+    await later(INTERVAL_MS);
+
+    expect(alert).toBeInTheDocument();
   });
 
   it.each([

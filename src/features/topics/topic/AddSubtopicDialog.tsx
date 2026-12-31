@@ -2,12 +2,11 @@ import { useId, useState, type SubmitEvent } from 'react';
 import button from '@/shared/ui/Button.module.css';
 import { Dialog } from '@/shared/ui/Dialog';
 import { TextField } from '@/shared/ui/TextField';
-import type { DraftSection } from './planDraft';
+import { isFull, MAX_SUBTOPICS, type DraftSection } from './planDraft';
 import styles from './PlanApproval.module.css';
 
-// The limits of `UpdatePlanInput` in the schema.
+// The limit of `PlanSubtopicInput` in the schema.
 const MAX_TITLE_LENGTH = 200;
-const MAX_SUBTOPICS = 30;
 
 interface AddSubtopicDialogProps {
   sections: DraftSection[];
@@ -29,7 +28,7 @@ export function AddSubtopicDialog({ sections, onAdd, onClose }: AddSubtopicDialo
       setError('Напишіть назву підтеми');
     } else if (value.length > MAX_TITLE_LENGTH) {
       setError(`Назва має бути не довшою за ${String(MAX_TITLE_LENGTH)} символів`);
-    } else if ((section?.subtopics.length ?? 0) >= MAX_SUBTOPICS) {
+    } else if (isFull(section)) {
       setError(`У розділі вже ${String(MAX_SUBTOPICS)} підтем. Виберіть інший.`);
     } else {
       onAdd(sectionId, value);

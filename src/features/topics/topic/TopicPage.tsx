@@ -23,9 +23,11 @@ export function TopicPage() {
   });
   // While the address changes, urql still holds the previous topic.
   const topic = data?.topic.id === topicId ? data.topic : undefined;
-  usePolling(topic?.status === 'GENERATING' && !topic.generation?.errorCode, fetching, reexecute);
+  const isPolling = topic?.status === 'GENERATING' && !topic.generation?.errorCode;
+  usePolling(isPolling, fetching, reexecute);
+  // While polling, the error stays until an answer comes: it would flicker at each request.
   const loadError =
-    error && !fetching && !stale ? (
+    error && (isPolling || !fetching) && !stale ? (
       <LoadError
         message="Не вдалося завантажити тему"
         onRetry={() => {

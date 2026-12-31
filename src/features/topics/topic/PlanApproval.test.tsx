@@ -1,5 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { HttpResponse } from 'msw/http';
+import { delay } from 'msw/utils/delay';
 import { describe, expect, it } from 'vitest';
 import { api } from '@/mocks/api';
 import { server } from '@/mocks/server';
@@ -185,6 +186,63 @@ describe('the approval of a plan', () => {
 
     const title = dialog.getByRole('textbox', { name: 'Назва підтеми' });
     expect(title).toHaveAccessibleDescription('Напишіть назву підтеми');
+  });
+
+  it('keeps a section at 30 subtopics at most, and says why', async () => {
+    const full = Array.from({ length: 30 }, (_, index) => ({
+      id: `full-${String(index)}`,
+      title: `Підтема ${String(index + 1)}`,
+      state: 'NOT_STARTED' as const,
+    }));
+    setMockTopics([
+      {
+        ...draft,
+        sections: [
+          {
+            id: 's1',
+            title: 'Основи',
+            subtopics: [{ id: 'a', title: 'Ownership', state: 'NOT_STARTED' }],
+          },
+          { id: 's2', title: 'Далі', subtopics: full },
+        ],
+      },
+    ]);
+    const { user } = openTopicsAt('/topics/rust');
+
+    await user.click(await screen.findByRole('button', { name: 'Нижче: Ownership' }));
+
+    expect(titles('Основи')).toEqual(['Ownership']);
+    expect(titles('Далі')).toHaveLength(30);
+    expect(screen.getByRole('status')).toHaveTextContent('У розділі «Далі» вже 30 підтем');
+  });
+
+  it('says that the plan has changed elsewhere and the edits are gone', async () => {
+    const { user } = await openDraft();
+    await user.click(button('Прибрати: Ownership'));
+    // A second tab has saved the plan in the meantime.
+    setMockTopics([{ ...draft, planVersion: 2 }]);
+
+    await user.click(button(APPROVE));
+
+    expect(await screen.findByText(/План змінився/)).toBeVisible();
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(titles('Основи')).toEqual(['Ownership', 'Borrowing']);
+  });
+
+  it('locks the changes while the plan is being approved', async () => {
+    server.use(
+      api.mutation('UpdatePlan', async () => {
+        await delay('infinite');
+        return HttpResponse.error();
+      }),
+    );
+    const { user } = await openDraft();
+
+    await user.click(button(APPROVE));
+
+    expect(screen.getByRole('checkbox', { name: 'Вставлений текст' })).toBeDisabled();
+    expect(button('Прибрати: Ownership')).toBeDisabled();
+    expect(button('Додати підтему')).toBeDisabled();
   });
 
   it.each(['UpdatePlan', 'ApprovePlan'])(

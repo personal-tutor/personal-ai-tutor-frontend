@@ -12,6 +12,7 @@ import {
   draftOf,
   dropIntoSection,
   dropSubtopic,
+  MAX_SUBTOPICS,
   moveSubtopic,
   planInput,
   removeSubtopic,
@@ -43,6 +44,8 @@ const newDraft = (topic: PlanTopic) => ({
 /** The proposed sources and plan of a new topic, which the user changes and approves. */
 export function PlanApproval({ topic }: { topic: PlanTopic }) {
   const [draft, setDraft] = useState(() => newDraft(topic));
+  const [openedVersion] = useState(topic.planVersion);
+  const [savedVersion, setSavedVersion] = useState<number>();
   // The server has another plan, for example from a second tab: the changes start over.
   if (draft.version !== topic.planVersion) {
     setDraft(newDraft(topic));
@@ -60,6 +63,8 @@ export function PlanApproval({ topic }: { topic: PlanTopic }) {
 
   const { sections, approvedSourceIds } = draft;
   const isEmpty = sections.every((section) => section.subtopics.length === 0);
+  // A plan that this screen did not save itself.
+  const isReplaced = !busy && draft.version !== openedVersion && draft.version !== savedVersion;
 
   function change(next: DraftSection[]) {
     setDraft({ ...draft, sections: next });
@@ -69,8 +74,22 @@ export function PlanApproval({ topic }: { topic: PlanTopic }) {
     planRef.current?.querySelector<HTMLElement>(`[data-focus="${target}"]`)?.focus();
   }
 
+  function sayFull(section: DraftSection | undefined) {
+    if (section) {
+      setAnnouncement(`У розділі «${section.title}» вже ${String(MAX_SUBTOPICS)} підтем`);
+    }
+  }
+
   function move(key: string, step: -1 | 1) {
     const next = moveSubtopic(sections, key, step);
+    if (next === sections) {
+      // The buttons at the ends are off, so only a full section next to this one is left.
+      const at = sections.findIndex((section) =>
+        section.subtopics.some((subtopic) => subtopic.key === key),
+      );
+      sayFull(sections[at + step]);
+      return;
+    }
     flushSync(() => {
       change(next);
     });
@@ -100,13 +119,16 @@ export function PlanApproval({ topic }: { topic: PlanTopic }) {
   function drop(sectionId: string, targetKey: string | null) {
     const key = dragged.current;
     dragged.current = null;
-    if (key) {
-      change(
-        targetKey
-          ? dropSubtopic(sections, key, targetKey)
-          : dropIntoSection(sections, key, sectionId),
-      );
+    if (!key || busy || key === targetKey) {
+      return;
     }
+    const next = targetKey
+      ? dropSubtopic(sections, key, targetKey)
+      : dropIntoSection(sections, key, sectionId);
+    if (next === sections) {
+      sayFull(sections.find((section) => section.id === sectionId));
+    }
+    change(next);
   }
 
   async function approve() {
@@ -121,6 +143,7 @@ export function PlanApproval({ topic }: { topic: PlanTopic }) {
       return;
     }
     const { planVersion } = saved.data.updatePlan;
+    setSavedVersion(planVersion);
     const approved = await approvePlan({ id: topic.id, planVersion }, TOPIC_CONTEXT);
     if (approved.error) {
       setFailed(true);
@@ -129,7 +152,8 @@ export function PlanApproval({ topic }: { topic: PlanTopic }) {
 
   return (
     <div className={styles.approval}>
-      <div className={styles.columns}>
+      {/* What is changed now would not be in the sent plan. */}
+      <fieldset className={styles.columns} disabled={busy}>
         <fieldset className={styles.sources}>
           <legend className={styles.heading}>Джерела</legend>
           {topic.sources.map((source) => (
@@ -183,7 +207,7 @@ export function PlanApproval({ topic }: { topic: PlanTopic }) {
             Додати підтему
           </button>
         </div>
-      </div>
+      </fieldset>
       <p role="status" className={styles.hidden}>
         {busy ? 'Затверджую план…' : announcement}
       </p>
@@ -192,7 +216,12 @@ export function PlanApproval({ topic }: { topic: PlanTopic }) {
           Додайте хоча б одну підтему
         </p>
       )}
-      {isFailed && !busy && (
+      {isReplaced && (
+        <p role="alert" className={styles.failure}>
+          План змінився в іншому місці. Показано нову версію: перевірте її й затвердіть.
+        </p>
+      )}
+      {isFailed && !busy && !isReplaced && (
         <p role="alert" className={styles.failure}>
           Не вдалося затвердити план. Спробуйте ще раз.
         </p>

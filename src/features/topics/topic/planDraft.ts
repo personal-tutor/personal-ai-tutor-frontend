@@ -1,4 +1,8 @@
-// The changes of a plan before it is saved. All functions return new lists.
+// The changes of a plan before it is saved. All functions return new lists, or the given one
+// when the change cannot be done.
+
+/** The limit of `PlanSectionInput` in the schema. */
+export const MAX_SUBTOPICS = 30;
 
 export interface DraftSubtopic {
   /** Stays the same while the draft lives, also for a subtopic the server does not have. */
@@ -56,6 +60,10 @@ export function removeSubtopic(sections: DraftSection[], key: string): DraftSect
   }));
 }
 
+export function isFull(section: DraftSection | undefined) {
+  return (section?.subtopics.length ?? 0) >= MAX_SUBTOPICS;
+}
+
 function insert(sections: DraftSection[], at: number, index: number, subtopic: DraftSubtopic) {
   return sections.map((section, number) =>
     number === at
@@ -82,7 +90,7 @@ export function moveSubtopic(sections: DraftSection[], key: string, step: -1 | 1
     return insert(without, section, newIndex, subtopic);
   }
   const neighbor = without[section + step];
-  if (!neighbor) {
+  if (!neighbor || isFull(neighbor)) {
     return sections;
   }
   return insert(without, section + step, step === 1 ? 0 : neighbor.subtopics.length, subtopic);
@@ -92,13 +100,20 @@ export function moveSubtopic(sections: DraftSection[], key: string, step: -1 | 1
 export function dropSubtopic(sections: DraftSection[], key: string, targetKey: string) {
   const place = findPlace(sections, key);
   const target = findPlace(sections, targetKey);
-  return place && target && key !== targetKey
-    ? insert(removeSubtopic(sections, key), target.section, target.index, place.subtopic)
-    : sections;
+  if (!place || !target || key === targetKey) {
+    return sections;
+  }
+  const without = removeSubtopic(sections, key);
+  return isFull(without[target.section])
+    ? sections
+    : insert(without, target.section, target.index, place.subtopic);
 }
 
 /** For a section without subtopics, which has none to drop on. */
 export function dropIntoSection(sections: DraftSection[], key: string, sectionId: string) {
   const place = findPlace(sections, key);
-  return place ? addSubtopic(removeSubtopic(sections, key), sectionId, place.subtopic) : sections;
+  const isRefused = isFull(sections.find((section) => section.id === sectionId));
+  return place && !isRefused
+    ? addSubtopic(removeSubtopic(sections, key), sectionId, place.subtopic)
+    : sections;
 }
