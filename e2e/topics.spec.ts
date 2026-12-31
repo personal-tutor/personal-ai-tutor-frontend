@@ -52,12 +52,11 @@ test('the plan has a gap above the study button that stays on the screen', async
   await screenshot(page, testInfo, 'topic-low-window');
 
   // Just above the button there is no card: the point belongs to the button's own gap.
-  const cardInGap = await study.evaluate((button) => {
+  const buttonOwnsGap = await study.evaluate((button) => {
     const box = button.getBoundingClientRect();
-    const hit = document.elementFromPoint(box.x + box.width / 2, box.y - 6);
-    return hit?.closest('li')?.textContent ?? null;
+    return document.elementFromPoint(box.x + box.width / 2, box.y - 6) === button;
   });
-  expect(cardInGap).toBeNull();
+  expect(buttonOwnsGap).toBe(true);
 });
 
 test('a subtopic row focused with Tab is not under the study button', async ({
@@ -89,6 +88,11 @@ test('a subtopic row focused with Tab is not under the study button', async ({
   }
   await expect(last).toBeFocused();
   await screenshot(page, testInfo, 'topic-row-focus');
+
+  // The focus outline of the button shows on all its sides.
+  await page.keyboard.press('Tab');
+  await expect(study).toBeFocused();
+  await screenshot(page, testInfo, 'topic-button-focus');
 });
 
 test('a topic opens with the keyboard only', async ({ page }, testInfo) => {

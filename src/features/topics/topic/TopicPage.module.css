@@ -54,6 +54,9 @@
   content: '';
   position: absolute;
 
+  /* Under the focus outline of the button, and still over the cards. */
+  z-index: -1;
+
   /* The pixel is the border of the button, which the box of this strip does not include. */
   inset: auto -1px calc(100% + 1px);
   height: var(--space-3);
