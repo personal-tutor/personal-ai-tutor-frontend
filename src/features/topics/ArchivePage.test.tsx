@@ -101,6 +101,33 @@ describe('ArchivePage', () => {
     expect(await screen.findByText('В архіві немає тем')).toBeVisible();
   });
 
+  it('shows no old error on the next visit when the network is back', async () => {
+    const { router } = openTopicsAt('/topics/archive');
+    await screen.findByRole('link', { name: 'Docker' });
+    // The list of topics asks for the archive too, so leave to a topic.
+    const leave = async () => {
+      await router.navigate('/topics/langgraph');
+      await screen.findByRole('heading', { name: 'LangGraph' });
+    };
+    await leave();
+    server.use(http.all('/graphql', () => HttpResponse.error()));
+    await router.navigate('/topics/archive');
+    await screen.findByText('Не вдалося завантажити теми');
+    await leave();
+    server.resetHandlers();
+    server.use(
+      api.query('ArchivedTopics', async () => {
+        await delay('infinite');
+        return HttpResponse.error();
+      }),
+    );
+
+    await router.navigate('/topics/archive');
+
+    expect(await screen.findByRole('link', { name: 'Docker' })).toBeVisible();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('shows an error when the list cannot be loaded', async () => {
     server.use(api.query('ArchivedTopics', () => HttpResponse.error()));
 
