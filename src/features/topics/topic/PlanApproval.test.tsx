@@ -212,6 +212,72 @@ describe('the approval of a plan', () => {
     expect(titles('Далі')).toEqual([]);
   });
 
+  it('drags a subtopic into a section without subtopics', async () => {
+    await openDraft();
+    const dataTransfer = { setData: () => undefined, setDragImage: () => undefined };
+    fireEvent.click(button('Прибрати: Traits'));
+    const handle = row('Ownership').querySelector('[draggable="true"]');
+    const empty = screen.getByRole('list', { name: 'Далі' });
+    if (!handle) {
+      throw new Error('No drag handle');
+    }
+
+    fireEvent.dragStart(handle, { dataTransfer });
+    fireEvent.dragOver(empty, { dataTransfer });
+    fireEvent.drop(empty, { dataTransfer });
+
+    expect(titles('Далі')).toEqual(['Ownership']);
+    expect(titles('Основи')).toEqual(['Borrowing']);
+  });
+
+  it('does not add a subtopic with a title that is too long', async () => {
+    const { user } = await openDraft();
+    await user.click(button('Додати підтему'));
+    const dialog = within(screen.getByRole('dialog', { name: 'Нова підтема' }));
+    const title = dialog.getByRole('textbox', { name: 'Назва підтеми' });
+    await user.click(title);
+    await user.paste('a'.repeat(201));
+
+    await user.click(dialog.getByRole('button', { name: 'Додати' }));
+
+    expect(title).toHaveAccessibleDescription('Назва має бути не довшою за 200 символів');
+    expect(title).toHaveFocus();
+    await user.type(title, '{Backspace}');
+    expect(title).toBeValid();
+  });
+
+  it('asks for another section when the chosen one is full', async () => {
+    const full = Array.from({ length: 30 }, (_, index) => ({
+      id: `full-${String(index)}`,
+      title: `Підтема ${String(index + 1)}`,
+      state: 'NOT_STARTED' as const,
+    }));
+    setMockTopics([
+      {
+        ...draft,
+        sections: [
+          { id: 's1', title: 'Основи', subtopics: [] },
+          { id: 's2', title: 'Далі', subtopics: full },
+        ],
+      },
+    ]);
+    const { user } = openTopicsAt('/topics/rust');
+    await user.click(await screen.findByRole('button', { name: 'Додати підтему' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Нова підтема' }));
+    await user.type(dialog.getByRole('textbox', { name: 'Назва підтеми' }), 'Lifetimes');
+    const section = dialog.getByRole('combobox', { name: 'Розділ' });
+
+    await user.click(dialog.getByRole('button', { name: 'Додати' }));
+
+    expect(section).toHaveAccessibleDescription('У розділі вже 30 підтем. Виберіть інший.');
+    expect(section).toBeInvalid();
+    expect(section).toHaveFocus();
+    await user.selectOptions(section, 'Основи');
+    expect(section).toBeValid();
+    await user.click(dialog.getByRole('button', { name: 'Додати' }));
+    expect(titles('Основи')).toEqual(['Lifetimes']);
+  });
+
   it('leaves out a section without subtopics, and needs one subtopic', async () => {
     const sent = sentPlans();
     const { user } = await openDraft();

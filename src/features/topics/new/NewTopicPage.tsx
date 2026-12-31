@@ -111,7 +111,9 @@ export function NewTopicPage() {
         <p className={styles.note}>Офіційну документацію застосунок знайде сам.</p>
         {error && !fetching && (
           <p role="alert" className={styles.failure}>
-            Не вдалося створити тему. Перевірте з’єднання і спробуйте ще раз.
+            {error.networkError
+              ? 'Не вдалося створити тему. Перевірте з’єднання і спробуйте ще раз.'
+              : 'Не вдалося створити тему. Спробуйте ще раз.'}
           </p>
         )}
         {fetching && (

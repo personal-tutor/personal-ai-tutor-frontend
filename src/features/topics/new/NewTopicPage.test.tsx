@@ -121,6 +121,20 @@ describe('NewTopicPage', () => {
     expect(count).toBe(1);
   });
 
+  it('does not blame the connection when the server refuses the topic', async () => {
+    server.use(
+      api.mutation('CreateTopic', () => HttpResponse.json({ errors: [{ message: 'Refused' }] })),
+    );
+    const { user } = openTopicsAt('/topics/new');
+    await user.type(nameField(), 'Rust');
+
+    await user.click(screen.getByRole('button', { name: SUBMIT }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Не вдалося створити тему. Спробуйте ще раз.');
+    expect(alert).not.toHaveTextContent('з’єднання');
+  });
+
   it('keeps the input when the topic is not created', async () => {
     server.use(api.mutation('CreateTopic', () => HttpResponse.error()));
     const { user } = openTopicsAt('/topics/new');

@@ -1,4 +1,5 @@
 import { useId, useState, type SubmitEvent } from 'react';
+import { flushSync } from 'react-dom';
 import button from '@/shared/ui/Button.module.css';
 import { Dialog } from '@/shared/ui/Dialog';
 import { TextField } from '@/shared/ui/TextField';
@@ -17,22 +18,37 @@ interface AddSubtopicDialogProps {
 export function AddSubtopicDialog({ sections, onAdd, onClose }: AddSubtopicDialogProps) {
   const [title, setTitle] = useState('');
   const [sectionId, setSectionId] = useState(sections.at(-1)?.id ?? '');
-  const [error, setError] = useState<string>();
+  const [errors, setErrors] = useState<{ title?: string; section?: string }>({});
   const selectId = useId();
+  const sectionErrorId = `${selectId}-error`;
 
-  function submit(event: SubmitEvent) {
-    event.preventDefault();
-    const value = title.trim();
+  function check(value: string) {
     const section = sections.find((item) => item.id === sectionId);
     if (value === '') {
-      setError('Напишіть назву підтеми');
-    } else if (value.length > MAX_TITLE_LENGTH) {
-      setError(`Назва має бути не довшою за ${String(MAX_TITLE_LENGTH)} символів`);
-    } else if (isFull(section)) {
-      setError(`У розділі вже ${String(MAX_SUBTOPICS)} підтем. Виберіть інший.`);
-    } else {
-      onAdd(sectionId, value);
+      return { title: 'Напишіть назву підтеми' };
     }
+    if (value.length > MAX_TITLE_LENGTH) {
+      return { title: `Назва має бути не довшою за ${String(MAX_TITLE_LENGTH)} символів` };
+    }
+    if (isFull(section)) {
+      return { section: `У розділі вже ${String(MAX_SUBTOPICS)} підтем. Виберіть інший.` };
+    }
+    return null;
+  }
+
+  function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const value = title.trim();
+    const found = check(value);
+    if (!found) {
+      onAdd(sectionId, value);
+      return;
+    }
+    flushSync(() => {
+      setErrors(found);
+    });
+    form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }
 
   return (
@@ -42,9 +58,10 @@ export function AddSubtopicDialog({ sections, onAdd, onClose }: AddSubtopicDialo
           label="Назва підтеми"
           required
           value={title}
-          error={error}
+          error={errors.title}
           onChange={(event) => {
             setTitle(event.target.value);
+            setErrors({});
           }}
         />
         <label className={styles.selectLabel} htmlFor={selectId}>
@@ -54,8 +71,11 @@ export function AddSubtopicDialog({ sections, onAdd, onClose }: AddSubtopicDialo
           id={selectId}
           className={styles.select}
           value={sectionId}
+          aria-invalid={Boolean(errors.section)}
+          aria-describedby={errors.section ? sectionErrorId : undefined}
           onChange={(event) => {
             setSectionId(event.target.value);
+            setErrors({});
           }}
         >
           {sections.map((section) => (
@@ -64,6 +84,11 @@ export function AddSubtopicDialog({ sections, onAdd, onClose }: AddSubtopicDialo
             </option>
           ))}
         </select>
+        {errors.section && (
+          <p id={sectionErrorId} className={styles.failure}>
+            {errors.section}
+          </p>
+        )}
         <div className={styles.dialogActions}>
           <button className={button.secondary} type="button" onClick={onClose}>
             Скасувати
