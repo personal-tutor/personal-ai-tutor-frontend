@@ -73,12 +73,23 @@ describe('the approval of a plan', () => {
     await openDraft();
 
     expect(
-      screen.getByRole('checkbox', { name: 'doc.rust-lang.org, офіційна документація' }),
+      screen.getByRole('checkbox', { name: 'doc.rust-lang.org/book, офіційна документація' }),
     ).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'https://example.com/post' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Вставлений текст' })).toBeChecked();
     expect(titles('Основи')).toEqual(['Ownership', 'Borrowing']);
     expect(titles('Далі')).toEqual(['Traits']);
+  });
+
+  it('lets the user open a source that has an address, in a new tab', async () => {
+    await openDraft();
+
+    const link = screen.getByRole('link', {
+      name: 'Відкрити: doc.rust-lang.org/book, офіційна документація',
+    });
+    expect(link).toHaveAttribute('href', 'https://doc.rust-lang.org/book/');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(screen.getAllByRole('link', { name: /^Відкрити:/ })).toHaveLength(2);
   });
 
   it('approves the plan with all changes', async () => {

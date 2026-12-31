@@ -35,7 +35,24 @@
   font-weight: 700;
 }
 
+.sourceRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.open {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border-radius: var(--radius-control);
+}
+
 .source {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--space-3);

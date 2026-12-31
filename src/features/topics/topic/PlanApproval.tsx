@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { ExternalLink, Plus } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useMutation } from 'urql';
@@ -32,7 +32,11 @@ function sourceName({ kind, url }: PlanTopic['sources'][number]) {
   if (!url) {
     return 'Вставлений текст';
   }
-  return kind === 'OFFICIAL_DOC' ? `${new URL(url).hostname}, офіційна документація` : url;
+  if (kind !== 'OFFICIAL_DOC') {
+    return url;
+  }
+  const { hostname, pathname } = new URL(url);
+  return `${hostname}${pathname.replace(/\/$/, '')}, офіційна документація`;
 }
 
 const newDraft = (topic: PlanTopic) => ({
@@ -164,21 +168,34 @@ export function PlanApproval({ topic }: { topic: PlanTopic }) {
         <fieldset className={styles.sources}>
           <legend className={styles.heading}>Джерела</legend>
           {topic.sources.map((source) => (
-            <label key={source.id} className={styles.source}>
-              <input
-                type="checkbox"
-                checked={approvedSourceIds.includes(source.id)}
-                onChange={(event) => {
-                  setDraft({
-                    ...draft,
-                    approvedSourceIds: event.target.checked
-                      ? [...approvedSourceIds, source.id]
-                      : approvedSourceIds.filter((id) => id !== source.id),
-                  });
-                }}
-              />
-              <span>{sourceName(source)}</span>
-            </label>
+            <div key={source.id} className={styles.sourceRow}>
+              <label className={styles.source}>
+                <input
+                  type="checkbox"
+                  checked={approvedSourceIds.includes(source.id)}
+                  onChange={(event) => {
+                    setDraft({
+                      ...draft,
+                      approvedSourceIds: event.target.checked
+                        ? [...approvedSourceIds, source.id]
+                        : approvedSourceIds.filter((id) => id !== source.id),
+                    });
+                  }}
+                />
+                <span>{sourceName(source)}</span>
+              </label>
+              {source.url && (
+                <a
+                  className={styles.open}
+                  href={source.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Відкрити: ${sourceName(source)}`}
+                >
+                  <ExternalLink aria-hidden="true" />
+                </a>
+              )}
+            </div>
           ))}
         </fieldset>
         <div className={styles.plan} ref={planRef}>
