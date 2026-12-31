@@ -28,6 +28,7 @@ Open the address that the command prints, usually http://localhost:5173.
 | Command | What it does |
 |---|---|
 | `pnpm test` | run the tests (`pnpm test:watch` while you work) |
+| `pnpm test:e2e` | run the browser tests in `e2e/` and save screenshots to `test-results/` |
 | `pnpm lint` | ESLint and Stylelint (`pnpm lint:fix` fixes what it can) |
 | `pnpm format:check` | check the formatting with Prettier (`pnpm format` rewrites the files) |
 | `pnpm typecheck` | check the TypeScript types |
@@ -35,6 +36,15 @@ Open the address that the command prints, usually http://localhost:5173.
 | `pnpm codegen` | update the GraphQL types after a change of `schema.gql` or of a query |
 | `pnpm schema:update` | replace `schema.gql` with the schema on `main` of the backend and run `pnpm codegen` |
 | `pnpm schema:check` | check that `schema.gql` matches the schema on `main` of the backend (CI runs it) |
+
+### Browser for `pnpm test:e2e`
+
+Install it once, and again after a change of the `@playwright/test` version. On Windows, run this from your home folder, not from the project:
+
+```bash
+cd ~
+npx -y playwright@1.66.1 install --only-shell chromium
+```
 
 `schema.gql` is a copy of the schema of the [backend](https://github.com/personal-tutor/personal-ai-tutor-backend). When the backend schema changes, CI fails here until you run `pnpm schema:update` and commit `schema.gql` and `src/gql`.
 

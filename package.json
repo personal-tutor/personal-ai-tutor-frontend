@@ -19,6 +19,7 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "codegen": "graphql-codegen",
     "schema:update": "node scripts/schema/cli.ts update && pnpm codegen",
     "schema:check": "node scripts/schema/cli.ts check"
@@ -39,6 +40,7 @@
     "@eslint/js": "^9.39.5",
     "@graphql-codegen/cli": "^8.0.0",
     "@graphql-codegen/client-preset": "^7.0.1",
+    "@playwright/test": "1.66.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
