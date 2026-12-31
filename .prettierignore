@@ -9,3 +9,15 @@ src/gql
 lefthook.yml
 # A copy: it stays as the backend wrote it.
 schema.gql
+# In WSL the sandbox puts /dev/null in place of these names, and Prettier
+# cannot read it.
+/.bash_profile
+/.bashrc
+/.gitconfig
+/.gitmodules
+/.idea
+/.profile
+/.ripgreprc
+/.vscode
+/.zprofile
+/.zshrc
