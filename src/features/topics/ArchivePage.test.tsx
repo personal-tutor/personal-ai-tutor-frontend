@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { describe, expect, it } from 'vitest';
@@ -64,6 +64,24 @@ describe('ArchivePage', () => {
 
     expect(await screen.findByRole('link', { name: 'Стара 21' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Стара 1' })).toBeVisible();
+  });
+
+  it('shows the error of an earlier page after the next one is shown', async () => {
+    setMockTopics(archived(21));
+    const { user } = openTopicsAt('/topics/archive');
+    await user.click(await screen.findByRole('button', { name: 'Показати ще' }));
+    await screen.findByRole('link', { name: 'Стара 21' });
+    server.use(
+      api.query('ArchivedTopics', ({ variables }) =>
+        variables.after ? undefined : HttpResponse.error(),
+      ),
+    );
+
+    const firstCard = screen.getByRole('link', { name: 'Стара 1' }).closest('li');
+    await user.click(within(firstCard as HTMLElement).getByRole('button', { name: RESTORE }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Не вдалося завантажити теми');
+    expect(screen.getByRole('link', { name: 'Стара 2' })).toBeVisible();
   });
 
   it('shows an error when the list cannot be loaded', async () => {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useKeptQuery } from '@/shared/api/useKeptQuery';
+import { useQuery } from 'urql';
 import { PageFooter } from './PageFooter';
 import { TOPIC_CONTEXT } from './topicCache';
 import { TopicCard } from './TopicCard';
@@ -11,7 +11,7 @@ import styles from './TopicList.module.css';
  * the one before it, so the pages stay together after a change of the list.
  */
 export function TopicsListPage({ after }: { after: string | null }) {
-  const [{ data, fetching, error }, reexecute] = useKeptQuery({
+  const [{ data, fetching, error }, reexecute] = useQuery({
     query: TopicsQuery,
     variables: { after },
     context: TOPIC_CONTEXT,
@@ -32,22 +32,21 @@ export function TopicsListPage({ after }: { after: string | null }) {
           ))}
         </ul>
       )}
-      {isNextShown && pageInfo?.endCursor ? (
-        <TopicsListPage after={pageInfo.endCursor} />
-      ) : (
-        <PageFooter
-          fetching={fetching}
-          failed={Boolean(error)}
-          hasData={Boolean(data)}
-          hasNextPage={Boolean(pageInfo?.hasNextPage)}
-          onRetry={() => {
-            reexecute({ requestPolicy: 'network-only' });
-          }}
-          onMore={() => {
-            setNextShown(true);
-          }}
-        />
-      )}
+      <PageFooter
+        fetching={fetching}
+        failed={Boolean(error)}
+        hasData={Boolean(data)}
+        hasNextPage={Boolean(pageInfo?.hasNextPage)}
+        nextPage={
+          isNextShown && pageInfo?.endCursor ? <TopicsListPage after={pageInfo.endCursor} /> : null
+        }
+        onRetry={() => {
+          reexecute({ requestPolicy: 'network-only' });
+        }}
+        onMore={() => {
+          setNextShown(true);
+        }}
+      />
     </>
   );
 }

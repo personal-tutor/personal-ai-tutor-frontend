@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { describe, expect, it } from 'vitest';
@@ -188,9 +188,25 @@ describe('TopicPage', () => {
     server.use(http.all('/graphql', () => HttpResponse.error()));
 
     await router.navigate(path);
+    // The archive page shows the same error text, so wait until it is gone.
+    await waitFor(() => {
+      expect(screen.queryByText('Архівовані теми не беруть участі в повторенні.')).toBeNull();
+    });
 
     expect(await screen.findByText(error)).toBeVisible();
     expect(screen.getByRole(role, { name: 'LangGraph' })).toBeVisible();
+  });
+
+  it('drops the shown topic when the server says that it is gone', async () => {
+    const { router } = await openTopic();
+    await router.navigate('/topics/archive');
+    await screen.findByText('Архівовані теми не беруть участі в повторенні.');
+    setMockTopics([]);
+
+    await router.navigate('/topics/langgraph');
+
+    expect(await screen.findByText('Не вдалося завантажити тему')).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'LangGraph' })).not.toBeInTheDocument();
   });
 
   it('does not pull back to the list after the user has left', async () => {

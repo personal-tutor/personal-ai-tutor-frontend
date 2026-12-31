@@ -1,6 +1,6 @@
 import { paths } from '@/shared/routing/paths';
 import { Link, useParams } from 'react-router';
-import { useKeptQuery } from '@/shared/api/useKeptQuery';
+import { useQuery } from 'urql';
 import button from '@/shared/ui/Button.module.css';
 import { LoadError } from '@/shared/ui/LoadError';
 import { Skeleton } from '@/shared/ui/Skeleton';
@@ -13,7 +13,7 @@ import styles from './TopicPage.module.css';
 
 export function TopicPage() {
   const { topicId = '' } = useParams();
-  const [{ data, fetching, error }, reexecute] = useKeptQuery({
+  const [{ data, fetching, error }, reexecute] = useQuery({
     query: TopicQuery,
     variables: { id: topicId },
     context: TOPIC_CONTEXT,

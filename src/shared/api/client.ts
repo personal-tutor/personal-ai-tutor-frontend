@@ -16,10 +16,33 @@ const keepCacheWithoutNetwork = mapExchange({
   },
 });
 
+// urql drops the data of a query when a later request fails. Without a network the last answer
+// is still the best one, so it stays next to the error. An error of the server drops it.
+function keepDataWithoutNetwork() {
+  const lastData = new Map<number, unknown>();
+  return mapExchange({
+    onResult(result) {
+      const { operation, error } = result;
+      if (operation.kind !== 'query') {
+        return result;
+      }
+      if (error?.networkError) {
+        return { ...result, data: lastData.get(operation.key) };
+      }
+      if (error) {
+        lastData.delete(operation.key);
+      } else {
+        lastData.set(operation.key, result.data);
+      }
+      return result;
+    },
+  });
+}
+
 export function createClient({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}): Client {
   return new Client({
     url: '/graphql',
-    exchanges: [cacheExchange, keepCacheWithoutNetwork, fetchExchange],
+    exchanges: [cacheExchange, keepCacheWithoutNetwork, keepDataWithoutNetwork(), fetchExchange],
     // urql uses GET for short queries by default, and Apollo Server blocks that as possible CSRF.
     preferGetMethod: false,
     // urql sets its own signal to cancel requests, so the time limit is added here.
