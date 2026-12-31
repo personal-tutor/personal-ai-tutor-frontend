@@ -51,6 +51,15 @@ test('the plan has a gap above the study button that stays on the screen', async
   await expect(study).toBeVisible();
   await screenshot(page, testInfo, 'topic-low-window');
 
+  // The button is stuck: it stands at its offset from the bottom of the window.
+  const belowStuckPlace = await study.evaluate(
+    (button) =>
+      innerHeight -
+      parseFloat(getComputedStyle(button).bottom) -
+      button.getBoundingClientRect().bottom,
+  );
+  expect(Math.abs(belowStuckPlace)).toBeLessThan(1);
+
   // Just above the button there is no card: the point belongs to the button's own gap.
   const buttonOwnsGap = await study.evaluate((button) => {
     const box = button.getBoundingClientRect();
