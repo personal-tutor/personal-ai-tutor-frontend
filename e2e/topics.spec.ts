@@ -41,6 +41,56 @@ test('topic screen with the plan', async ({ page }, testInfo) => {
   await screenshot(page, testInfo, 'topic');
 });
 
+test('the plan has a gap above the study button that stays on the screen', async ({
+  page,
+}, testInfo) => {
+  // A window a little lower than the plan, so the button sticks over its end.
+  await page.setViewportSize({ width: page.viewportSize()?.width ?? 0, height: 700 });
+  await page.goto('/topics/langgraph');
+  const study = page.getByRole('link', { name: 'Вчити: Checkpointer' });
+  await expect(study).toBeVisible();
+  await screenshot(page, testInfo, 'topic-low-window');
+
+  // Just above the button there is no card: the point belongs to the button's own gap.
+  const cardInGap = await study.evaluate((button) => {
+    const box = button.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.x + box.width / 2, box.y - 6);
+    return hit?.closest('li')?.textContent ?? null;
+  });
+  expect(cardInGap).toBeNull();
+});
+
+test('a subtopic row focused with Tab is not under the study button', async ({
+  page,
+}, testInfo) => {
+  // A low window, so the plan scrolls under the button.
+  await page.setViewportSize({ width: page.viewportSize()?.width ?? 0, height: 500 });
+  await page.goto('/topics/langgraph');
+  const study = page.getByRole('link', { name: 'Вчити: Checkpointer' });
+  const last = page.getByRole('link', { name: /^Subgraphs/ });
+  await expect(last).toBeVisible();
+
+  for (let press = 0; press < 20; press++) {
+    await page.keyboard.press('Tab');
+    const covered = await study.evaluate((button) => {
+      const row = document.activeElement;
+      if (!row?.closest('section li')) {
+        return false;
+      }
+      const box = row.getBoundingClientRect();
+      // Just under the row is its focus outline, which the button and its gap must leave free.
+      const under = document.elementFromPoint(box.x + box.width / 2, box.bottom + 4);
+      return box.bottom > button.getBoundingClientRect().top || under === button;
+    });
+    expect(covered).toBe(false);
+    if (await last.evaluate((link) => link === document.activeElement)) {
+      break;
+    }
+  }
+  await expect(last).toBeFocused();
+  await screenshot(page, testInfo, 'topic-row-focus');
+});
+
 test('a topic opens with the keyboard only', async ({ page }, testInfo) => {
   await page.goto('/topics');
   const topic = page.getByRole('link', { name: 'LangGraph' });
