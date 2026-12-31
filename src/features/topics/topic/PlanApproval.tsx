@@ -224,17 +224,19 @@ export function PlanApproval({ topic }: { topic: PlanTopic }) {
               }}
             />
           ))}
-          <button
-            className={button.secondary}
-            type="button"
-            data-focus="add"
-            onClick={() => {
-              setAdding(true);
-            }}
-          >
-            <Plus aria-hidden="true" />
-            Додати підтему
-          </button>
+          {sections.length > 0 && (
+            <button
+              className={button.secondary}
+              type="button"
+              data-focus="add"
+              onClick={() => {
+                setAdding(true);
+              }}
+            >
+              <Plus aria-hidden="true" />
+              Додати підтему
+            </button>
+          )}
         </div>
       </fieldset>
       <p role="status" className={styles.hidden}>
@@ -242,7 +244,9 @@ export function PlanApproval({ topic }: { topic: PlanTopic }) {
       </p>
       {isEmpty && (
         <p id={emptyNoteId} className={styles.note}>
-          Додайте хоча б одну підтему
+          {sections.length > 0
+            ? 'Додайте хоча б одну підтему'
+            : 'У плані немає розділів. Видаліть тему в меню й створіть її знову.'}
         </p>
       )}
       {isReplaced && (

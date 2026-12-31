@@ -28,8 +28,6 @@ export function AddSubtopicDialog({ sections, onAdd, onClose }: AddSubtopicDialo
       setError('Напишіть назву підтеми');
     } else if (value.length > MAX_TITLE_LENGTH) {
       setError(`Назва має бути не довшою за ${String(MAX_TITLE_LENGTH)} символів`);
-    } else if (!section) {
-      setError('У плані немає розділів, тому підтему не додати');
     } else if (isFull(section)) {
       setError(`У розділі вже ${String(MAX_SUBTOPICS)} підтем. Виберіть інший.`);
     } else {

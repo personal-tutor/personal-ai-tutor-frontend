@@ -120,18 +120,15 @@ describe('the approval of a plan', () => {
     expect(screen.getAllByRole('link', { name: /^Відкрити:/ })).toHaveLength(2);
   });
 
-  it('says why a plan without sections takes no subtopic', async () => {
+  it('says what to do with a plan without sections', async () => {
     setMockTopics([{ ...draft, sections: [] }]);
-    const { user } = openTopicsAt('/topics/rust');
-    await user.click(await screen.findByRole('button', { name: 'Додати підтему' }));
-    const dialog = within(screen.getByRole('dialog', { name: 'Нова підтема' }));
-    const title = dialog.getByRole('textbox', { name: 'Назва підтеми' });
-    await user.type(title, 'Lifetimes');
 
-    await user.click(dialog.getByRole('button', { name: 'Додати' }));
+    openTopicsAt('/topics/rust');
 
-    expect(title).toHaveAccessibleDescription('У плані немає розділів, тому підтему не додати');
-    expect(title).toHaveValue('Lifetimes');
+    expect(await screen.findByText(/У плані немає розділів/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Додати підтему' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Додайте хоча б одну підтему')).not.toBeInTheDocument();
+    expect(button(APPROVE)).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('approves the plan with all changes', async () => {
