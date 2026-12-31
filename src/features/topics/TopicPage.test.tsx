@@ -197,6 +197,32 @@ describe('TopicPage', () => {
     expect(screen.getByRole(role, { name: 'LangGraph' })).toBeVisible();
   });
 
+  it('shows no old error on the next visit when the network is back', async () => {
+    const { router } = await openTopic();
+    const leave = async () => {
+      await router.navigate('/topics/archive');
+      await screen.findByText('Архівовані теми не беруть участі в повторенні.');
+    };
+    await leave();
+    server.use(http.all('/graphql', () => HttpResponse.error()));
+    await router.navigate('/topics/langgraph');
+    await screen.findByRole('heading', { name: 'LangGraph' });
+    await screen.findByText('Не вдалося завантажити тему');
+    await leave();
+    server.resetHandlers();
+    server.use(
+      api.query('Topic', async () => {
+        await delay('infinite');
+        return HttpResponse.error();
+      }),
+    );
+
+    await router.navigate('/topics/langgraph');
+
+    expect(await screen.findByRole('heading', { name: 'LangGraph' })).toBeVisible();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('drops the shown topic when the server says that it is gone', async () => {
     const { router } = await openTopic();
     await router.navigate('/topics/archive');

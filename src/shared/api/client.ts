@@ -42,7 +42,8 @@ function keepDataWithoutNetwork() {
 export function createClient({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}): Client {
   return new Client({
     url: '/graphql',
-    exchanges: [cacheExchange, keepCacheWithoutNetwork, keepDataWithoutNetwork(), fetchExchange],
+    // The data is kept before the cache, so that the cache never stores a failed answer.
+    exchanges: [keepDataWithoutNetwork(), cacheExchange, keepCacheWithoutNetwork, fetchExchange],
     // urql uses GET for short queries by default, and Apollo Server blocks that as possible CSRF.
     preferGetMethod: false,
     // urql sets its own signal to cancel requests, so the time limit is added here.
