@@ -92,6 +92,20 @@ describe('the approval of a plan', () => {
     expect(screen.getAllByRole('link', { name: /^Відкрити:/ })).toHaveLength(2);
   });
 
+  it.each(['not an address', 'javascript:alert(1)'])(
+    'shows the address %s of the server as text, without a link',
+    async (url) => {
+      setMockTopics([
+        { ...draft, sources: [{ id: 'bad', kind: 'OFFICIAL_DOC', url, approved: true }] },
+      ]);
+
+      openTopicsAt('/topics/rust');
+
+      expect(await screen.findByRole('checkbox', { name: url })).toBeChecked();
+      expect(screen.queryByRole('link', { name: /^Відкрити:/ })).not.toBeInTheDocument();
+    },
+  );
+
   it('approves the plan with all changes', async () => {
     const sent = sentPlans();
     const { user } = await openDraft();

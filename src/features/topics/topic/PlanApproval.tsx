@@ -23,15 +23,21 @@ import styles from './PlanApproval.module.css';
 
 type PlanTopic = TopicQuery['topic'];
 
+/** The address comes from a search of the AI, so only a valid web address becomes a link. */
+function webAddress(url: string | null | undefined) {
+  const address = url ? URL.parse(url) : null;
+  return address && ['http:', 'https:'].includes(address.protocol) ? address : null;
+}
+
 function sourceName({ kind, url }: PlanTopic['sources'][number]) {
   if (!url) {
     return 'Вставлений текст';
   }
-  if (kind !== 'OFFICIAL_DOC') {
+  const address = webAddress(url);
+  if (kind !== 'OFFICIAL_DOC' || !address) {
     return url;
   }
-  const { hostname, pathname } = new URL(url);
-  return `${hostname}${pathname.replace(/\/$/, '')}, офіційна документація`;
+  return `${address.hostname}${address.pathname.replace(/\/$/, '')}, офіційна документація`;
 }
 
 const newDraft = (topic: PlanTopic) => ({
@@ -179,10 +185,10 @@ export function PlanApproval({ topic }: { topic: PlanTopic }) {
                 />
                 <span>{sourceName(source)}</span>
               </label>
-              {source.url && (
+              {webAddress(source.url) && (
                 <a
                   className={styles.open}
-                  href={source.url}
+                  href={webAddress(source.url)?.href}
                   target="_blank"
                   rel="noreferrer"
                   aria-label={`Відкрити: ${sourceName(source)}`}

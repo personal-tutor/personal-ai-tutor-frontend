@@ -84,6 +84,7 @@ test('dragging on a wide screen only', async ({ page }, testInfo) => {
 
   if (testInfo.project.name === 'phone') {
     await expect(handle).toBeHidden();
+    await screenshot(page, testInfo, 'plan-without-dragging');
     return;
   }
   await handle.dragTo(page.locator('section li', { hasText: 'Pods' }));

@@ -121,6 +121,27 @@ describe('a topic that is generating', () => {
     expect(alert).toBeInTheDocument();
   });
 
+  it('does not ask while the tab is hidden, and goes on when it is shown', async () => {
+    generating(null);
+    const requests = countTopicRequests();
+    open('/topics/rust');
+    await stepItems();
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    await later(3 * INTERVAL_MS);
+    expect(requests.count).toBe(1);
+
+    hidden.mockReturnValue(false);
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await later(INTERVAL_MS);
+    expect(requests.count).toBe(2);
+  });
+
   it.each([
     ['SEARCH_FAILED', 'Не вдалося знайти джерела.'],
     ['GENERATION_FAILED', 'Не вдалося скласти план.'],
