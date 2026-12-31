@@ -98,7 +98,7 @@ test('nothing covers the navigation over a long list', async ({ page }, testInfo
   await screenshot(page, testInfo, 'topic-list-skip-link');
 });
 
-test('a card focused with Tab is not under the bottom bar', async ({ page }) => {
+test('a card focused with Tab is not under the bottom bar', async ({ page }, testInfo) => {
   await page.goto('/topics');
   const last = page.getByRole('link', { name: 'Давня тема 16' });
   await expect(last).toBeVisible();
@@ -120,4 +120,5 @@ test('a card focused with Tab is not under the bottom bar', async ({ page }) => 
     }
   }
   await expect(last).toBeFocused();
+  await screenshot(page, testInfo, 'topic-list-last-focus');
 });
