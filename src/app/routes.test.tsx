@@ -63,6 +63,19 @@ describe('navigation', () => {
   });
 });
 
+describe('screens that are not built yet', () => {
+  it.each([
+    ['/topics/new', 'Нова тема', 'Тут буде створення теми.'],
+    ['/topics/langgraph/plan', 'Редагування плану', 'Тут буде редагування плану.'],
+    ['/topics/langgraph/subtopics/edges', 'Підтема', 'Тут буде підтема.'],
+  ])('shows a placeholder at %s', (path, title, text) => {
+    openAt(path);
+
+    expect(screen.getByRole('heading', { level: 1, name: title })).toBeVisible();
+    expect(screen.getByText(text)).toBeVisible();
+  });
+});
+
 describe('unknown address', () => {
   it('shows a not found page with a link to the start page', () => {
     openAt('/nope');

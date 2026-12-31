@@ -6,7 +6,10 @@ import { LibraryPage } from '@/features/library/LibraryPage';
 import { ProgressPage } from '@/features/progress/ProgressPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { TodayPage } from '@/features/today/TodayPage';
+import { ArchivePage } from '@/features/topics/ArchivePage';
+import { TopicPage } from '@/features/topics/TopicPage';
 import { TopicsPage } from '@/features/topics/TopicsPage';
+import { Placeholder } from '@/shared/ui/Placeholder';
 import { AppShell } from './shell/AppShell';
 import { ErrorPage } from './pages/ErrorPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -32,6 +35,23 @@ export const routes: RouteObject[] = [
             element: sectionPages[path],
             handle: { title: label },
           })),
+          { path: paths.topicArchive, element: <ArchivePage />, handle: { title: 'Архів тем' } },
+          { path: paths.topicPattern, element: <TopicPage />, handle: { title: 'Тема' } },
+          {
+            path: paths.newTopic,
+            element: <Placeholder text="Тут буде створення теми." />,
+            handle: { title: 'Нова тема' },
+          },
+          {
+            path: paths.planEditPattern,
+            element: <Placeholder text="Тут буде редагування плану." />,
+            handle: { title: 'Редагування плану' },
+          },
+          {
+            path: paths.subtopicPattern,
+            element: <Placeholder text="Тут буде підтема." />,
+            handle: { title: 'Підтема' },
+          },
           { path: paths.settings, element: <SettingsPage />, handle: { title: 'Налаштування' } },
           { path: '*', element: <NotFoundPage />, handle: { title: 'Сторінку не знайдено' } },
         ],

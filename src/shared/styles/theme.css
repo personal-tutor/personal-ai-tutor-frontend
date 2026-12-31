@@ -13,6 +13,7 @@
   --color-learned: light-dark(#1f7a4d, #6fcf97);
   --color-fading: light-dark(#8a5a00, #e8b04b);
   --color-gap: light-dark(#b3382c, #ff8a7a);
+  --color-scrim: light-dark(rgb(43 38 32 / 40%), rgb(0 0 0 / 60%));
 
   --font-ui: 'IBM Plex Sans', system-ui, sans-serif;
   --font-reading: 'Literata', serif;

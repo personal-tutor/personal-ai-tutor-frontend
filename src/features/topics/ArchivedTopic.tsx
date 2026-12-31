@@ -1,0 +1,34 @@
+import { paths } from '@/shared/routing/paths';
+import { Link } from 'react-router';
+import { useMutation } from 'urql';
+import button from '@/shared/ui/Button.module.css';
+import { TOPIC_CONTEXT } from './topicCache';
+import { RestoreTopicMutation } from './topicOperations';
+import styles from './TopicList.module.css';
+
+export function ArchivedTopic({ id, name }: { id: string; name: string }) {
+  const [{ fetching, error }, restoreTopic] = useMutation(RestoreTopicMutation);
+
+  return (
+    <li className={styles.card}>
+      <h2 className={styles.name}>
+        <Link to={paths.topic(id)}>{name}</Link>
+      </h2>
+      {error && !fetching && (
+        <p role="alert" className={styles.error}>
+          Не вдалося повернути тему. Спробуйте ще раз.
+        </p>
+      )}
+      <button
+        className={button.secondary}
+        type="button"
+        disabled={fetching}
+        onClick={() => {
+          void restoreTopic({ id }, TOPIC_CONTEXT);
+        }}
+      >
+        Повернути з архіву
+      </button>
+    </li>
+  );
+}

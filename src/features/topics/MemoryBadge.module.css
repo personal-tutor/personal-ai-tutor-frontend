@@ -1,0 +1,28 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-14);
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.learned {
+  color: var(--color-learned);
+}
+
+.fading {
+  color: var(--color-fading);
+}
+
+.gap {
+  color: var(--color-gap);
+}
+
+.none {
+  color: var(--color-text-muted);
+}
