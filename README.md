@@ -39,7 +39,7 @@ Open the address that the command prints, usually http://localhost:5173.
 
 ### Browser for `pnpm test:e2e`
 
-Install it once, and again after a change of the `@playwright/test` version. On Windows, run this from your home folder, not from the project:
+Install it once, and again after a change of the `@playwright/test` version. The version in the command below is the one in `package.json`: change both together. On Windows, run this from your home folder, not from the project:
 
 ```bash
 cd ~
