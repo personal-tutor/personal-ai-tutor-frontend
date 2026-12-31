@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useQuery } from 'urql';
 import { ArchivedTopic } from './ArchivedTopic';
-import { PageFooter } from './PageFooter';
-import { TOPIC_CONTEXT } from './topicCache';
-import { ArchivedTopicsQuery } from './topicOperations';
-import styles from './TopicList.module.css';
+import { PageFooter } from '../common/PageFooter';
+import { TOPIC_CONTEXT } from '../common/topicCache';
+import { ArchivedTopicsQuery } from '../common/topicOperations';
+import styles from '../common/TopicList.module.css';
 
 /** One page of the archive, built the same way as `TopicsListPage`. */
 export function ArchiveListPage({ after }: { after: string | null }) {

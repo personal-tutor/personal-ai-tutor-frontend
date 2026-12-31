@@ -4,11 +4,11 @@ import { useQuery } from 'urql';
 import button from '@/shared/ui/Button.module.css';
 import { LoadError } from '@/shared/ui/LoadError';
 import { Skeleton } from '@/shared/ui/Skeleton';
-import { BackToTopics } from './BackToTopics';
+import { BackToTopics } from '../common/BackToTopics';
 import { SubtopicRow } from './SubtopicRow';
-import { TOPIC_CONTEXT } from './topicCache';
+import { TOPIC_CONTEXT } from '../common/topicCache';
 import { TopicMenu } from './TopicMenu';
-import { TopicQuery } from './topicOperations';
+import { TopicQuery } from '../common/topicOperations';
 import styles from './TopicPage.module.css';
 
 export function TopicPage() {

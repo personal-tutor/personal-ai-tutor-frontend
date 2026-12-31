@@ -3,8 +3,8 @@ import { Link } from 'react-router';
 import { useFragment, type FragmentType } from '@/gql';
 import type { TopicStatus } from '@/gql/graphql';
 import { MemoryBadge } from './MemoryBadge';
-import { TopicCardFragment } from './topicOperations';
-import styles from './TopicList.module.css';
+import { TopicCardFragment } from '../common/topicOperations';
+import styles from '../common/TopicList.module.css';
 
 const STATUS_WORDS: Record<TopicStatus, string> = {
   APPROVED: 'вивчається',

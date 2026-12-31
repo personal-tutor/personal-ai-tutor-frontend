@@ -6,7 +6,7 @@ import { api } from '@/mocks/api';
 import { server } from '@/mocks/server';
 import { mockTopic } from '@/mocks/topics/mockTopic';
 import { setMockTopics } from '@/mocks/topics/topicHandlers';
-import { openTopicsAt } from './testTopics';
+import { openTopicsAt } from '../common/testTopics';
 
 const MENU = 'Меню теми';
 
