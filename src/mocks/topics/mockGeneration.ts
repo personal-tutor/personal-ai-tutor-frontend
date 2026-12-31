@@ -1,6 +1,6 @@
 // How a new topic of the mock API is searched and planned. A word in its name picks a failure,
 // so that each state can be seen by hand with `pnpm dev:mock`.
-import type { TopicGenerationError } from '@/gql/graphql';
+import type { CreateTopicInput, TopicGenerationError } from '@/gql/graphql';
 import type { MockSection, MockSource, MockTopic } from './mockTopic';
 
 const FAILING_NAMES: [word: string, error: TopicGenerationError][] = [
@@ -9,17 +9,11 @@ const FAILING_NAMES: [word: string, error: TopicGenerationError][] = [
   ['ліміт', 'MONTHLY_LIMIT_REACHED'],
 ];
 
-export interface NewTopicInput {
-  name: string;
-  links: string[];
-  text?: string | null;
-}
-
 export interface MockRun {
   /** How many times the client has asked for the topic since the run started. */
   polls: number;
   failure: TopicGenerationError | null;
-  input: NewTopicInput;
+  input: CreateTopicInput;
 }
 
 export function failureOf(name: string): TopicGenerationError | null {
@@ -27,7 +21,7 @@ export function failureOf(name: string): TopicGenerationError | null {
   return FAILING_NAMES.find(([word]) => lower.includes(word))?.[1] ?? null;
 }
 
-function foundSources(id: string, { links, text }: NewTopicInput): MockSource[] {
+function foundSources(id: string, { links = [], text }: CreateTopicInput): MockSource[] {
   const found: Omit<MockSource, 'id' | 'approved'>[] = [
     { kind: 'OFFICIAL_DOC', url: 'https://docs.example.com/guide' },
     ...links.map((url) => ({ kind: 'LINK' as const, url })),

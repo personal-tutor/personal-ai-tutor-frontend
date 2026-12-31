@@ -229,6 +229,35 @@ describe('the approval of a plan', () => {
     expect(titles('Основи')).toEqual(['Ownership', 'Borrowing']);
   });
 
+  it('shows a failure of the next try after the plan has changed elsewhere', async () => {
+    const { user } = await openDraft();
+    setMockTopics([{ ...draft, planVersion: 2 }]);
+    await user.click(button(APPROVE));
+    await screen.findByText(/План змінився/);
+    server.use(api.mutation('UpdatePlan', () => HttpResponse.error(), { once: true }));
+
+    await user.click(button(APPROVE));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Не вдалося затвердити план');
+    expect(screen.queryByText(/План змінився/)).not.toBeInTheDocument();
+  });
+
+  it('sends the saved version again when the network is lost right after the save', async () => {
+    const sent = sentPlans();
+    const { user } = await openDraft();
+    server.use(
+      api.query('Topic', () => HttpResponse.error()),
+      api.mutation('ApprovePlan', () => HttpResponse.error()),
+    );
+
+    await user.click(button(APPROVE));
+    await screen.findByText(/Не вдалося затвердити план/);
+    await user.click(button(APPROVE));
+    await screen.findByText(/Не вдалося затвердити план/);
+
+    expect(sent).toMatchObject([{ planVersion: 1 }, { planVersion: 2 }]);
+  });
+
   it('locks the changes while the plan is being approved', async () => {
     server.use(
       api.mutation('UpdatePlan', async () => {

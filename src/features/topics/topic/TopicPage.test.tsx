@@ -292,4 +292,19 @@ describe('TopicPage', () => {
 
     expect(await screen.findByRole('link', { name: 'Архів тем (1)' })).toBeVisible();
   });
+
+  it.each([
+    ['GENERATING', false],
+    ['DRAFT', false],
+    ['APPROVED', true],
+  ] as const)('offers to edit the plan of a %s topic: %s', async (status, isOffered) => {
+    setMockTopics([mockTopic('a', 'Rust', undefined, { status })]);
+    const { user } = openTopicsAt('/topics/a');
+
+    await user.click(await screen.findByRole('button', { name: MENU }));
+
+    expect(screen.queryAllByRole('link', { name: 'Редагувати план' })).toHaveLength(
+      isOffered ? 1 : 0,
+    );
+  });
 });

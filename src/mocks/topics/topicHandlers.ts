@@ -1,6 +1,7 @@
 import { HttpResponse } from 'msw/http';
 import { api } from '../api';
-import { advance, failureOf, type MockRun, type NewTopicInput } from './mockGeneration';
+import type { CreateTopicInput, UpdatePlanInput } from '@/gql/graphql';
+import { advance, failureOf, type MockRun } from './mockGeneration';
 import type { MockSubtopic, MockTopic } from './mockTopic';
 import { seedTopics } from './seedTopics';
 
@@ -78,7 +79,7 @@ function answer(field: string, value: unknown) {
   );
 }
 
-function createTopic(input: NewTopicInput) {
+function createTopic(input: CreateTopicInput) {
   created += 1;
   const topic: MockTopic = {
     id: `new-${String(created)}`,
@@ -108,18 +109,8 @@ function retry(id: unknown) {
   return asTopic(topic);
 }
 
-interface PlanInput {
-  planVersion: number;
-  approvedSourceIds: string[];
-  sections: {
-    id?: string;
-    title: string;
-    subtopics: { id?: string; title: string }[];
-  }[];
-}
-
 /** Refused when the client has read an older plan. */
-function updatePlan(id: unknown, input: PlanInput) {
+function updatePlan(id: unknown, input: UpdatePlanInput) {
   const topic = topics.find((item) => item.id === id);
   if (topic?.planVersion !== input.planVersion) {
     return undefined;
@@ -127,16 +118,16 @@ function updatePlan(id: unknown, input: PlanInput) {
   topic.planVersion += 1;
   const newId = (place: string) => `${topic.id}-${String(topic.planVersion)}-${place}`;
   topic.sections = input.sections.map((section, at) => ({
-    id: section.id ?? newId(String(at)),
+    id: String(section.id ?? newId(String(at))),
     title: section.title,
     subtopics: section.subtopics.map((subtopic, index) => ({
-      id: subtopic.id ?? newId(`${String(at)}-${String(index)}`),
+      id: String(subtopic.id ?? newId(`${String(at)}-${String(index)}`)),
       title: subtopic.title,
       state: 'NOT_STARTED',
     })),
   }));
   for (const source of topic.sources) {
-    source.approved = input.approvedSourceIds.includes(source.id);
+    source.approved = input.approvedSourceIds.map(String).includes(source.id);
   }
   return asTopic(topic);
 }
@@ -176,13 +167,13 @@ export const topicHandlers = [
     return answer('topic', topic && asTopic(topic));
   }),
   api.mutation('CreateTopic', ({ variables }) =>
-    answer('createTopic', createTopic(variables.input as NewTopicInput)),
+    answer('createTopic', createTopic(variables.input as CreateTopicInput)),
   ),
   api.mutation('RetryTopicGeneration', ({ variables }) =>
     answer('retryTopicGeneration', retry(variables.id)),
   ),
   api.mutation('UpdatePlan', ({ variables }) =>
-    answer('updatePlan', updatePlan(variables.id, variables.input as PlanInput)),
+    answer('updatePlan', updatePlan(variables.id, variables.input as UpdatePlanInput)),
   ),
   api.mutation('ApprovePlan', ({ variables }) =>
     answer('approvePlan', approvePlan(variables.id, variables.planVersion)),

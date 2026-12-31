@@ -36,6 +36,9 @@ function sourceName({ kind, url }: PlanTopic['sources'][number]) {
 }
 
 const newDraft = (topic: PlanTopic) => ({
+  /** The version of the server plan that the draft was made from. */
+  serverVersion: topic.planVersion,
+  /** The version to send: it is newer after a save whose answer did not reach the query. */
   version: topic.planVersion,
   sections: draftOf(topic.sections),
   approvedSourceIds: topic.sources.filter((source) => source.approved).map((source) => source.id),
@@ -44,10 +47,10 @@ const newDraft = (topic: PlanTopic) => ({
 /** The proposed sources and plan of a new topic, which the user changes and approves. */
 export function PlanApproval({ topic }: { topic: PlanTopic }) {
   const [draft, setDraft] = useState(() => newDraft(topic));
-  const [openedVersion] = useState(topic.planVersion);
+  const [seenVersion, setSeenVersion] = useState(topic.planVersion);
   const [savedVersion, setSavedVersion] = useState<number>();
   // The server has another plan, for example from a second tab: the changes start over.
-  if (draft.version !== topic.planVersion) {
+  if (draft.serverVersion !== topic.planVersion) {
     setDraft(newDraft(topic));
   }
   const [isAdding, setAdding] = useState(false);
@@ -64,7 +67,8 @@ export function PlanApproval({ topic }: { topic: PlanTopic }) {
   const { sections, approvedSourceIds } = draft;
   const isEmpty = sections.every((section) => section.subtopics.length === 0);
   // A plan that this screen did not save itself.
-  const isReplaced = !busy && draft.version !== openedVersion && draft.version !== savedVersion;
+  const isReplaced =
+    !busy && draft.serverVersion !== seenVersion && draft.serverVersion !== savedVersion;
 
   function change(next: DraftSection[]) {
     setDraft({ ...draft, sections: next });
@@ -136,6 +140,8 @@ export function PlanApproval({ topic }: { topic: PlanTopic }) {
       return;
     }
     setFailed(false);
+    // The user has had the chance to see a replaced plan.
+    setSeenVersion(draft.serverVersion);
     const input = { planVersion: draft.version, approvedSourceIds, sections: planInput(sections) };
     const saved = await updatePlan({ id: topic.id, input }, TOPIC_CONTEXT);
     if (!saved.data) {
@@ -144,6 +150,7 @@ export function PlanApproval({ topic }: { topic: PlanTopic }) {
     }
     const { planVersion } = saved.data.updatePlan;
     setSavedVersion(planVersion);
+    setDraft((old) => ({ ...old, version: planVersion }));
     const approved = await approvePlan({ id: topic.id, planVersion }, TOPIC_CONTEXT);
     if (approved.error) {
       setFailed(true);
