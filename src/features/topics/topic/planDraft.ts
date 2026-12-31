@@ -1,3 +1,5 @@
+import type { TopicQuery } from '@/gql/graphql';
+
 // The changes of a plan before it is saved. All functions return new lists, or the given one
 // when the change cannot be done.
 
@@ -17,13 +19,7 @@ export interface DraftSection {
   subtopics: DraftSubtopic[];
 }
 
-interface ServerSection {
-  id: string;
-  title: string;
-  subtopics: { id: string; title: string }[];
-}
-
-export function draftOf(sections: ServerSection[]): DraftSection[] {
+export function draftOf(sections: TopicQuery['topic']['sections']): DraftSection[] {
   return sections.map((section) => ({
     id: section.id,
     title: section.title,

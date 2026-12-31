@@ -2,7 +2,7 @@ import { ExternalLink, Plus } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useMutation } from 'urql';
-import type { SourceKind } from '@/gql/graphql';
+import type { TopicQuery } from '@/gql/graphql';
 import button from '@/shared/ui/Button.module.css';
 import { TOPIC_CONTEXT } from '../common/topicCache';
 import { ApprovePlanMutation, UpdatePlanMutation } from '../common/topicOperations';
@@ -21,12 +21,7 @@ import {
 import { PlanSection } from './PlanSection';
 import styles from './PlanApproval.module.css';
 
-interface PlanTopic {
-  id: string;
-  planVersion: number;
-  sources: { id: string; kind: SourceKind; url?: string | null; approved: boolean }[];
-  sections: Parameters<typeof draftOf>[0];
-}
+type PlanTopic = TopicQuery['topic'];
 
 function sourceName({ kind, url }: PlanTopic['sources'][number]) {
   if (!url) {
