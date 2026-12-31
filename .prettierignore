@@ -9,3 +9,5 @@ src/gql
 lefthook.yml
 # A copy: it stays as the backend wrote it.
 schema.gql
+# The "format" scripts in package.json exclude the names that the sandbox fills
+# with /dev/null in WSL. Not here: editor extensions read this file too.

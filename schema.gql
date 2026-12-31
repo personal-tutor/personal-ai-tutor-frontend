@@ -8,6 +8,95 @@ type HealthStatus {
   status: String!
 }
 
+enum MemoryState {
+  FADING
+  GAP
+  LEARNED
+}
+
+type Mutation {
+  archiveTopic(id: ID!): Topic!
+
+  """Returns the ID of the deleted topic."""
+  deleteTopic(id: ID!): ID!
+  restoreTopic(id: ID!): Topic!
+}
+
+type PageInfo {
+  """Empty when the page has no items."""
+  endCursor: String
+  hasNextPage: Boolean!
+}
+
 type Query {
+  """Newest topics first."""
+  archivedTopics(
+    """The cursor of the item that the page starts after."""
+    after: String
+    first: Int! = 20
+  ): TopicConnection!
   health: HealthStatus!
+  topic(id: ID!): Topic!
+
+  """Newest topics first."""
+  topics(
+    """The cursor of the item that the page starts after."""
+    after: String
+    first: Int! = 20
+  ): TopicConnection!
+}
+
+type Section {
+  id: ID!
+  subtopics: [Subtopic!]!
+  title: String!
+}
+
+type Subtopic {
+  id: ID!
+  state: SubtopicState!
+  title: String!
+}
+
+enum SubtopicState {
+  FADING
+  GENERATING
+  NOT_STARTED
+  PASSED
+  READY
+}
+
+type Topic {
+  id: ID!
+
+  """Empty until the topic has something to remember."""
+  memoryState: MemoryState
+  name: String!
+
+  """Empty when there is no subtopic left to study."""
+  nextSubtopic: Subtopic
+  passedSubtopicCount: Int!
+  sections: [Section!]!
+  status: TopicStatus!
+  subtopicCount: Int!
+}
+
+type TopicConnection {
+  edges: [TopicEdge!]!
+  pageInfo: PageInfo!
+
+  """The number of items on all pages."""
+  totalCount: Int!
+}
+
+type TopicEdge {
+  cursor: String!
+  node: Topic!
+}
+
+enum TopicStatus {
+  APPROVED
+  ARCHIVED
+  DRAFT
+  GENERATING
 }
