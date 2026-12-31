@@ -197,31 +197,40 @@ describe('TopicPage', () => {
     expect(screen.getByRole(role, { name: 'LangGraph' })).toBeVisible();
   });
 
-  it('shows no old error on the next visit when the network is back', async () => {
-    const { router } = await openTopic();
-    const leave = async () => {
-      await router.navigate('/topics/archive');
-      await screen.findByText('Архівовані теми не беруть участі в повторенні.');
-    };
-    await leave();
-    server.use(http.all('/graphql', () => HttpResponse.error()));
-    await router.navigate('/topics/langgraph');
-    await screen.findByRole('heading', { name: 'LangGraph' });
-    await screen.findByText('Не вдалося завантажити тему');
-    await leave();
-    server.resetHandlers();
-    server.use(
-      api.query('Topic', async () => {
-        await delay('infinite');
-        return HttpResponse.error();
-      }),
-    );
+  it.each([
+    ['topic', '/topics/langgraph', 'Topic', 'heading', 'Не вдалося завантажити тему'],
+    ['list', '/topics', 'Topics', 'link', 'Не вдалося завантажити теми'],
+  ])(
+    'shows no old %s error on the next visit when the network is back',
+    async (_what, path, operation, role, error) => {
+      const { router } = openTopicsAt(path);
+      await screen.findByRole(role, { name: 'LangGraph' });
+      const leave = async () => {
+        await router.navigate('/topics/archive');
+        await screen.findByText('Архівовані теми не беруть участі в повторенні.');
+      };
+      await leave();
+      server.use(http.all('/graphql', () => HttpResponse.error()));
+      await router.navigate(path);
+      await waitFor(() => {
+        expect(screen.queryByText('Архівовані теми не беруть участі в повторенні.')).toBeNull();
+      });
+      await screen.findByText(error);
+      await leave();
+      server.resetHandlers();
+      server.use(
+        api.query(operation, async () => {
+          await delay('infinite');
+          return HttpResponse.error();
+        }),
+      );
 
-    await router.navigate('/topics/langgraph');
+      await router.navigate(path);
 
-    expect(await screen.findByRole('heading', { name: 'LangGraph' })).toBeVisible();
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-  });
+      expect(await screen.findByRole(role, { name: 'LangGraph' })).toBeVisible();
+      expect(screen.queryByText(error)).not.toBeInTheDocument();
+    },
+  );
 
   it('drops the shown topic when the server says that it is gone', async () => {
     const { router } = await openTopic();
