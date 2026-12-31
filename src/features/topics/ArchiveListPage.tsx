@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from 'urql';
+import { useKeptQuery } from '@/shared/api/useKeptQuery';
 import { ArchivedTopic } from './ArchivedTopic';
 import { PageFooter } from './PageFooter';
 import { TOPIC_CONTEXT } from './topicCache';
@@ -8,7 +8,7 @@ import styles from './TopicList.module.css';
 
 /** One page of the archive, built the same way as `TopicsListPage`. */
 export function ArchiveListPage({ after }: { after: string | null }) {
-  const [{ data, fetching, error }, reexecute] = useQuery({
+  const [{ data, fetching, error }, reexecute] = useKeptQuery({
     query: ArchivedTopicsQuery,
     variables: { after },
     context: TOPIC_CONTEXT,

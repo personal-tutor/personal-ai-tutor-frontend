@@ -12,7 +12,9 @@ export function ArchivedTopic({ id, name }: { id: string; name: string }) {
   return (
     <li className={styles.card}>
       <h2 className={styles.name}>
-        <Link to={paths.topic(id)}>{name}</Link>
+        <Link className={styles.archivedLink} to={paths.topic(id)}>
+          {name}
+        </Link>
       </h2>
       {error && !fetching && (
         <p role="alert" className={styles.error}>

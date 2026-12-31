@@ -1,6 +1,6 @@
 import { paths } from '@/shared/routing/paths';
 import { Archive, ArchiveRestore, EllipsisVertical, Pencil, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useMutation } from 'urql';
 import button from '@/shared/ui/Button.module.css';
@@ -28,6 +28,14 @@ export function TopicMenu({ id, name, isArchived }: TopicMenuProps) {
   const [restoring, restoreTopic] = useMutation(RestoreTopicMutation);
   const [deleting, deleteTopic] = useMutation(DeleteTopicMutation);
   const navigate = useNavigate();
+  // A change can take seconds, and the user may be on another screen when it ends.
+  const isShown = useRef(false);
+  useEffect(() => {
+    isShown.current = true;
+    return () => {
+      isShown.current = false;
+    };
+  }, []);
   const busy = archiving.fetching || restoring.fetching || deleting.fetching;
 
   const close = () => {
@@ -42,6 +50,9 @@ export function TopicMenu({ id, name, isArchived }: TopicMenuProps) {
     const { error } = await run({ id }, TOPIC_CONTEXT);
     if (error) {
       setFailure(FAILED[action]);
+      return;
+    }
+    if (!isShown.current) {
       return;
     }
     await navigate(paths.topics, { replace: action === 'delete' });

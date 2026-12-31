@@ -1,6 +1,6 @@
 import { paths } from '@/shared/routing/paths';
 import { Link, useParams } from 'react-router';
-import { useQuery } from 'urql';
+import { useKeptQuery } from '@/shared/api/useKeptQuery';
 import button from '@/shared/ui/Button.module.css';
 import { LoadError } from '@/shared/ui/LoadError';
 import { Skeleton } from '@/shared/ui/Skeleton';
@@ -13,28 +13,28 @@ import styles from './TopicPage.module.css';
 
 export function TopicPage() {
   const { topicId = '' } = useParams();
-  const [{ data, fetching, error }, reexecute] = useQuery({
+  const [{ data, fetching, error }, reexecute] = useKeptQuery({
     query: TopicQuery,
     variables: { id: topicId },
     context: TOPIC_CONTEXT,
   });
   // While the address changes, urql still holds the previous topic.
   const topic = data?.topic.id === topicId ? data.topic : undefined;
+  const loadError =
+    error && !fetching ? (
+      <LoadError
+        message="Не вдалося завантажити тему"
+        onRetry={() => {
+          reexecute({ requestPolicy: 'network-only' });
+        }}
+      />
+    ) : null;
 
   if (!topic) {
     return (
       <div className={styles.page}>
         <BackToTopics />
-        {error && !fetching ? (
-          <LoadError
-            message="Не вдалося завантажити тему"
-            onRetry={() => {
-              reexecute({ requestPolicy: 'network-only' });
-            }}
-          />
-        ) : (
-          <Skeleton label="Завантажую тему…" rows={5} />
-        )}
+        {loadError ?? <Skeleton label="Завантажую тему…" rows={5} />}
       </div>
     );
   }
@@ -43,6 +43,7 @@ export function TopicPage() {
   return (
     <div className={styles.page}>
       <BackToTopics />
+      {loadError}
       <div className={styles.head}>
         <h2 className={styles.name}>{topic.name}</h2>
         <TopicMenu

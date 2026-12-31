@@ -177,6 +177,41 @@ describe('TopicPage', () => {
     expect(screen.queryByRole('link', { name: 'LangGraph' })).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['topic', '/topics/langgraph', 'heading', 'Не вдалося завантажити тему'],
+    ['list', '/topics', 'link', 'Не вдалося завантажити теми'],
+  ])('keeps the shown %s when a later visit cannot load it', async (_what, path, role, error) => {
+    const { router } = openTopicsAt(path);
+    await screen.findByRole(role, { name: 'LangGraph' });
+    await router.navigate('/topics/archive');
+    await screen.findByText('Архівовані теми не беруть участі в повторенні.');
+    server.use(http.all('/graphql', () => HttpResponse.error()));
+
+    await router.navigate(path);
+
+    expect(await screen.findByText(error)).toBeVisible();
+    expect(screen.getByRole(role, { name: 'LangGraph' })).toBeVisible();
+  });
+
+  it('does not pull back to the list after the user has left', async () => {
+    server.use(
+      api.mutation('ArchiveTopic', async () => {
+        await delay(100);
+        return HttpResponse.json({
+          data: { archiveTopic: { __typename: 'Topic', id: 'langgraph', status: 'ARCHIVED' } },
+        });
+      }),
+    );
+    const { user, router } = await openTopic();
+
+    await user.click(screen.getByRole('button', { name: MENU }));
+    await user.click(screen.getByRole('button', { name: 'Архівувати тему' }));
+    await router.navigate('/topics/archive');
+    await delay(200);
+
+    expect(router.state.location.pathname).toBe('/topics/archive');
+  });
+
   it('offers to restore an archived topic instead of archiving it', async () => {
     const { user } = openTopicsAt('/topics/docker');
     await screen.findByRole('heading', { name: 'Docker' });

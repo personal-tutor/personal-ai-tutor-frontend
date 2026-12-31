@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from 'urql';
+import { useKeptQuery } from '@/shared/api/useKeptQuery';
 import { PageFooter } from './PageFooter';
 import { TOPIC_CONTEXT } from './topicCache';
 import { TopicCard } from './TopicCard';
@@ -11,7 +11,7 @@ import styles from './TopicList.module.css';
  * the one before it, so the pages stay together after a change of the list.
  */
 export function TopicsListPage({ after }: { after: string | null }) {
-  const [{ data, fetching, error }, reexecute] = useQuery({
+  const [{ data, fetching, error }, reexecute] = useKeptQuery({
     query: TopicsQuery,
     variables: { after },
     context: TOPIC_CONTEXT,

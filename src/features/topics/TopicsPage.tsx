@@ -1,7 +1,7 @@
 import { paths } from '@/shared/routing/paths';
 import { Archive, Plus } from 'lucide-react';
 import { Link } from 'react-router';
-import { useQuery } from 'urql';
+import { useKeptQuery } from '@/shared/api/useKeptQuery';
 import button from '@/shared/ui/Button.module.css';
 import { TOPIC_CONTEXT } from './topicCache';
 import { ArchivedTopicsQuery } from './topicOperations';
@@ -10,7 +10,7 @@ import { TopicsListPage } from './TopicsListPage';
 
 export function TopicsPage() {
   // The first page of the archive, only for the number of topics in it.
-  const [{ data: archive }] = useQuery({
+  const [{ data: archive }] = useKeptQuery({
     query: ArchivedTopicsQuery,
     variables: { after: null },
     context: TOPIC_CONTEXT,
