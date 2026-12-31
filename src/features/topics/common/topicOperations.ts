@@ -53,6 +53,17 @@ export const TopicQuery = graphql(`
       id
       name
       status
+      planVersion
+      generation {
+        step
+        errorCode
+      }
+      sources {
+        id
+        kind
+        url
+        approved
+      }
       passedSubtopicCount
       subtopicCount
       nextSubtopic {
@@ -93,5 +104,45 @@ export const RestoreTopicMutation = graphql(`
 export const DeleteTopicMutation = graphql(`
   mutation DeleteTopic($id: ID!) {
     deleteTopic(id: $id)
+  }
+`);
+
+export const CreateTopicMutation = graphql(`
+  mutation CreateTopic($input: CreateTopicInput!) {
+    createTopic(input: $input) {
+      id
+      status
+    }
+  }
+`);
+
+export const UpdatePlanMutation = graphql(`
+  mutation UpdatePlan($id: ID!, $input: UpdatePlanInput!) {
+    updatePlan(id: $id, input: $input) {
+      id
+      planVersion
+    }
+  }
+`);
+
+export const ApprovePlanMutation = graphql(`
+  mutation ApprovePlan($id: ID!, $planVersion: Int!) {
+    approvePlan(id: $id, planVersion: $planVersion) {
+      id
+      status
+    }
+  }
+`);
+
+export const RetryTopicGenerationMutation = graphql(`
+  mutation RetryTopicGeneration($id: ID!) {
+    retryTopicGeneration(id: $id) {
+      id
+      status
+      generation {
+        step
+        errorCode
+      }
+    }
   }
 `);

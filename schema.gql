@@ -4,6 +4,17 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+input CreateTopicInput {
+  """At most 10 links with http or https."""
+  links: [String!]! = []
+
+  """1 to 200 characters."""
+  name: String!
+
+  """Pasted text of at most 20000 characters."""
+  text: String
+}
+
 type HealthStatus {
   status: String!
 }
@@ -15,17 +26,49 @@ enum MemoryState {
 }
 
 type Mutation {
+  approvePlan(
+    id: ID!
+
+    """The planVersion that the client read. An old one is refused."""
+    planVersion: Int!
+  ): Topic!
   archiveTopic(id: ID!): Topic!
+  createTopic(input: CreateTopicInput!): Topic!
 
   """Returns the ID of the deleted topic."""
   deleteTopic(id: ID!): ID!
   restoreTopic(id: ID!): Topic!
+  retryTopicGeneration(id: ID!): Topic!
+  updatePlan(id: ID!, input: UpdatePlanInput!): Topic!
 }
 
 type PageInfo {
   """Empty when the page has no items."""
   endCursor: String
   hasNextPage: Boolean!
+}
+
+input PlanSectionInput {
+  """The ID of an existing section. A new section has none."""
+  id: ID
+
+  """
+  From 1 to 30, in order. An existing subtopic that is left out of the plan is deleted.
+  """
+  subtopics: [PlanSubtopicInput!]!
+
+  """1 to 200 characters."""
+  title: String!
+}
+
+input PlanSubtopicInput {
+  """
+  The ID of an existing subtopic. A new subtopic has none and is saved as not started.
+  """
+  id: ID
+
+  """1 to 200 characters."""
+  title: String!
 }
 
 type Query {
@@ -52,6 +95,21 @@ type Section {
   title: String!
 }
 
+type Source {
+  approved: Boolean!
+  id: ID!
+  kind: SourceKind!
+
+  """Empty for pasted text."""
+  url: String
+}
+
+enum SourceKind {
+  LINK
+  OFFICIAL_DOC
+  TEXT
+}
+
 type Subtopic {
   id: ID!
   state: SubtopicState!
@@ -67,6 +125,8 @@ enum SubtopicState {
 }
 
 type Topic {
+  """Empty when nothing runs and nothing failed."""
+  generation: TopicGeneration
   id: ID!
 
   """Empty until the topic has something to remember."""
@@ -76,7 +136,11 @@ type Topic {
   """Empty when there is no subtopic left to study."""
   nextSubtopic: Subtopic
   passedSubtopicCount: Int!
+
+  """Grows with each change of the plan or its sources."""
+  planVersion: Int!
   sections: [Section!]!
+  sources: [Source!]!
   status: TopicStatus!
   subtopicCount: Int!
 }
@@ -94,9 +158,43 @@ type TopicEdge {
   node: Topic!
 }
 
+type TopicGeneration {
+  """Empty when nothing failed."""
+  errorCode: TopicGenerationError
+
+  """Empty when nothing runs."""
+  step: TopicGenerationStep
+}
+
+enum TopicGenerationError {
+  GENERATION_FAILED
+  MONTHLY_LIMIT_REACHED
+  SEARCH_FAILED
+}
+
+enum TopicGenerationStep {
+  DRAFTING_PLAN
+  SEARCHING_SOURCES
+}
+
 enum TopicStatus {
   APPROVED
   ARCHIVED
   DRAFT
   GENERATING
+}
+
+input UpdatePlanInput {
+  """
+  The sources to approve, at most 50. The other sources of the topic become not approved, none is deleted.
+  """
+  approvedSourceIds: [ID!]!
+
+  """The planVersion that the client read. An old one is refused."""
+  planVersion: Int!
+
+  """
+  The whole plan: from 1 to 30 sections, in order. An existing section that is left out is deleted.
+  """
+  sections: [PlanSectionInput!]!
 }

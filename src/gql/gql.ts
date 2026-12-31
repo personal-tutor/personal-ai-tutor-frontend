@@ -20,20 +20,28 @@ type Documents = {
     "\n  fragment TopicCard on Topic {\n    id\n    name\n    status\n    memoryState\n    passedSubtopicCount\n    subtopicCount\n  }\n": typeof types.TopicCardFragmentDoc,
     "\n  query Topics($after: String) {\n    topics(after: $after) {\n      totalCount\n      edges {\n        node {\n          id\n          ...TopicCard\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": typeof types.TopicsDocument,
     "\n  query ArchivedTopics($after: String) {\n    archivedTopics(after: $after) {\n      totalCount\n      edges {\n        node {\n          id\n          name\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": typeof types.ArchivedTopicsDocument,
-    "\n  query Topic($id: ID!) {\n    topic(id: $id) {\n      id\n      name\n      status\n      passedSubtopicCount\n      subtopicCount\n      nextSubtopic {\n        id\n        title\n      }\n      sections {\n        id\n        title\n        subtopics {\n          id\n          title\n          state\n        }\n      }\n    }\n  }\n": typeof types.TopicDocument,
+    "\n  query Topic($id: ID!) {\n    topic(id: $id) {\n      id\n      name\n      status\n      planVersion\n      generation {\n        step\n        errorCode\n      }\n      sources {\n        id\n        kind\n        url\n        approved\n      }\n      passedSubtopicCount\n      subtopicCount\n      nextSubtopic {\n        id\n        title\n      }\n      sections {\n        id\n        title\n        subtopics {\n          id\n          title\n          state\n        }\n      }\n    }\n  }\n": typeof types.TopicDocument,
     "\n  mutation ArchiveTopic($id: ID!) {\n    archiveTopic(id: $id) {\n      id\n      status\n    }\n  }\n": typeof types.ArchiveTopicDocument,
     "\n  mutation RestoreTopic($id: ID!) {\n    restoreTopic(id: $id) {\n      id\n      status\n    }\n  }\n": typeof types.RestoreTopicDocument,
     "\n  mutation DeleteTopic($id: ID!) {\n    deleteTopic(id: $id)\n  }\n": typeof types.DeleteTopicDocument,
+    "\n  mutation CreateTopic($input: CreateTopicInput!) {\n    createTopic(input: $input) {\n      id\n      status\n    }\n  }\n": typeof types.CreateTopicDocument,
+    "\n  mutation UpdatePlan($id: ID!, $input: UpdatePlanInput!) {\n    updatePlan(id: $id, input: $input) {\n      id\n      planVersion\n    }\n  }\n": typeof types.UpdatePlanDocument,
+    "\n  mutation ApprovePlan($id: ID!, $planVersion: Int!) {\n    approvePlan(id: $id, planVersion: $planVersion) {\n      id\n      status\n    }\n  }\n": typeof types.ApprovePlanDocument,
+    "\n  mutation RetryTopicGeneration($id: ID!) {\n    retryTopicGeneration(id: $id) {\n      id\n      status\n      generation {\n        step\n        errorCode\n      }\n    }\n  }\n": typeof types.RetryTopicGenerationDocument,
 };
 const documents: Documents = {
     "\n  query Health {\n    health {\n      status\n    }\n  }\n": types.HealthDocument,
     "\n  fragment TopicCard on Topic {\n    id\n    name\n    status\n    memoryState\n    passedSubtopicCount\n    subtopicCount\n  }\n": types.TopicCardFragmentDoc,
     "\n  query Topics($after: String) {\n    topics(after: $after) {\n      totalCount\n      edges {\n        node {\n          id\n          ...TopicCard\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": types.TopicsDocument,
     "\n  query ArchivedTopics($after: String) {\n    archivedTopics(after: $after) {\n      totalCount\n      edges {\n        node {\n          id\n          name\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": types.ArchivedTopicsDocument,
-    "\n  query Topic($id: ID!) {\n    topic(id: $id) {\n      id\n      name\n      status\n      passedSubtopicCount\n      subtopicCount\n      nextSubtopic {\n        id\n        title\n      }\n      sections {\n        id\n        title\n        subtopics {\n          id\n          title\n          state\n        }\n      }\n    }\n  }\n": types.TopicDocument,
+    "\n  query Topic($id: ID!) {\n    topic(id: $id) {\n      id\n      name\n      status\n      planVersion\n      generation {\n        step\n        errorCode\n      }\n      sources {\n        id\n        kind\n        url\n        approved\n      }\n      passedSubtopicCount\n      subtopicCount\n      nextSubtopic {\n        id\n        title\n      }\n      sections {\n        id\n        title\n        subtopics {\n          id\n          title\n          state\n        }\n      }\n    }\n  }\n": types.TopicDocument,
     "\n  mutation ArchiveTopic($id: ID!) {\n    archiveTopic(id: $id) {\n      id\n      status\n    }\n  }\n": types.ArchiveTopicDocument,
     "\n  mutation RestoreTopic($id: ID!) {\n    restoreTopic(id: $id) {\n      id\n      status\n    }\n  }\n": types.RestoreTopicDocument,
     "\n  mutation DeleteTopic($id: ID!) {\n    deleteTopic(id: $id)\n  }\n": types.DeleteTopicDocument,
+    "\n  mutation CreateTopic($input: CreateTopicInput!) {\n    createTopic(input: $input) {\n      id\n      status\n    }\n  }\n": types.CreateTopicDocument,
+    "\n  mutation UpdatePlan($id: ID!, $input: UpdatePlanInput!) {\n    updatePlan(id: $id, input: $input) {\n      id\n      planVersion\n    }\n  }\n": types.UpdatePlanDocument,
+    "\n  mutation ApprovePlan($id: ID!, $planVersion: Int!) {\n    approvePlan(id: $id, planVersion: $planVersion) {\n      id\n      status\n    }\n  }\n": types.ApprovePlanDocument,
+    "\n  mutation RetryTopicGeneration($id: ID!) {\n    retryTopicGeneration(id: $id) {\n      id\n      status\n      generation {\n        step\n        errorCode\n      }\n    }\n  }\n": types.RetryTopicGenerationDocument,
 };
 
 /**
@@ -69,7 +77,7 @@ export function graphql(source: "\n  query ArchivedTopics($after: String) {\n   
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Topic($id: ID!) {\n    topic(id: $id) {\n      id\n      name\n      status\n      passedSubtopicCount\n      subtopicCount\n      nextSubtopic {\n        id\n        title\n      }\n      sections {\n        id\n        title\n        subtopics {\n          id\n          title\n          state\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query Topic($id: ID!) {\n    topic(id: $id) {\n      id\n      name\n      status\n      passedSubtopicCount\n      subtopicCount\n      nextSubtopic {\n        id\n        title\n      }\n      sections {\n        id\n        title\n        subtopics {\n          id\n          title\n          state\n        }\n      }\n    }\n  }\n"];
+export function graphql(source: "\n  query Topic($id: ID!) {\n    topic(id: $id) {\n      id\n      name\n      status\n      planVersion\n      generation {\n        step\n        errorCode\n      }\n      sources {\n        id\n        kind\n        url\n        approved\n      }\n      passedSubtopicCount\n      subtopicCount\n      nextSubtopic {\n        id\n        title\n      }\n      sections {\n        id\n        title\n        subtopics {\n          id\n          title\n          state\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query Topic($id: ID!) {\n    topic(id: $id) {\n      id\n      name\n      status\n      planVersion\n      generation {\n        step\n        errorCode\n      }\n      sources {\n        id\n        kind\n        url\n        approved\n      }\n      passedSubtopicCount\n      subtopicCount\n      nextSubtopic {\n        id\n        title\n      }\n      sections {\n        id\n        title\n        subtopics {\n          id\n          title\n          state\n        }\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -82,6 +90,22 @@ export function graphql(source: "\n  mutation RestoreTopic($id: ID!) {\n    rest
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation DeleteTopic($id: ID!) {\n    deleteTopic(id: $id)\n  }\n"): (typeof documents)["\n  mutation DeleteTopic($id: ID!) {\n    deleteTopic(id: $id)\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateTopic($input: CreateTopicInput!) {\n    createTopic(input: $input) {\n      id\n      status\n    }\n  }\n"): (typeof documents)["\n  mutation CreateTopic($input: CreateTopicInput!) {\n    createTopic(input: $input) {\n      id\n      status\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdatePlan($id: ID!, $input: UpdatePlanInput!) {\n    updatePlan(id: $id, input: $input) {\n      id\n      planVersion\n    }\n  }\n"): (typeof documents)["\n  mutation UpdatePlan($id: ID!, $input: UpdatePlanInput!) {\n    updatePlan(id: $id, input: $input) {\n      id\n      planVersion\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation ApprovePlan($id: ID!, $planVersion: Int!) {\n    approvePlan(id: $id, planVersion: $planVersion) {\n      id\n      status\n    }\n  }\n"): (typeof documents)["\n  mutation ApprovePlan($id: ID!, $planVersion: Int!) {\n    approvePlan(id: $id, planVersion: $planVersion) {\n      id\n      status\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation RetryTopicGeneration($id: ID!) {\n    retryTopicGeneration(id: $id) {\n      id\n      status\n      generation {\n        step\n        errorCode\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation RetryTopicGeneration($id: ID!) {\n    retryTopicGeneration(id: $id) {\n      id\n      status\n      generation {\n        step\n        errorCode\n      }\n    }\n  }\n"];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};

@@ -1,0 +1,205 @@
+import { fireEvent, screen, within } from '@testing-library/react';
+import { HttpResponse } from 'msw/http';
+import { describe, expect, it } from 'vitest';
+import { api } from '@/mocks/api';
+import { server } from '@/mocks/server';
+import { mockTopic, type MockTopic } from '@/mocks/topics/mockTopic';
+import { setMockTopics } from '@/mocks/topics/topicHandlers';
+import { openTopicsAt } from '../common/testTopics';
+
+const APPROVE = 'Затвердити план';
+
+const draft: MockTopic = {
+  ...mockTopic('rust', 'Rust', [], { status: 'DRAFT' }),
+  sources: [
+    { id: 'docs', kind: 'OFFICIAL_DOC', url: 'https://doc.rust-lang.org/book/', approved: true },
+    { id: 'blog', kind: 'LINK', url: 'https://example.com/post', approved: true },
+    { id: 'notes', kind: 'TEXT', url: null, approved: true },
+  ],
+  sections: [
+    {
+      id: 's1',
+      title: 'Основи',
+      subtopics: [
+        { id: 'a', title: 'Ownership', state: 'NOT_STARTED' },
+        { id: 'b', title: 'Borrowing', state: 'NOT_STARTED' },
+      ],
+    },
+    {
+      id: 's2',
+      title: 'Далі',
+      subtopics: [{ id: 'c', title: 'Traits', state: 'NOT_STARTED' }],
+    },
+  ],
+};
+
+async function openDraft() {
+  setMockTopics([draft]);
+  const opened = openTopicsAt('/topics/rust');
+  await screen.findByRole('button', { name: APPROVE });
+  return opened;
+}
+
+/** The titles of the subtopics of a section, in order. */
+const titles = (section: string) =>
+  within(screen.getByRole('list', { name: section }))
+    .queryAllByRole('listitem')
+    .map((item) => item.textContent);
+
+/** The variables of each `updatePlan` that the page sends. */
+function sentPlans() {
+  const sent: unknown[] = [];
+  server.use(
+    api.mutation('UpdatePlan', ({ variables }) => {
+      sent.push(variables.input);
+    }),
+  );
+  return sent;
+}
+
+const button = (name: string) => screen.getByRole('button', { name });
+
+function row(title: string) {
+  const item = screen.getByText(title).closest('li');
+  if (!item) {
+    throw new Error(`${title} is not in a list`);
+  }
+  return item;
+}
+
+describe('the approval of a plan', () => {
+  it('shows the sources, all ticked, and the plan by sections', async () => {
+    await openDraft();
+
+    expect(
+      screen.getByRole('checkbox', { name: 'doc.rust-lang.org, офіційна документація' }),
+    ).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'https://example.com/post' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Вставлений текст' })).toBeChecked();
+    expect(titles('Основи')).toEqual(['Ownership', 'Borrowing']);
+    expect(titles('Далі')).toEqual(['Traits']);
+  });
+
+  it('approves the plan with all changes', async () => {
+    const sent = sentPlans();
+    const { user } = await openDraft();
+
+    await user.click(screen.getByRole('checkbox', { name: 'https://example.com/post' }));
+    await user.click(button('Прибрати: Ownership'));
+    await user.click(button('Додати підтему'));
+    const dialog = within(screen.getByRole('dialog', { name: 'Нова підтема' }));
+    await user.type(dialog.getByRole('textbox', { name: 'Назва підтеми' }), 'Lifetimes');
+    await user.selectOptions(dialog.getByRole('combobox', { name: 'Розділ' }), 'Далі');
+    await user.click(dialog.getByRole('button', { name: 'Додати' }));
+    await user.click(button('Вище: Lifetimes'));
+    await user.click(button(APPROVE));
+
+    // The screen of an approved topic.
+    expect(await screen.findByRole('link', { name: 'Вчити: Borrowing' })).toBeVisible();
+    expect(screen.getByRole('link', { name: /^Lifetimes/ })).toBeVisible();
+    expect(screen.queryByRole('link', { name: /^Ownership/ })).not.toBeInTheDocument();
+    expect(sent).toEqual([
+      {
+        planVersion: 1,
+        approvedSourceIds: ['docs', 'notes'],
+        sections: [
+          { id: 's1', title: 'Основи', subtopics: [{ id: 'b', title: 'Borrowing' }] },
+          {
+            id: 's2',
+            title: 'Далі',
+            subtopics: [{ title: 'Lifetimes' }, { id: 'c', title: 'Traits' }],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('moves a subtopic with the keyboard, over the border of a section too', async () => {
+    const { user } = await openDraft();
+
+    button('Нижче: Borrowing').focus();
+    await user.keyboard('{Enter}');
+
+    expect(titles('Основи')).toEqual(['Ownership']);
+    expect(titles('Далі')).toEqual(['Borrowing', 'Traits']);
+    expect(button('Нижче: Borrowing')).toHaveFocus();
+    expect(screen.getByRole('status')).toHaveTextContent('Borrowing: розділ Далі, місце 1 з 2');
+
+    await user.keyboard('{Enter}');
+    expect(titles('Далі')).toEqual(['Traits', 'Borrowing']);
+    // The last one stays in its place, and keeps the focus.
+    expect(button('Нижче: Borrowing')).toHaveAttribute('aria-disabled', 'true');
+    await user.keyboard('{Enter}');
+    expect(titles('Далі')).toEqual(['Traits', 'Borrowing']);
+    expect(button('Нижче: Borrowing')).toHaveFocus();
+  });
+
+  it('keeps the focus in the list after a removal', async () => {
+    const { user } = await openDraft();
+
+    await user.click(button('Прибрати: Borrowing'));
+    expect(button('Прибрати: Traits')).toHaveFocus();
+    await user.click(button('Прибрати: Traits'));
+    expect(button('Прибрати: Ownership')).toHaveFocus();
+    await user.click(button('Прибрати: Ownership'));
+    expect(button('Додати підтему')).toHaveFocus();
+  });
+
+  it('drags a subtopic to the place of another one', async () => {
+    await openDraft();
+    const dataTransfer = { setData: () => undefined, setDragImage: () => undefined };
+    const handle = row('Traits').querySelector('[draggable="true"]');
+    if (!handle) {
+      throw new Error('No drag handle');
+    }
+
+    fireEvent.dragStart(handle, { dataTransfer });
+    fireEvent.dragOver(row('Ownership'), { dataTransfer });
+    fireEvent.drop(row('Ownership'), { dataTransfer });
+
+    expect(titles('Основи')).toEqual(['Traits', 'Ownership', 'Borrowing']);
+    expect(titles('Далі')).toEqual([]);
+  });
+
+  it('leaves out a section without subtopics, and needs one subtopic', async () => {
+    const sent = sentPlans();
+    const { user } = await openDraft();
+
+    await user.click(button('Прибрати: Traits'));
+    expect(screen.getByText('Порожній розділ не збережеться')).toBeVisible();
+    await user.click(button('Прибрати: Ownership'));
+    await user.click(button('Прибрати: Borrowing'));
+    expect(button(APPROVE)).toHaveAttribute('aria-disabled', 'true');
+    expect(button(APPROVE)).toHaveAccessibleDescription('Додайте хоча б одну підтему');
+    await user.click(button(APPROVE));
+
+    expect(sent).toEqual([]);
+  });
+
+  it('does not add a subtopic without a title', async () => {
+    const { user } = await openDraft();
+    await user.click(button('Додати підтему'));
+    const dialog = within(screen.getByRole('dialog', { name: 'Нова підтема' }));
+
+    await user.click(dialog.getByRole('button', { name: 'Додати' }));
+
+    const title = dialog.getByRole('textbox', { name: 'Назва підтеми' });
+    expect(title).toHaveAccessibleDescription('Напишіть назву підтеми');
+  });
+
+  it.each(['UpdatePlan', 'ApprovePlan'])(
+    'keeps the changes when %s fails, and approves on the next try',
+    async (operation) => {
+      server.use(api.mutation(operation, () => HttpResponse.error(), { once: true }));
+      const { user } = await openDraft();
+      await user.click(button('Прибрати: Ownership'));
+
+      await user.click(button(APPROVE));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Не вдалося затвердити план');
+      expect(titles('Основи')).toEqual(['Borrowing']);
+      await user.click(button(APPROVE));
+      expect(await screen.findByRole('link', { name: 'Вчити: Borrowing' })).toBeVisible();
+    },
+  );
+});

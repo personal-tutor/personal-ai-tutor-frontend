@@ -7,6 +7,7 @@ import { ProgressPage } from '@/features/progress/ProgressPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { TodayPage } from '@/features/today/TodayPage';
 import { ArchivePage } from '@/features/topics/archive/ArchivePage';
+import { NewTopicPage } from '@/features/topics/new/NewTopicPage';
 import { TopicPage } from '@/features/topics/topic/TopicPage';
 import { TopicsPage } from '@/features/topics/list/TopicsPage';
 import { Placeholder } from '@/shared/ui/Placeholder';
@@ -39,7 +40,7 @@ export const routes: RouteObject[] = [
           { path: paths.topicPattern, element: <TopicPage />, handle: { title: 'Тема' } },
           {
             path: paths.newTopic,
-            element: <Placeholder text="Тут буде створення теми." />,
+            element: <NewTopicPage />,
             handle: { title: 'Нова тема' },
           },
           {

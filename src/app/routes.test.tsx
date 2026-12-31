@@ -65,7 +65,6 @@ describe('navigation', () => {
 
 describe('screens that are not built yet', () => {
   it.each([
-    ['/topics/new', 'Нова тема', 'Тут буде створення теми.'],
     ['/topics/langgraph/plan', 'Редагування плану', 'Тут буде редагування плану.'],
     ['/topics/langgraph/subtopics/edges', 'Підтема', 'Тут буде підтема.'],
   ])('shows a placeholder at %s', (path, title, text) => {

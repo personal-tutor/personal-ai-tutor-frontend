@@ -1,0 +1,53 @@
+.steps {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.done,
+.current,
+.pending {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.done svg {
+  color: var(--color-learned);
+}
+
+.current svg {
+  color: var(--color-primary);
+  animation: spin 1.5s linear infinite;
+}
+
+.pending {
+  color: var(--color-text-muted);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-14);
+  text-align: center;
+}
