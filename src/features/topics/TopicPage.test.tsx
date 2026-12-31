@@ -263,6 +263,25 @@ describe('TopicPage', () => {
     expect(router.state.location.pathname).toBe('/topics/archive');
   });
 
+  it('keeps the menu button focusable and closed while a change runs', async () => {
+    server.use(
+      api.mutation('ArchiveTopic', async () => {
+        await delay('infinite');
+        return HttpResponse.error();
+      }),
+    );
+    const { user } = await openTopic();
+    const menu = screen.getByRole('button', { name: MENU });
+
+    await user.click(menu);
+    await user.click(screen.getByRole('button', { name: 'Архівувати тему' }));
+    await user.click(menu);
+
+    expect(menu).toHaveAttribute('aria-disabled', 'true');
+    expect(menu).toBeEnabled();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('offers to restore an archived topic instead of archiving it', async () => {
     const { user } = openTopicsAt('/topics/docker');
     await screen.findByRole('heading', { name: 'Docker' });

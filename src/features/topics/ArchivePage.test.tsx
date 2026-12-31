@@ -128,6 +128,29 @@ describe('ArchivePage', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  // A disabled button loses the focus, so it is only marked as busy.
+  it('keeps the button focusable and sends one request while it restores', async () => {
+    let requests = 0;
+    server.use(
+      api.mutation('RestoreTopic', async () => {
+        requests += 1;
+        await delay('infinite');
+        return HttpResponse.error();
+      }),
+    );
+    const { user } = openTopicsAt('/topics/archive');
+    const card = (await screen.findByRole('link', { name: 'Docker' })).closest('li') as HTMLElement;
+    const restore = within(card).getByRole('button', { name: RESTORE });
+
+    await user.click(restore);
+    await user.click(restore);
+
+    expect(restore).toHaveAttribute('aria-disabled', 'true');
+    expect(restore).toBeEnabled();
+    expect(restore).toHaveFocus();
+    expect(requests).toBe(1);
+  });
+
   it('shows an error when the list cannot be loaded', async () => {
     server.use(api.query('ArchivedTopics', () => HttpResponse.error()));
 
