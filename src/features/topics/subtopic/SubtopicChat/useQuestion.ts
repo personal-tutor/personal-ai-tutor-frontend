@@ -69,7 +69,9 @@ export function useQuestion(subtopicId: string, onFailure: () => void) {
     const retried = lastFailed?.question === question ? lastFailed : undefined;
     // Without a network after the failure, the server could not be asked then whether it saved
     // the question. So it is asked before the question is paid for again.
-    let isAnswered = retried !== undefined && (await isSaved(question, retried.before));
+    // When the chat was never read, the same question with an answer at its end counts as saved:
+    // that is more likely than an old one, and a second send of it would cost money.
+    let isAnswered = retried !== undefined && (await isSaved(question, retried.before ?? []));
     if (!isAnswered) {
       // A chat that is not loaded is read first: a new answer is told apart by what was there.
       const before = retried?.before ?? shownMessages() ?? (await loadMessages());

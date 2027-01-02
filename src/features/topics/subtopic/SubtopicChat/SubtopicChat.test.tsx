@@ -340,6 +340,33 @@ describe('asking a question', () => {
     expect(sent).toBe(1);
   });
 
+  it('is not asked again when the chat could be read neither before nor after it', async () => {
+    let sent = 0;
+    let isDown = true;
+    server.use(
+      api.query('SubtopicMessages', () => (isDown ? HttpResponse.error() : undefined)),
+      api.mutation('AskQuestion', () => {
+        sent += 1;
+        setMockChat({ 'rust-1': [QUESTION, ANSWER] });
+        return HttpResponse.error();
+      }),
+    );
+    const { user, chat } = await openChat([]);
+    await chat.findByText('Не вдалося завантажити чат');
+    const field = chat.getByRole('textbox', { name: FIELD });
+
+    await user.type(field, QUESTION.content);
+    await user.click(chat.getByRole('button', { name: SEND }));
+    await chat.findByText(/Не вдалося отримати відповідь/);
+    isDown = false;
+    await user.click(chat.getByRole('button', { name: SEND }));
+
+    await vi.waitFor(() => {
+      expect(field).toHaveValue('');
+    });
+    expect(sent).toBe(1);
+  });
+
   it('stays when the same question was answered before and now failed', async () => {
     server.use(api.mutation('AskQuestion', () => HttpResponse.error()));
     const { user, chat } = await openChat();
