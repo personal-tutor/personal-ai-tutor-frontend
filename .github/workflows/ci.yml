@@ -15,20 +15,22 @@ concurrency:
 jobs:
   # A separate job: a change in the backend must not hide the results of the other checks.
   schema:
-    name: Schema matches the backend
+    name: Works with the backend schema
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The script needs no dependencies, only Node.js.
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-      - name: Compare schema.gql with main of the backend
-        run: node scripts/schema/cli.ts check
+      - uses: ./.github/actions/setup
+      # The copy in this repo may be older than the backend. What matters is that the code
+      # still works with the schema on main of the backend, which replaces the copy here.
+      - name: Take the schema on main of the backend
+        run: node scripts/schema/cli.ts update
+      - name: Queries and mutations are valid for the backend
+        run: pnpm codegen
+      - name: The code fits the types of the backend
+        run: pnpm typecheck
 
   lint:
     name: Lint

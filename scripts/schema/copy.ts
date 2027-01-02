@@ -1,5 +1,5 @@
-// The copy of the backend schema in this repo: how to compare it and how to replace it.
-import { readFile, writeFile } from 'node:fs/promises';
+// The copy of the backend schema in this repo: how to replace it.
+import { writeFile } from 'node:fs/promises';
 
 // The repo of the backend is public, so the download needs no token.
 const backendSchemaUrl =
@@ -38,16 +38,6 @@ async function downloadBackendSchema(fetchSchema: Fetch): Promise<string> {
     throw new Error(`Cannot download the backend schema from ${backendSchemaUrl}: ${reason}`, {
       cause: error,
     });
-  }
-}
-
-export async function checkCopy(copyPath: string | URL, fetchSchema: Fetch = fetch): Promise<void> {
-  const backendSchema = await downloadBackendSchema(fetchSchema);
-  const copy = await readFile(copyPath, 'utf8');
-  if (withoutTopComments(copy) !== withoutTopComments(backendSchema)) {
-    throw new Error(
-      'schema.gql differs from the schema on main of the backend. Run "pnpm schema:update" and commit schema.gql and src/gql.',
-    );
   }
 }
 

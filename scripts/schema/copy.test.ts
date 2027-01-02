@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { checkCopy, updateCopy } from './copy.ts';
+import { updateCopy } from './copy.ts';
 
 const note = [
   '# DO NOT EDIT: a copy of schema.gql of personal-ai-tutor-backend.',
@@ -31,50 +31,6 @@ afterEach(async () => {
   await rm(folder, { recursive: true, force: true });
 });
 
-describe('checkCopy', () => {
-  it('passes when only the note at the top differs', async () => {
-    await writeFile(copyPath, `# another note\n${backendSchema}`);
-
-    await expect(checkCopy(copyPath, answers(backendSchema))).resolves.toBeUndefined();
-  });
-
-  it('passes when only the line endings differ', async () => {
-    await writeFile(copyPath, (note + backendSchema).replaceAll('\n', '\r\n'));
-
-    await expect(checkCopy(copyPath, answers(backendSchema))).resolves.toBeUndefined();
-  });
-
-  it('fails and names the command to run when the schema differs', async () => {
-    await writeFile(copyPath, note + oldSchema);
-
-    await expect(checkCopy(copyPath, answers(backendSchema))).rejects.toThrow('pnpm schema:update');
-  });
-
-  it('says that the download failed when the server answers with an error', async () => {
-    await writeFile(copyPath, note + backendSchema);
-
-    await expect(checkCopy(copyPath, answers('404: Not Found', 404))).rejects.toThrow(
-      /Cannot download the backend schema.*HTTP 404/,
-    );
-  });
-
-  it('says that the download failed when the network is down', async () => {
-    await writeFile(copyPath, note + backendSchema);
-
-    await expect(checkCopy(copyPath, offline)).rejects.toThrow(
-      /Cannot download the backend schema.*fetch failed/,
-    );
-  });
-
-  it('says that the download failed when the answer is empty', async () => {
-    await writeFile(copyPath, note + backendSchema);
-
-    await expect(checkCopy(copyPath, answers(''))).rejects.toThrow(
-      /Cannot download the backend schema/,
-    );
-  });
-});
-
 describe('updateCopy', () => {
   it('writes the backend schema below the note', async () => {
     await writeFile(copyPath, note + oldSchema);
@@ -92,11 +48,18 @@ describe('updateCopy', () => {
     await expect(readFile(copyPath, 'utf8')).resolves.toBe(note + backendSchema);
   });
 
-  it('leaves the copy as it is when the download fails', async () => {
+  it.each([
+    ['the server answers with an error', answers('404: Not Found', 404), /HTTP 404/],
+    ['the network is down', offline, /fetch failed/],
+    ['the answer is empty', answers(''), /the file is empty/],
+    ['the answer has only comments', answers('# nothing\n'), /the file is empty/],
+  ])('says why and leaves the copy as it is when %s', async (_case, fetchSchema, reason) => {
     await writeFile(copyPath, note + oldSchema);
 
-    await expect(updateCopy(copyPath, offline)).rejects.toThrow(/Cannot download/);
+    const update = updateCopy(copyPath, fetchSchema);
 
+    await expect(update).rejects.toThrow(/Cannot download the backend schema/);
+    await expect(update).rejects.toThrow(reason);
     await expect(readFile(copyPath, 'utf8')).resolves.toBe(note + oldSchema);
   });
 });
