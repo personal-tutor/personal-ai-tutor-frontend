@@ -100,3 +100,10 @@ test('the actions of a long exercise stay on the screen', async ({ page }, testI
   await expect(page.getByRole('button', { name: 'Далі' })).toBeInViewport({ ratio: 1 });
   await screenshot(page, testInfo, 'quiz-low-window');
 });
+
+test('a subtopic that does not exist is told', async ({ page }, testInfo) => {
+  await page.goto('/topics/langgraph/subtopics/unknown/quiz');
+
+  await expect(page.getByRole('alert')).toHaveText('Підтему не знайдено');
+  await screenshot(page, testInfo, 'quiz-not-found');
+});
