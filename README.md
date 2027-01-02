@@ -35,7 +35,6 @@ Open the address that the command prints, usually http://localhost:5173.
 | `pnpm build` | build the production files into `dist/` |
 | `pnpm codegen` | update the GraphQL types after a change of `schema.gql` or of a query |
 | `pnpm schema:update` | replace `schema.gql` with the schema on `main` of the backend and run `pnpm codegen` |
-| `pnpm schema:check` | check that `schema.gql` matches the schema on `main` of the backend (CI runs it) |
 
 ### Browser for `pnpm test:e2e`
 
@@ -46,7 +45,13 @@ cd ~
 npx -y playwright@1.66.1 install --only-shell chromium
 ```
 
-`schema.gql` is a copy of the schema of the [backend](https://github.com/personal-tutor/personal-ai-tutor-backend). When the backend schema changes, CI fails here until you run `pnpm schema:update` and commit `schema.gql` and `src/gql`.
+`schema.gql` is a copy of the schema of the [backend](https://github.com/personal-tutor/personal-ai-tutor-backend). The copy may be older than the backend. CI takes the schema on `main` of the backend and runs `pnpm codegen` and `pnpm typecheck` with it. It fails when the frontend cannot work with that schema, for example:
+
+- a query uses a field that the backend does not have;
+- the backend needs an argument or an input field that the frontend does not send;
+- a changed type does not fit the code, such as a new enum value without a text.
+
+New queries, types and output fields in the backend pass. Run `pnpm schema:update` and commit `schema.gql` and `src/gql` when you need them, or when this check fails. A change of behavior that the schema does not show is not checked.
 
 If the tests stop with "out of memory", run them one file at a time: `pnpm test --no-file-parallelism`.
 

@@ -21,8 +21,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "codegen": "graphql-codegen",
-    "schema:update": "node scripts/schema/cli.ts update && pnpm codegen",
-    "schema:check": "node scripts/schema/cli.ts check"
+    "schema:update": "node scripts/schema/cli.ts update && pnpm codegen"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans": "^6.0.1",
