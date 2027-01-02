@@ -23,7 +23,7 @@ export function WeekChart({ days }: { days: ProgressQuery['progress']['days'] })
           return (
             <li key={date} className={isToday ? styles.today : styles.day}>
               {/* What a screen reader says. The rest of the column is for the eyes. */}
-              <span className={hidden.visuallyHidden} data-spoken>
+              <span className={hidden.visuallyHidden}>
                 {toLongDay(date)}
                 {isToday && ', сьогодні'}: {exerciseCount} {exercisesWord(exerciseCount)}
               </span>

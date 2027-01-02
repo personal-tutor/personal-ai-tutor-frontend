@@ -43,20 +43,15 @@ function open(client = createClient()) {
   return { user: userEvent.setup(), unmount };
 }
 
-const dayTexts = async () => {
-  const list = await screen.findByRole('list', { name: 'Вправи за кожен день' });
-  return within(list)
-    .getAllByRole('listitem')
-    .map((item) => item.querySelector('[data-spoken]')?.textContent);
-};
-
 describe('ProgressPage', () => {
   it('says the day and the count of each of the 7 days, and marks today', async () => {
     answer();
 
     open();
 
-    expect(await dayTexts()).toEqual([
+    const list = await screen.findByRole('list', { name: 'Вправи за кожен день' });
+    const items = within(list).getAllByRole('listitem');
+    const texts = [
       'понеділок, 21 грудня: 3 вправи',
       'вівторок, 22 грудня: 0 вправ',
       'середа, 23 грудня: 1 вправа',
@@ -64,7 +59,11 @@ describe('ProgressPage', () => {
       'пʼятниця, 25 грудня: 5 вправ',
       'субота, 26 грудня: 21 вправа',
       'неділя, 27 грудня, сьогодні: 4 вправи',
-    ]);
+    ];
+    expect(items).toHaveLength(texts.length);
+    items.forEach((item, index) => {
+      expect(within(item).getByText(texts[index] ?? '')).toBeInTheDocument();
+    });
   });
 
   it.each([
