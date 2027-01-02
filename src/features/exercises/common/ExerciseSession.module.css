@@ -18,3 +18,8 @@
   margin: 0;
   font-size: var(--text-22);
 }
+
+.failure {
+  margin: 0;
+  color: var(--color-gap);
+}

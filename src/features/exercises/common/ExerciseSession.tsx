@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import type { ShownExerciseFragment } from '@/gql/graphql';
 import button from '@/shared/ui/Button.module.css';
 import { CardExercise } from './CardExercise';
+import { ExerciseActions, type PendingChange } from './ExerciseActions';
 import { ExerciseFrame } from './ExerciseFrame';
 import { QuizExercise } from './QuizExercise';
 import { useClose } from './useClose';
@@ -16,50 +17,131 @@ interface ExerciseSessionProps {
   emptyText: string;
 }
 
+const PENDING_TEXTS: Record<PendingChange, string> = {
+  edit: 'Зберігаю зміни…',
+  delete: 'Видаляю вправу…',
+  regenerate: 'Перегенеровую вправу…',
+};
+
+/** An answer is kept after an edit only when this stays the same. */
+const optionsOf = ({ options }: ShownExerciseFragment) =>
+  JSON.stringify(options.map(({ id, text, isCorrect }) => [id, text, isCorrect]));
+
 /** The exercises one after another. The user moves on, never the screen. */
 export function ExerciseSession({ title, closeTo, exercises, emptyText }: ExerciseSessionProps) {
   const [queue, setQueue] = useState(exercises);
   const [index, setIndex] = useState(0);
+  // Grows when the same exercise must be shown from the start.
+  const [showing, setShowing] = useState(0);
   const [notice, setNotice] = useState<string>();
+  const [failure, setFailure] = useState<string>();
+  const [pending, setPending] = useState<PendingChange>();
+  const [isSending, setSending] = useState(false);
   const exercise = queue[index];
 
   function next() {
     setNotice(undefined);
+    setFailure(undefined);
     setIndex(index + 1);
   }
 
-  function replace(current: ShownExerciseFragment | undefined) {
-    setNotice(
-      current
-        ? 'Вправа змінилася, відповідь не збережено. Показано поточну версію.'
-        : 'Вправу видалено, відповідь не збережено.',
-    );
-    setQueue(
-      current
-        ? queue.map((item, at) => (at === index ? current : item))
-        : queue.filter((_, at) => at !== index),
-    );
+  // All changes go by the ID: they may come after a request.
+  function update(id: string, change: Partial<ShownExerciseFragment>) {
+    setQueue((items) => items.map((item) => (item.id === id ? { ...item, ...change } : item)));
+  }
+
+  function remove(id: string) {
+    setNotice(undefined);
+    setQueue((items) => items.filter((item) => item.id !== id));
+  }
+
+  function showAgain(next: ShownExerciseFragment) {
+    setNotice(undefined);
+    update(next.id, next);
+    setShowing((count) => count + 1);
+  }
+
+  function replace(id: string, current: ShownExerciseFragment | undefined, message: string) {
+    if (current) {
+      showAgain(current);
+    } else {
+      remove(id);
+    }
+    setNotice(message);
   }
 
   const Exercise = exercise?.shownAs === 'CARD' ? CardExercise : QuizExercise;
+  // A changed exercise is shown from the start.
+  const key = exercise && `${exercise.id} ${String(showing)}`;
   return (
     <ExerciseFrame
       title={title}
       closeTo={closeTo}
       position={exercise && { number: index + 1, total: queue.length }}
+      actions={
+        exercise && (
+          <ExerciseActions
+            key={key}
+            exercise={exercise}
+            pending={pending}
+            isSending={isSending}
+            onPendingChange={setPending}
+            onFailure={setFailure}
+            onSavedChange={(isSaved) => {
+              update(exercise.id, { isSaved });
+            }}
+            onEdited={(edited) => {
+              if (optionsOf(edited) === optionsOf(exercise)) {
+                update(edited.id, edited);
+              } else {
+                showAgain(edited);
+              }
+            }}
+            onRegenerated={showAgain}
+            onDeleted={() => {
+              remove(exercise.id);
+            }}
+            onReplaced={(current, message) => {
+              replace(exercise.id, current, message);
+            }}
+          />
+        )
+      }
     >
       {notice && (
         <p role="alert" className={styles.notice}>
           {notice}
         </p>
       )}
+      {failure && (
+        <p role="alert" className={styles.failure}>
+          {failure}
+        </p>
+      )}
+      {pending && (
+        <p role="status" className={styles.notice}>
+          {PENDING_TEXTS[pending]}
+        </p>
+      )}
       {exercise ? (
         <Exercise
-          // A changed exercise is shown from the start.
-          key={`${exercise.id} ${String(exercise.version)}`}
+          key={key}
           exercise={exercise}
+          isLocked={pending !== undefined}
           onNext={next}
-          onReplaced={replace}
+          onSendingChange={setSending}
+          onAttemptSaved={(version) => {
+            update(exercise.id, { version, isAnswered: true });
+          }}
+          onReplaced={(current) => {
+            replace(
+              exercise.id,
+              current,
+              current
+                ? 'Вправа змінилася, відповідь не збережено. Показано поточну версію.'
+                : 'Вправу видалено, відповідь не збережено.',
+            );
+          }}
         />
       ) : (
         <SessionEnd

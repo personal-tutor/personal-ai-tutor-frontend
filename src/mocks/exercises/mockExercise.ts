@@ -11,9 +11,10 @@ export interface MockExercise {
   options: { id: string; text: string; isCorrect: boolean }[];
   version: number;
   isAnswered: boolean;
-  /** For checks by hand and in the browser: the first save fails. */
+  isSaved: boolean;
+  /** For checks by hand and in the browser: the first save or change fails. */
   failsOnce?: boolean;
-  /** The first save is refused, as if another tab had changed the exercise. */
+  /** The first save or change is refused, as if another tab had changed the exercise. */
   changesElsewhere?: boolean;
 }
 
@@ -44,6 +45,7 @@ export function mockQuiz(
     })),
     version: 1,
     isAnswered: false,
+    isSaved: false,
     ...changes,
   };
 }

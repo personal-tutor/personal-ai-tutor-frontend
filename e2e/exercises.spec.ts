@@ -107,3 +107,72 @@ test('a subtopic that does not exist is told', async ({ page }, testInfo) => {
   await expect(page.getByRole('alert')).toHaveText('Підтему не знайдено');
   await screenshot(page, testInfo, 'quiz-not-found');
 });
+
+const menu = (page: Page) => page.getByRole('button', { name: 'Меню вправи' });
+
+async function choose(page: Page, action: string) {
+  await menu(page).click();
+  await page.getByRole('dialog').getByRole('button', { name: action }).click();
+}
+
+test('an exercise is saved, edited and deleted', async ({ page }, testInfo) => {
+  await page.goto(QUIZ);
+  const save = page.getByRole('button', { name: 'Зберегти вправу' });
+  await save.click();
+  await expect(save).toHaveAttribute('aria-pressed', 'true');
+  await screenshot(page, testInfo, 'exercise-saved');
+
+  await page.getByRole('button', { name: RIGHT }).click();
+  await expect(page.getByRole('button', { name: 'Далі' })).toHaveAttribute(
+    'aria-disabled',
+    'false',
+  );
+  await menu(page).click();
+  await screenshot(page, testInfo, 'exercise-menu');
+  await page.getByRole('button', { name: 'Редагувати' }).click();
+  await expect(page.getByRole('heading', { name: 'Редагувати вправу' })).toBeVisible();
+  await screenshot(page, testInfo, 'exercise-edit');
+
+  await page.getByRole('textbox', { name: 'Пояснення' }).fill('Нове пояснення.');
+  await page.getByRole('button', { name: 'Зберегти', exact: true }).click();
+  await expect(page.getByText('Нове пояснення.')).toBeVisible();
+  // The options did not change, so the answer is kept.
+  await expect(page.getByRole('button', { name: RIGHT })).toContainText('Правильно');
+  await screenshot(page, testInfo, 'exercise-edited');
+
+  await choose(page, 'Видалити');
+  await expect(page.getByRole('dialog', { name: 'Видалити вправу?' })).toBeVisible();
+  await screenshot(page, testInfo, 'exercise-delete');
+  await page.getByRole('dialog').getByRole('button', { name: 'Видалити' }).click();
+  await expect(page.getByText('1 з 1')).toBeVisible();
+});
+
+test('the form tells why it refuses the options', async ({ page }, testInfo) => {
+  await page.goto(QUIZ);
+  await choose(page, 'Редагувати');
+  await page.getByRole('button', { name: 'Прибрати варіант 1' }).click();
+  await page.getByRole('textbox', { name: 'Питання' }).fill('');
+
+  await page.getByRole('button', { name: 'Зберегти', exact: true }).click();
+
+  await expect(page.getByText('Позначте правильну відповідь')).toBeVisible();
+  await screenshot(page, testInfo, 'exercise-edit-refused');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(menu(page)).toBeFocused();
+});
+
+test('an exercise is regenerated, and a failure keeps the old one', async ({ page }, testInfo) => {
+  await page.goto('/topics/langgraph/subtopics/edges/quiz');
+  const question = page.getByRole('heading', { level: 2 });
+  await expect(question).toHaveText('Що робить conditional edge?');
+
+  await choose(page, 'Перегенерувати');
+  await expect(page.getByRole('alert')).toContainText('Не вдалося перегенерувати');
+  await expect(question).toHaveText('Що робить conditional edge?');
+  await screenshot(page, testInfo, 'regenerate-failed');
+
+  await choose(page, 'Перегенерувати');
+  await expect(question).toContainText('(нове)');
+  await screenshot(page, testInfo, 'regenerated');
+});

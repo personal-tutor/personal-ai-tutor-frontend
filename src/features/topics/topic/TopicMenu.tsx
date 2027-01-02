@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router';
 import { useMutation } from 'urql';
 import button from '@/shared/ui/Button.module.css';
 import { Dialog } from '@/shared/ui/Dialog';
+import menu from '@/shared/ui/Menu.module.css';
 import { TOPIC_CONTEXT } from '../common/topicCache';
 import {
   ArchiveTopicMutation,
@@ -60,7 +61,7 @@ export function TopicMenu({ id, name, isArchived, canEditPlan }: TopicMenuProps)
   return (
     <>
       <button
-        className={styles.trigger}
+        className={menu.trigger}
         type="button"
         aria-label="Меню теми"
         aria-haspopup="dialog"
@@ -81,15 +82,15 @@ export function TopicMenu({ id, name, isArchived, canEditPlan }: TopicMenuProps)
       )}
       {open === 'menu' && (
         <Dialog title="Тема" variant="sheet" onClose={close}>
-          <div className={styles.items}>
+          <div className={menu.items}>
             {canEditPlan && (
-              <Link className={styles.item} to={paths.planEdit(id)}>
+              <Link className={menu.item} to={paths.planEdit(id)}>
                 <Pencil aria-hidden="true" />
                 Редагувати план
               </Link>
             )}
             <button
-              className={styles.item}
+              className={menu.item}
               type="button"
               onClick={() => void change(isArchived ? 'restore' : 'archive')}
             >
@@ -97,7 +98,7 @@ export function TopicMenu({ id, name, isArchived, canEditPlan }: TopicMenuProps)
               {isArchived ? 'Повернути з архіву' : 'Архівувати тему'}
             </button>
             <button
-              className={[styles.item, styles.danger].join(' ')}
+              className={[menu.item, menu.danger].join(' ')}
               type="button"
               onClick={() => {
                 setOpen('confirmDelete');
@@ -115,7 +116,7 @@ export function TopicMenu({ id, name, isArchived, canEditPlan }: TopicMenuProps)
       {open === 'confirmDelete' && (
         <Dialog title={`Видалити тему ${name}?`} onClose={close}>
           <p>Зникнуть план, конспекти, вправи, сесії та пам’ять теми. Це не можна скасувати.</p>
-          <div className={styles.actions}>
+          <div className={menu.actions}>
             {/* First, so that the dialog starts with the focus on the safe button. */}
             <button className={button.secondary} type="button" onClick={close}>
               Скасувати

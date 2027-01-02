@@ -15,9 +15,10 @@ const RATINGS: [rating: Rating, label: string][] = [
   ['GOOD', 'Знаю'],
 ];
 
-export function CardExercise({ exercise, onNext, onReplaced }: ExerciseProps) {
+export function CardExercise(props: ExerciseProps) {
+  const { exercise, isLocked, onNext } = props;
   const [isRevealed, setRevealed] = useState(false);
-  const { state, save, retry } = useSubmitAttempt(exercise, onReplaced);
+  const { state, save, retry } = useSubmitAttempt(props);
   const answerRef = useRef<HTMLDivElement>(null);
   // One rating for a showing: after a failure it may be saved already, so only a retry is left.
   const isSent = state !== 'idle';
@@ -40,7 +41,7 @@ export function CardExercise({ exercise, onNext, onReplaced }: ExerciseProps) {
   }
 
   function rate(rating: Rating) {
-    if (isRevealed && !isSent) {
+    if (isRevealed && !isSent && !isLocked) {
       void goOnWhenSaved(save({ card: { rating } }));
     }
   }
@@ -67,7 +68,7 @@ export function CardExercise({ exercise, onNext, onReplaced }: ExerciseProps) {
           <Explanation exercise={exercise} />
         </div>
       )}
-      <SaveFailure state={state} onRetry={() => void goOnWhenSaved(retry())} />
+      <SaveFailure state={state} isLocked={isLocked} onRetry={() => void goOnWhenSaved(retry())} />
       <p className={styles.keys}>
         Клавіші: {isRevealed ? '1 Не знаю · 2 Важко · 3 Знаю' : 'Space показати відповідь'} · Esc
         вийти
@@ -79,7 +80,7 @@ export function CardExercise({ exercise, onNext, onReplaced }: ExerciseProps) {
               key={rating}
               className={button.secondary}
               type="button"
-              aria-disabled={isSent}
+              aria-disabled={isSent || isLocked}
               onClick={() => {
                 rate(rating);
               }}

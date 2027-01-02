@@ -1,13 +1,9 @@
 import { useRef, useState } from 'react';
-import { useClient, useMutation } from 'urql';
-import { useFragment as readFragment } from '@/gql';
+import { useMutation } from 'urql';
 import type { AttemptResponse, ShownExerciseFragment as ShownExercise } from '@/gql/graphql';
-import {
-  QuizExercisesQuery,
-  ShownExerciseFragment,
-  SubmitAttemptMutation,
-} from './exerciseOperations';
-import { isNotFound } from './isNotFound';
+import { SubmitAttemptMutation } from './exerciseOperations';
+import type { ExerciseProps } from './exerciseProps';
+import { useReadExercise } from './useReadExercise';
 
 export type SaveState = 'idle' | 'saving' | 'saved' | 'failed';
 
@@ -27,52 +23,56 @@ function hasOnlyNewAttempt(current: ShownExercise, shown: ShownExercise) {
  * API has no own error code for, so the exercise is read again and the versions are compared.
  * `onReplaced` gets the current exercise, or nothing when it was deleted.
  */
-export function useSubmitAttempt(
-  exercise: ShownExercise,
-  onReplaced: (current: ShownExercise | undefined) => void,
-) {
-  const client = useClient();
+export function useSubmitAttempt({
+  exercise,
+  onReplaced,
+  onSendingChange,
+  onAttemptSaved,
+}: ExerciseProps) {
+  const readExercise = useReadExercise();
   const [, submitAttempt] = useMutation(SubmitAttemptMutation);
   const [state, setState] = useState<SaveState>('idle');
   const sent = useRef<AttemptResponse>(undefined);
   // A request with no response may have saved the answer on the server.
   const mayBeSaved = useRef(false);
 
-  /** Gives true when the answer is saved. */
-  async function save(response: AttemptResponse) {
-    sent.current = response;
-    setState('saving');
+  function saved(version: number) {
+    setState('saved');
+    onAttemptSaved(version);
+    return true;
+  }
+
+  async function send(response: AttemptResponse) {
     const { id: exerciseId, version, subtopic } = exercise;
     const result = await submitAttempt({ exerciseId, version, response });
     if (!result.error) {
-      setState('saved');
-      return true;
+      return saved(result.data?.submitAttempt.version ?? version + 1);
     }
     mayBeSaved.current ||= Boolean(result.error.networkError);
-    const read = await client
-      .query(QuizExercisesQuery, { id: subtopic.id }, { requestPolicy: 'network-only' })
-      .toPromise();
-    // Without a network the client gives the last answer next to the error: it proves nothing.
-    if (read.data && !read.error) {
-      const exercises = readFragment(ShownExerciseFragment, read.data.subtopic.exercises);
-      const current = exercises.find((item) => item.id === exerciseId);
+    const read = await readExercise(subtopic.id, exerciseId);
+    if (read) {
+      const { current } = read;
       // Saved already: sending it for the new version would count the showing twice.
       if (current && mayBeSaved.current && hasOnlyNewAttempt(current, exercise)) {
-        setState('saved');
-        return true;
+        return saved(current.version);
       }
       if (current?.version !== version) {
         onReplaced(current);
         return false;
       }
     }
-    // The subtopic or the whole topic is gone, and the exercise with it.
-    if (isNotFound(read.error)) {
-      onReplaced(undefined);
-      return false;
-    }
     setState('failed');
     return false;
+  }
+
+  /** Gives true when the answer is saved. */
+  async function save(response: AttemptResponse) {
+    sent.current = response;
+    setState('saving');
+    onSendingChange(true);
+    const isSaved = await send(response);
+    onSendingChange(false);
+    return isSaved;
   }
 
   const retry = () => (sent.current ? save(sent.current) : Promise.resolve(false));

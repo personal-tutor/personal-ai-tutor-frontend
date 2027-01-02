@@ -11,6 +11,7 @@ export const ShownExerciseFragment = graphql(`
     explanation
     docUrl
     isAnswered
+    isSaved
     options {
       id
       text
@@ -52,6 +53,37 @@ export const SubmitAttemptMutation = graphql(`
   mutation SubmitAttempt($exerciseId: ID!, $version: Int!, $response: AttemptResponse!) {
     submitAttempt(exerciseId: $exerciseId, version: $version, response: $response) {
       version
+    }
+  }
+`);
+
+export const ToggleExerciseSavedMutation = graphql(`
+  mutation ToggleExerciseSaved($id: ID!) {
+    toggleExerciseSaved(id: $id) {
+      id
+      isSaved
+    }
+  }
+`);
+
+export const UpdateExerciseMutation = graphql(`
+  mutation UpdateExercise($id: ID!, $version: Int!, $input: UpdateExerciseInput!) {
+    updateExercise(id: $id, version: $version, input: $input) {
+      ...ShownExercise
+    }
+  }
+`);
+
+export const DeleteExerciseMutation = graphql(`
+  mutation DeleteExercise($id: ID!, $version: Int!) {
+    deleteExercise(id: $id, version: $version)
+  }
+`);
+
+export const RegenerateExerciseMutation = graphql(`
+  mutation RegenerateExercise($id: ID!, $version: Int!) {
+    regenerateExercise(id: $id, version: $version) {
+      ...ShownExercise
     }
   }
 `);

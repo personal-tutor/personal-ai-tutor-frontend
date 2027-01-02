@@ -9,9 +9,10 @@ import { SaveFailure } from './SaveFailure';
 import { useKeys } from './useKeys';
 import { useSubmitAttempt } from './useSubmitAttempt';
 
-export function QuizExercise({ exercise, onNext, onReplaced }: ExerciseProps) {
+export function QuizExercise(props: ExerciseProps) {
+  const { exercise, isLocked, onNext } = props;
   const [choices, setChoices] = useState<string[]>([]);
-  const { state, save, retry } = useSubmitAttempt(exercise, onReplaced);
+  const { state, save, retry } = useSubmitAttempt(props);
   const nextRef = useRef<HTMLButtonElement>(null);
   const { options } = exercise;
   const correct = options.find((option) => option.isCorrect);
@@ -33,7 +34,7 @@ export function QuizExercise({ exercise, onNext, onReplaced }: ExerciseProps) {
   }, [isSaved]);
 
   function choose(id: string | undefined) {
-    if (!id || isFinished || choices.includes(id)) {
+    if (!id || isLocked || isFinished || choices.includes(id)) {
       return;
     }
     const next = [...choices, id];
@@ -46,7 +47,7 @@ export function QuizExercise({ exercise, onNext, onReplaced }: ExerciseProps) {
   }
 
   function goOn() {
-    if (isSaved) {
+    if (isSaved && !isLocked) {
       onNext();
     }
   }
@@ -85,7 +86,7 @@ export function QuizExercise({ exercise, onNext, onReplaced }: ExerciseProps) {
                 className={[styles.option, styles[mark]].filter(Boolean).join(' ')}
                 type="button"
                 // Not `disabled`, which would drop the focus of a keyboard user.
-                aria-disabled={isFinished || isChosen}
+                aria-disabled={isLocked || isFinished || isChosen}
                 onClick={() => {
                   choose(option.id);
                 }}
@@ -120,7 +121,7 @@ export function QuizExercise({ exercise, onNext, onReplaced }: ExerciseProps) {
         </div>
       )}
       {isFinished && <Explanation exercise={exercise} />}
-      <SaveFailure state={state} onRetry={() => void retry()} />
+      <SaveFailure state={state} isLocked={isLocked} onRetry={() => void retry()} />
       <p className={styles.keys}>Клавіші: 1–4 обрати · Enter далі · Esc вийти</p>
       {isFinished && (
         <div className={styles.actions}>
@@ -128,7 +129,7 @@ export function QuizExercise({ exercise, onNext, onReplaced }: ExerciseProps) {
             ref={nextRef}
             className={button.primary}
             type="button"
-            aria-disabled={!isSaved}
+            aria-disabled={!isSaved || isLocked}
             onClick={goOn}
           >
             Далі
