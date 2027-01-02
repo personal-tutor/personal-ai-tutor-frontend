@@ -14,7 +14,7 @@
  * Mermaid lets a diagram shrink to the width of the page, which makes a wide one unreadable on a
  * phone. It keeps its own width and scrolls inside its frame.
  */
-.picture svg {
+.picture > svg {
   display: block;
   width: var(--diagram-width);
   margin: 0 auto;

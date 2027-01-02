@@ -1,3 +1,4 @@
+import { createContext, useContext, type ComponentProps } from 'react';
 import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { MermaidDiagram } from './MermaidDiagram';
@@ -8,6 +9,24 @@ function attributes<Props extends { node?: unknown }>(props: Props): Omit<Props,
   const rest = { ...props };
   delete rest.node;
   return rest;
+}
+
+const InLink = createContext(false);
+
+// A picture would be loaded from an address that the AI wrote, which can tell its owner what the
+// page holds. So it is only a link, which the user decides to open.
+function Picture({ src, alt }: ComponentProps<'img'>) {
+  // A link cannot hold another one: a linked picture is the text of that link.
+  const isInLink = useContext(InLink);
+  const address = typeof src === 'string' ? src : '';
+  const text = alt === undefined || alt === '' ? address : alt;
+  return address && !isInLink ? (
+    <a href={address} target="_blank" rel="noreferrer">
+      {text}
+    </a>
+  ) : (
+    text
+  );
 }
 
 // The page has its own title, so the headings of the text start under it.
@@ -23,20 +42,11 @@ const components: Components = {
     const tab = href.startsWith('#') ? {} : { target: '_blank', rel: 'noreferrer' };
     return (
       <a {...rest} {...tab} href={href}>
-        {children}
+        <InLink value>{children}</InLink>
       </a>
     );
   },
-  // A picture would be loaded from an address that the AI wrote, which can tell its owner
-  // what the page holds. So it is only a link, which the user decides to open.
-  img: ({ src, alt }) =>
-    typeof src === 'string' && src ? (
-      <a href={src} target="_blank" rel="noreferrer">
-        {alt === undefined || alt === '' ? src : alt}
-      </a>
-    ) : (
-      alt
-    ),
+  img: Picture,
   pre: ({ node, children }) => {
     const code = node?.children[0];
     if (code?.type === 'element') {

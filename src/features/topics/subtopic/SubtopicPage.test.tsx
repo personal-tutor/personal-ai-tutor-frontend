@@ -121,6 +121,15 @@ describe('a generated subtopic', () => {
     );
   });
 
+  it('shows a linked picture as one link, to the target of the link', async () => {
+    ready('[![збірка](https://example.com/badge.png)](https://example.com/build)');
+
+    const link = await screen.findByRole('link', { name: 'збірка' });
+
+    expect(link).toHaveAttribute('href', 'https://example.com/build');
+    expect(screen.queryAllByRole('link', { name: 'збірка' })).toHaveLength(1);
+  });
+
   it('opens a link of the summary in a new tab', async () => {
     ready('[документація](https://doc.rust-lang.org/)');
 
