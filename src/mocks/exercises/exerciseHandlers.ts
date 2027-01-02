@@ -1,6 +1,7 @@
 import { HttpResponse } from 'msw/http';
 import type { AttemptResponse } from '@/gql/graphql';
 import { api } from '../api';
+import { findMockSubtopic } from '../topics/topicHandlers';
 import type { MockExercise, MockExerciseSet } from './mockExercise';
 import { seedExercises } from './seedExercises';
 
@@ -97,15 +98,15 @@ function submit({ exerciseId, version, response }: MockAttempt) {
 export const exerciseHandlers = [
   api.query('QuizExercises', ({ variables }) => {
     const set = sets.find((item) => item.subtopic.id === variables.id);
-    if (!set) {
+    if (!set && !findMockSubtopic(variables.id)) {
       return refuse('Subtopic not found', 'NOT_FOUND');
     }
     return HttpResponse.json<Answer>({
       data: {
         subtopic: {
           __typename: 'Subtopic',
-          id: set.subtopic.id,
-          exercises: set.exercises.map((exercise) => asExercise(exercise, set)),
+          id: variables.id as string,
+          exercises: set?.exercises.map((exercise) => asExercise(exercise, set)) ?? [],
         },
       },
     });

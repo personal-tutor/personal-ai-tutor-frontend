@@ -1,6 +1,8 @@
 import type {
   MemoryState,
   SourceKind,
+  SubtopicGenerationError,
+  SubtopicGenerationStep,
   SubtopicState,
   TopicGenerationError,
   TopicGenerationStep,
@@ -11,6 +13,14 @@ export interface MockSubtopic {
   id: string;
   title: string;
   state: SubtopicState;
+  /** Without one, a subtopic with content gets the summary of the mock. */
+  summary?: string | null;
+  generation?: {
+    step: SubtopicGenerationStep | null;
+    errorCode: SubtopicGenerationError | null;
+  } | null;
+  /** How many times the client has asked for the subtopic since its run started. */
+  polls?: number;
 }
 
 export interface MockSection {

@@ -32,6 +32,8 @@ type Documents = {
     "\n  mutation UpdatePlan($id: ID!, $input: UpdatePlanInput!) {\n    updatePlan(id: $id, input: $input) {\n      id\n      planVersion\n    }\n  }\n": typeof types.UpdatePlanDocument,
     "\n  mutation ApprovePlan($id: ID!, $planVersion: Int!) {\n    approvePlan(id: $id, planVersion: $planVersion) {\n      id\n      status\n    }\n  }\n": typeof types.ApprovePlanDocument,
     "\n  mutation RetryTopicGeneration($id: ID!) {\n    retryTopicGeneration(id: $id) {\n      id\n      status\n      generation {\n        step\n        errorCode\n      }\n    }\n  }\n": typeof types.RetryTopicGenerationDocument,
+    "\n  query Subtopic($id: ID!) {\n    subtopic(id: $id) {\n      id\n      title\n      state\n      summary\n      generation {\n        step\n        errorCode\n      }\n      sources {\n        id\n        kind\n        url\n      }\n      topic {\n        id\n        name\n      }\n    }\n  }\n": typeof types.SubtopicDocument,
+    "\n  mutation GenerateSubtopic($id: ID!) {\n    generateSubtopic(id: $id) {\n      id\n      state\n      generation {\n        step\n        errorCode\n      }\n    }\n  }\n": typeof types.GenerateSubtopicDocument,
 };
 const documents: Documents = {
     "\n  fragment ShownExercise on Exercise {\n    id\n    version\n    shownAs\n    question\n    answer\n    hint\n    explanation\n    docUrl\n    isAnswered\n    options {\n      id\n      text\n      isCorrect\n    }\n    subtopic {\n      id\n      title\n      topic {\n        id\n        name\n      }\n    }\n  }\n": types.ShownExerciseFragmentDoc,
@@ -50,6 +52,8 @@ const documents: Documents = {
     "\n  mutation UpdatePlan($id: ID!, $input: UpdatePlanInput!) {\n    updatePlan(id: $id, input: $input) {\n      id\n      planVersion\n    }\n  }\n": types.UpdatePlanDocument,
     "\n  mutation ApprovePlan($id: ID!, $planVersion: Int!) {\n    approvePlan(id: $id, planVersion: $planVersion) {\n      id\n      status\n    }\n  }\n": types.ApprovePlanDocument,
     "\n  mutation RetryTopicGeneration($id: ID!) {\n    retryTopicGeneration(id: $id) {\n      id\n      status\n      generation {\n        step\n        errorCode\n      }\n    }\n  }\n": types.RetryTopicGenerationDocument,
+    "\n  query Subtopic($id: ID!) {\n    subtopic(id: $id) {\n      id\n      title\n      state\n      summary\n      generation {\n        step\n        errorCode\n      }\n      sources {\n        id\n        kind\n        url\n      }\n      topic {\n        id\n        name\n      }\n    }\n  }\n": types.SubtopicDocument,
+    "\n  mutation GenerateSubtopic($id: ID!) {\n    generateSubtopic(id: $id) {\n      id\n      state\n      generation {\n        step\n        errorCode\n      }\n    }\n  }\n": types.GenerateSubtopicDocument,
 };
 
 /**
@@ -130,6 +134,14 @@ export function graphql(source: "\n  mutation ApprovePlan($id: ID!, $planVersion
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation RetryTopicGeneration($id: ID!) {\n    retryTopicGeneration(id: $id) {\n      id\n      status\n      generation {\n        step\n        errorCode\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation RetryTopicGeneration($id: ID!) {\n    retryTopicGeneration(id: $id) {\n      id\n      status\n      generation {\n        step\n        errorCode\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Subtopic($id: ID!) {\n    subtopic(id: $id) {\n      id\n      title\n      state\n      summary\n      generation {\n        step\n        errorCode\n      }\n      sources {\n        id\n        kind\n        url\n      }\n      topic {\n        id\n        name\n      }\n    }\n  }\n"): (typeof documents)["\n  query Subtopic($id: ID!) {\n    subtopic(id: $id) {\n      id\n      title\n      state\n      summary\n      generation {\n        step\n        errorCode\n      }\n      sources {\n        id\n        kind\n        url\n      }\n      topic {\n        id\n        name\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation GenerateSubtopic($id: ID!) {\n    generateSubtopic(id: $id) {\n      id\n      state\n      generation {\n        step\n        errorCode\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation GenerateSubtopic($id: ID!) {\n    generateSubtopic(id: $id) {\n      id\n      state\n      generation {\n        step\n        errorCode\n      }\n    }\n  }\n"];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};

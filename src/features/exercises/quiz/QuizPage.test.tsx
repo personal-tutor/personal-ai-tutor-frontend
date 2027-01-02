@@ -54,7 +54,7 @@ describe('QuizPage', () => {
   it('says that the subtopic does not exist, with no retry', async () => {
     setMockExercises([]);
 
-    openExercisesAt(paths.quiz('langgraph', 'state'));
+    openExercisesAt(paths.quiz('langgraph', 'unknown'));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Підтему не знайдено');
     expect(screen.queryByRole('button', { name: 'Спробувати ще раз' })).not.toBeInTheDocument();
@@ -65,6 +65,12 @@ describe('QuizPage', () => {
     setExercises();
 
     openExercisesAt(paths.quiz('langgraph', 'state'));
+
+    expect(await screen.findByText('У цій підтемі ще немає вправ')).toBeVisible();
+  });
+
+  it('says so for a known subtopic that has no mocked exercises', async () => {
+    openExercisesAt(paths.quiz('graphql', 'graphql-1'));
 
     expect(await screen.findByText('У цій підтемі ще немає вправ')).toBeVisible();
   });
