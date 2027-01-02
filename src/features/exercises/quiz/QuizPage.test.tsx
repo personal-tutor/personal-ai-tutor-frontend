@@ -215,6 +215,49 @@ describe('QuizPage', () => {
     expect(heading(firstQuiz.question)).toBeVisible();
   });
 
+  /** The server saves the next answer, and its response does not arrive. */
+  function loseTheNextResponse() {
+    server.use(
+      api.mutation(
+        'SubmitAttempt',
+        () => {
+          setExercises({ ...firstQuiz, version: 2, isAnswered: true });
+          return HttpResponse.error();
+        },
+        { once: true },
+      ),
+    );
+  }
+
+  it('takes the answer as saved when only its response was lost', async () => {
+    setExercises(firstQuiz);
+    const { user } = await openQuiz();
+    loseTheNextResponse();
+
+    await user.click(option('Правильний'));
+    await waitForSaved();
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(option('Правильний')).toHaveTextContent('Правильно');
+    // No second attempt for the same showing.
+    expect(mockAttempts()).toEqual([]);
+  });
+
+  it('finds on retry that a lost response was saved', async () => {
+    setExercises(firstQuiz);
+    const { user } = await openQuiz();
+    loseTheNextResponse();
+    server.use(api.query('QuizExercises', () => HttpResponse.error(), { once: true }));
+    await user.click(option('Правильний'));
+    await screen.findByRole('alert');
+
+    await user.click(screen.getByRole('button', { name: 'Спробувати ще раз' }));
+    await waitForSaved();
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(mockAttempts()).toEqual([]);
+  });
+
   it('shows the current exercise when the version is old and saves the new answer', async () => {
     setExercises({ ...firstQuiz, changesElsewhere: true });
     const { user } = await openQuiz();

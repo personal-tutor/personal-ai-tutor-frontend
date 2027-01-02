@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { mockAttempts } from '@/mocks/exercises/exerciseHandlers';
-import { card, openQuiz, secondQuiz, setExercises } from '../common/testExercises';
+import { card, openQuiz, secondQuiz, setExercises } from './testExercises';
 
 const SHOW = { name: 'Показати відповідь' };
 
