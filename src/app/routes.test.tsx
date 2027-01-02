@@ -151,3 +151,13 @@ describe('unknown address', () => {
     expect(screen.getByRole('link', { name: 'На Сьогодні' })).toHaveAttribute('href', '/');
   });
 });
+
+describe('the chat of a subtopic', () => {
+  it('is opened from the top bar', async () => {
+    openAt('/topics/langgraph/subtopics/checkpointer');
+
+    const banner = within(screen.getByRole('banner'));
+
+    expect(await banner.findByRole('button', { name: 'Запитати' })).toBeVisible();
+  });
+});

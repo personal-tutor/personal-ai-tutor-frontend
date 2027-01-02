@@ -1,6 +1,7 @@
 /*
  * The only place with the screen widths. CSS variables do not work inside @media,
  * so these are custom media queries, which the build replaces with the widths.
+ * A script cannot read them: shared/react/useIsDesktop.ts repeats the desktop width.
  */
 @custom-media --from-tablet (width >= 600px);
 @custom-media --from-desktop (width >= 1024px);

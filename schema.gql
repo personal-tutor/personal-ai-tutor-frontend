@@ -213,6 +213,22 @@ input PlanSubtopicInput {
   title: String!
 }
 
+type Progress {
+  """The last 7 days, oldest first."""
+  days: [ProgressDay!]!
+  fadingTopics: [Topic!]!
+  gapTopics: [Topic!]!
+  learnedTopics: [Topic!]!
+}
+
+type ProgressDay {
+  """YYYY-MM-DD."""
+  date: String!
+
+  """Different exercises answered on this day."""
+  exerciseCount: Int!
+}
+
 type Query {
   """Newest topics first."""
   archivedTopics(
@@ -221,6 +237,7 @@ type Query {
     first: Int! = 20
   ): TopicConnection!
   health: HealthStatus!
+  progress: Progress!
   subtopic(id: ID!): Subtopic!
   today: Today!
   topic(id: ID!): Topic!
@@ -231,6 +248,7 @@ type Query {
     after: String
     first: Int! = 20
   ): TopicConnection!
+  usage: Usage!
 }
 
 input QuizResponse {
@@ -422,4 +440,15 @@ input UpdatePlanInput {
   The whole plan: from 1 to 30 sections, in order. An existing section that is left out is deleted.
   """
   sections: [PlanSectionInput!]!
+}
+
+type Usage {
+  """When true, generation and chat are refused."""
+  isLimitReached: Boolean!
+
+  """The monthly limit, in US dollars."""
+  limitUsd: Float!
+
+  """Spent in this month, in US dollars."""
+  spentUsd: Float!
 }

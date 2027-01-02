@@ -3,6 +3,7 @@ import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { resetMockExercises } from '@/mocks/exercises/exerciseHandlers';
 import { server } from '@/mocks/server';
+import { resetMockChat } from '@/mocks/topics/chatHandlers';
 import { resetMockTopics } from '@/mocks/topics/topicHandlers';
 
 beforeAll(() => {
@@ -14,6 +15,7 @@ afterEach(() => {
   server.resetHandlers();
   resetMockTopics();
   resetMockExercises();
+  resetMockChat();
 });
 
 afterAll(() => {
@@ -31,7 +33,7 @@ if (typeof HTMLDialogElement !== 'undefined') {
   };
 }
 
-// jsdom has no media queries. The app asks only for the colour scheme.
+// jsdom has no media queries. No query matches, so the tests see a narrow screen.
 if (typeof window !== 'undefined') {
   window.matchMedia = (media) =>
     Object.assign(new EventTarget(), { media, matches: false }) as MediaQueryList;

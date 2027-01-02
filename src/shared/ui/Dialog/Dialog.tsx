@@ -1,19 +1,26 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import styles from './Dialog.module.css';
 import menu from '../Menu.module.css';
 
-interface DialogProps {
+/**
+ * `sheet` sits at the bottom of a phone screen, `screen` covers it and has a back button.
+ * `panel` is a high sheet with a close button, whose content scrolls by itself. That button is
+ * only an icon, so it needs a name.
+ */
+type Variant =
+  | { variant?: 'center' | 'sheet' | 'screen'; closeLabel?: never }
+  | { variant: 'panel'; closeLabel: string };
+
+type DialogProps = Variant & {
   title: string;
-  /** `sheet` sits at the bottom of a phone screen, `screen` covers it and has a back button. */
-  variant?: 'center' | 'sheet' | 'screen';
   onClose: () => void;
   children: ReactNode;
-}
+};
 
 // A native modal dialog: the browser keeps the focus inside, closes it on Esc and then
 // gives the focus back. The parent shows it by rendering it.
-export function Dialog({ title, variant = 'center', onClose, children }: DialogProps) {
+export function Dialog({ title, variant = 'center', closeLabel, onClose, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -46,6 +53,15 @@ export function Dialog({ title, variant = 'center', onClose, children }: DialogP
           <h2 id={titleId} className={styles.heading}>
             {title}
           </h2>
+        </div>
+      ) : variant === 'panel' ? (
+        <div className={styles.panelHeader}>
+          <h2 id={titleId} className={styles.heading}>
+            {title}
+          </h2>
+          <button className={menu.trigger} type="button" aria-label={closeLabel} onClick={onClose}>
+            <X aria-hidden="true" />
+          </button>
         </div>
       ) : (
         <h2 id={titleId} className={styles.title}>

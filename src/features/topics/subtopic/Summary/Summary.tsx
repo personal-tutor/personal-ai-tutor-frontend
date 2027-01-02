@@ -1,4 +1,4 @@
-import { createContext, useContext, type ComponentProps } from 'react';
+import { createContext, useContext, useId, type ComponentProps } from 'react';
 import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { MermaidDiagram } from './MermaidDiagram/MermaidDiagram';
@@ -85,11 +85,23 @@ const FOOTNOTES = {
   footnoteBackLabel: (index: number) => `Назад до тексту ${String(index + 1)}`,
 };
 
+interface SummaryProps {
+  markdown: string;
+  /** For a text that is not read as a page. */
+  className?: string | undefined;
+}
+
 /** Text of the AI. react-markdown shows its raw HTML as text and removes unsafe addresses. */
-export default function Summary({ markdown }: { markdown: string }) {
+export default function Summary({ markdown, className }: SummaryProps) {
+  // A page with a chat shows several texts, whose footnotes need different IDs.
+  const id = useId();
   return (
-    <div className={styles.summary}>
-      <Markdown remarkPlugins={[remarkGfm]} remarkRehypeOptions={FOOTNOTES} components={components}>
+    <div className={[styles.summary, className].filter(Boolean).join(' ')}>
+      <Markdown
+        remarkPlugins={[remarkGfm]}
+        remarkRehypeOptions={{ ...FOOTNOTES, clobberPrefix: `${id}-` }}
+        components={components}
+      >
         {markdown}
       </Markdown>
     </div>
