@@ -254,6 +254,21 @@ describe('editing an exercise', () => {
     expect(mockExercise('second')?.version).toBe(1);
   });
 
+  it('drops the reason about the correct option when one is chosen', async () => {
+    setExercises(secondQuiz);
+    const { user } = await openQuiz(secondQuiz.question);
+    await choose(user, 'Редагувати');
+    await user.click(button('Прибрати варіант 1'));
+    await user.click(button('Додати варіант'));
+    await user.type(field('Варіант 2'), 'Новий');
+    await submitForm(user);
+    expect(screen.getByText('Позначте правильну відповідь')).toBeVisible();
+
+    await user.click(screen.getByRole('radio', { name: 'Варіант 2 правильний' }));
+
+    expect(screen.queryByText('Позначте правильну відповідь')).not.toBeInTheDocument();
+  });
+
   it('moves the focus to the first refused field', async () => {
     setExercises(secondQuiz);
     const { user } = await openQuiz(secondQuiz.question);

@@ -121,7 +121,7 @@ export function EditExercise({
                   type="radio"
                   value={option.optionKey}
                   aria-label={`Варіант ${number} правильний`}
-                  {...register('correct')}
+                  {...register('correct', { deps: 'options' })}
                 />
                 <TextArea
                   label={`Варіант ${number}`}
