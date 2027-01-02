@@ -124,11 +124,6 @@
   opacity: 0.35;
 }
 
-.failure {
-  margin: 0;
-  color: var(--color-gap);
-}
-
 .approve {
   justify-self: stretch;
 }
