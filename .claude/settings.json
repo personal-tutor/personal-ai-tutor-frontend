@@ -408,7 +408,8 @@
       "source": {
         "source": "github",
         "repo": "personal-tutor/claude-kit"
-      }
+      },
+      "autoUpdate": true
     }
   }
 }
