@@ -20,9 +20,10 @@ function themeVariables() {
       return [name, getComputedStyle(probe).color];
     }),
   );
-  const fontFamily = getComputedStyle(probe).getPropertyValue('--font-ui');
   probe.remove();
-  return { ...colors, ...(fontFamily && { fontFamily }) };
+  // The picture is shown as an image, which cannot use the fonts of the app. Mermaid has to
+  // measure the words with the font that the image will have.
+  return { ...colors, fontFamily: 'system-ui, sans-serif' };
 }
 
 export interface Diagram {

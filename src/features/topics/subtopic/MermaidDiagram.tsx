@@ -54,14 +54,19 @@ export function MermaidDiagram({ source }: { source: string }) {
     <figure className={styles.figure}>
       <div
         className={styles.picture}
-        style={{ '--diagram-width': drawing.width } as CSSProperties}
         role="region"
         aria-label="Діаграма"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- it may scroll
         tabIndex={0}
-        // The strict levels of Mermaid clean the text of the diagram in its SVG.
-        dangerouslySetInnerHTML={{ __html: drawing.svg }}
-      />
+        style={{ '--diagram-width': drawing.width } as CSSProperties}
+      >
+        {/* The SVG is made from text of the AI. As an image it runs no script and loads nothing,
+            so nothing of it has to be trusted. */}
+        <img
+          src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(drawing.svg)}`}
+          alt="Схема, її код нижче"
+        />
+      </div>
       {/* The text description of the diagram. */}
       <details>
         <summary className={styles.toggle}>Код діаграми</summary>

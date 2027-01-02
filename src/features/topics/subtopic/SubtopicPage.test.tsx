@@ -159,12 +159,25 @@ describe('a generated subtopic', () => {
 
     const diagram = await screen.findByRole('region', { name: 'Діаграма' });
 
-    expect(diagram).toHaveTextContent('Схема');
+    expect(within(diagram).getByRole('img').getAttribute('src')).toBe(
+      `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg><title>Схема</title></svg>')}`,
+    );
     expect(mermaid.initialize).toHaveBeenCalledWith(
       expect.objectContaining({ securityLevel: 'stricter', startOnLoad: false }),
     );
     expect(mermaid.render).toHaveBeenCalledWith(expect.any(String), 'flowchart LR\n  A --> B');
     expect(screen.getByText('Код діаграми')).toBeVisible();
+  });
+
+  it('puts nothing of the SVG into the page, so nothing in it can run', async () => {
+    vi.mocked(mermaid.render).mockResolvedValue({
+      svg: '<svg onload="alert(1)"><script>alert(2)</script><a href="javascript:alert(3)">x</a></svg>',
+    } as never);
+    ready(DIAGRAM);
+
+    await screen.findByRole('region', { name: 'Діаграма' });
+
+    expect(document.querySelector('script, [onload], a[href^="javascript:"]')).toBeNull();
   });
 
   it('keeps the own width of a diagram, so a wide one scrolls instead of shrinking', async () => {

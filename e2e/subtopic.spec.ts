@@ -30,7 +30,12 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.goto('/topics/langgraph/subtopics/checkpointer');
 
     const diagram = page.getByRole('region', { name: 'Діаграма' });
-    await expect(diagram.locator('svg')).toBeVisible();
+    const picture = diagram.getByRole('img');
+    await expect(picture).toBeVisible();
+    // An SVG that the browser cannot read as an image has no size of its own.
+    expect(await picture.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(
+      0,
+    );
     await expect(page.getByRole('link', { name: 'Пройти квіз' })).toBeVisible();
     await screenshot(page, testInfo, `subtopic-${scheme}`);
     expect(requests.some(isMermaid)).toBe(true);
@@ -49,15 +54,15 @@ for (const scheme of ['light', 'dark'] as const) {
 test('the diagram is drawn again when the colour scheme changes', async ({ page }, testInfo) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/topics/langgraph/subtopics/checkpointer');
-  const svg = page.getByRole('region', { name: 'Діаграма' }).locator('svg');
-  await expect(svg).toBeVisible();
-  // The colours of the theme are on the picture itself.
-  const light = await svg.getAttribute('style');
-  expect(light).toContain('rgb(220, 230, 250)');
+  const picture = page.getByRole('region', { name: 'Діаграма' }).getByRole('img');
+  await expect(picture).toBeVisible();
+  // The colours of the theme are in the SVG of the image.
+  const source = async () => decodeURIComponent((await picture.getAttribute('src')) ?? '');
+  expect(await source()).toContain('rgb(220, 230, 250)');
 
   await page.emulateMedia({ colorScheme: 'dark' });
 
-  await expect.poll(() => svg.getAttribute('style')).toContain('rgb(42, 53, 80)');
+  await expect.poll(source).toContain('rgb(42, 53, 80)');
   await screenshot(page, testInfo, 'subtopic-scheme-changed');
 });
 
