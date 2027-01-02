@@ -1,5 +1,8 @@
 import { screen } from '@testing-library/react';
+import { HttpResponse } from 'msw/http';
 import { describe, expect, it } from 'vitest';
+import { api } from '@/mocks/api';
+import { server } from '@/mocks/server';
 import { paths } from '@/shared/routing/paths';
 import { openExercisesAt, secondQuiz, setExercises } from '../common/testExercises';
 
@@ -19,6 +22,17 @@ describe('RepeatPage', () => {
     openExercisesAt(paths.repeat);
 
     expect(await screen.findByText('На сьогодні все')).toBeVisible();
+  });
+
+  it('says that loading failed and loads again on retry', async () => {
+    setExercises(secondQuiz);
+    server.use(api.query('RepeatExercises', () => HttpResponse.error(), { once: true }));
+    const { user } = openExercisesAt(paths.repeat);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Не вдалося завантажити вправи');
+    await user.click(screen.getByRole('button', { name: 'Спробувати ще раз' }));
+
+    expect(await screen.findByRole('heading', { name: secondQuiz.question })).toBeVisible();
   });
 
   it('closes to the start screen', async () => {
