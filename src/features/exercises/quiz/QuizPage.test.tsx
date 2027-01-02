@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { api } from '@/mocks/api';
 import { mockAttempts, setMockExercises } from '@/mocks/exercises/exerciseHandlers';
 import { server } from '@/mocks/server';
+import { setMockTopics } from '@/mocks/topics/topicHandlers';
 import { paths } from '@/shared/routing/paths';
 import {
   firstQuiz,
@@ -299,6 +300,7 @@ describe('QuizPage', () => {
   it('goes on when the whole subtopic was deleted elsewhere', async () => {
     setExercises(firstQuiz);
     const { user } = await openQuiz();
+    setMockTopics([]);
     setMockExercises([]);
 
     await user.click(option('Правильний'));
