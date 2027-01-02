@@ -289,6 +289,7 @@ describe('QuizPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Вправу видалено');
     expect(screen.getByRole('link', { name: 'Готово' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Вправи закінчилися' })).toBeVisible();
   });
 
   it('leaves the focus on the link when the save ends', async () => {

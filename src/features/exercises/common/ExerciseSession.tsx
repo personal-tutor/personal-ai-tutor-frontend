@@ -61,7 +61,11 @@ export function ExerciseSession({ title, closeTo, exercises, emptyText }: Exerci
           onReplaced={replace}
         />
       ) : (
-        <SessionEnd text={queue.length > 0 ? 'Вправи закінчилися' : emptyText} closeTo={closeTo} />
+        <SessionEnd
+          // The first list: deleted exercises leave the queue.
+          text={exercises.length > 0 ? 'Вправи закінчилися' : emptyText}
+          closeTo={closeTo}
+        />
       )}
     </ExerciseFrame>
   );
