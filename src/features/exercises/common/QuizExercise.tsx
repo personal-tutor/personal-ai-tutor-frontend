@@ -19,11 +19,12 @@ export function QuizExercise({ exercise, onNext, onReplaced }: ExerciseProps) {
   const isFinished = isRight || choices.length === 2;
   const isSaved = state === 'saved';
 
+  // Again when saved: a retry button that had the focus is gone then.
   useEffect(() => {
     if (isFinished) {
       nextRef.current?.focus();
     }
-  }, [isFinished]);
+  }, [isFinished, isSaved]);
 
   function choose(id: string | undefined) {
     if (!id || isFinished || choices.includes(id)) {

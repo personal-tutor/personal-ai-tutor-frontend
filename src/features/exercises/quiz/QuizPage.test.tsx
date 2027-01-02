@@ -196,6 +196,8 @@ describe('QuizPage', () => {
     await waitForSaved();
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    // The retry button is gone, and the keyboard goes on from «Далі».
+    expect(screen.getByRole('button', NEXT)).toHaveFocus();
     expect(mockAttempts().map((attempt) => attempt.response)).toEqual([
       { quiz: { selectedOptionIds: ['first-2'], isHintUsed: false } },
     ]);
