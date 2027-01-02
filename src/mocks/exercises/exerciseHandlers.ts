@@ -54,10 +54,12 @@ function asExercise(exercise: MockExercise, { subtopic }: MockExerciseSet) {
 // One response type for both outcomes, which the types of the MSW handlers need.
 interface Answer {
   data?: Record<string, unknown>;
-  errors?: { message: string }[];
+  errors?: { message: string; extensions?: { code: string } }[];
 }
 
-const refuse = (message: string) => HttpResponse.json<Answer>({ errors: [{ message }] });
+// The codes are those of the backend.
+const refuse = (message: string, code?: string) =>
+  HttpResponse.json<Answer>({ errors: [{ message, ...(code && { extensions: { code } }) }] });
 
 function submit({ exerciseId, version, response }: MockAttempt) {
   const exercise = sets.flatMap((set) => set.exercises).find((item) => item.id === exerciseId);
@@ -96,7 +98,7 @@ export const exerciseHandlers = [
   api.query('QuizExercises', ({ variables }) => {
     const set = sets.find((item) => item.subtopic.id === variables.id);
     if (!set) {
-      return refuse('Subtopic not found');
+      return refuse('Subtopic not found', 'NOT_FOUND');
     }
     return HttpResponse.json<Answer>({
       data: {

@@ -19,8 +19,8 @@ export function CardExercise({ exercise, onNext, onReplaced }: ExerciseProps) {
   const [isRevealed, setRevealed] = useState(false);
   const { state, save, retry } = useSubmitAttempt(exercise, onReplaced);
   const answerRef = useRef<HTMLDivElement>(null);
-  // `saved` lasts until the next exercise is shown, and a second rating would be refused.
-  const isBusy = state === 'saving' || state === 'saved';
+  // One rating for a showing: after a failure it may be saved already, so only a retry is left.
+  const isSent = state !== 'idle';
 
   // The button that showed the answer is gone, so the focus goes to the answer.
   useEffect(() => {
@@ -40,7 +40,7 @@ export function CardExercise({ exercise, onNext, onReplaced }: ExerciseProps) {
   }
 
   function rate(rating: Rating) {
-    if (isRevealed && !isBusy) {
+    if (isRevealed && !isSent) {
       void goOnWhenSaved(save({ card: { rating } }));
     }
   }
@@ -78,7 +78,7 @@ export function CardExercise({ exercise, onNext, onReplaced }: ExerciseProps) {
               key={rating}
               className={button.secondary}
               type="button"
-              aria-disabled={isBusy}
+              aria-disabled={isSent}
               onClick={() => {
                 rate(rating);
               }}

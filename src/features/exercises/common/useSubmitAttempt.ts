@@ -65,6 +65,11 @@ export function useSubmitAttempt(
         return false;
       }
     }
+    // The subtopic or the whole topic is gone, and the exercise with it.
+    if (read.error?.graphQLErrors.some((error) => error.extensions.code === 'NOT_FOUND')) {
+      onReplaced(undefined);
+      return false;
+    }
     setState('failed');
     return false;
   }

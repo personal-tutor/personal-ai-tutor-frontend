@@ -61,6 +61,12 @@ describe('a card', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Не вдалося зберегти відповідь');
     expect(screen.getByText(card.answer)).toBeVisible();
+    // The first rating may be saved already, so only it can be sent again.
+    expect(screen.getByRole('button', { name: 'Не знаю' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    await user.keyboard('1');
     await user.click(screen.getByRole('button', { name: 'Спробувати ще раз' }));
 
     expect(await screen.findByRole('heading', { name: secondQuiz.question })).toBeVisible();

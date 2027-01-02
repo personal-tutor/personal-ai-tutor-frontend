@@ -3,7 +3,7 @@ import { HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { describe, expect, it } from 'vitest';
 import { api } from '@/mocks/api';
-import { mockAttempts } from '@/mocks/exercises/exerciseHandlers';
+import { mockAttempts, setMockExercises } from '@/mocks/exercises/exerciseHandlers';
 import { server } from '@/mocks/server';
 import { paths } from '@/shared/routing/paths';
 import {
@@ -258,6 +258,60 @@ describe('QuizPage', () => {
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(mockAttempts()).toEqual([]);
+  });
+
+  it('does not take a lost answer as saved when the exercise was changed too', async () => {
+    setExercises(firstQuiz);
+    const { user } = await openQuiz();
+    server.use(
+      api.mutation(
+        'SubmitAttempt',
+        () => {
+          setExercises({ ...firstQuiz, version: 2, isAnswered: true, question: 'Нове запитання?' });
+          return HttpResponse.error();
+        },
+        { once: true },
+      ),
+    );
+
+    await user.click(option('Правильний'));
+
+    expect(await screen.findByRole('heading', { name: 'Нове запитання?' })).toBeVisible();
+    expect(option('Правильний')).not.toHaveTextContent('Правильно');
+  });
+
+  it('goes on when the whole subtopic was deleted elsewhere', async () => {
+    setExercises(firstQuiz);
+    const { user } = await openQuiz();
+    setMockExercises([]);
+
+    await user.click(option('Правильний'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Вправу видалено');
+    expect(screen.getByRole('link', { name: 'Готово' })).toBeVisible();
+  });
+
+  it('leaves the focus on the link when the save ends', async () => {
+    setExercises(firstQuiz);
+    const { user } = await openQuiz();
+    let answer: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    server.use(
+      api.mutation('SubmitAttempt', async () => {
+        await held;
+        return undefined;
+      }),
+    );
+    await user.click(option('Правильний'));
+    const link = screen.getByRole('link', { name: 'docs.langchain.com' });
+    link.focus();
+
+    answer();
+    await waitForSaved();
+
+    expect(link).toHaveFocus();
   });
 
   it('shows the current exercise when the version is old and saves the new answer', async () => {
