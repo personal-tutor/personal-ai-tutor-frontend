@@ -144,4 +144,20 @@ describe('TodayPage', () => {
 
     expect(await screen.findByRole('link', { name: 'Повторити (1)' })).toBeVisible();
   });
+
+  it('keeps the plan under the error when a later visit has no network', async () => {
+    const { user, router } = openToday();
+    await user.click(await screen.findByRole('link', { name: 'Повторити (4)' }));
+    server.use(api.query('Today', () => HttpResponse.error(), { once: true }));
+
+    await router.navigate(paths.today);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Не вдалося завантажити');
+    expect(screen.getByRole('link', { name: 'Повторити (4)' })).toBeVisible();
+    setDue(1);
+    await user.click(screen.getByRole('button', { name: 'Спробувати ще раз' }));
+
+    expect(await screen.findByRole('link', { name: 'Повторити (1)' })).toBeVisible();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
 });
