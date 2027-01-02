@@ -7,13 +7,23 @@ interface ExerciseLoadingProps {
   closeTo: string;
   /** The request ended without the exercises. */
   hasFailed: boolean;
+  /** What to say when there is no such thing, and asking again cannot help. */
+  missingText?: string;
   onRetry: () => void;
 }
 
-export function ExerciseLoading({ title, closeTo, hasFailed, onRetry }: ExerciseLoadingProps) {
+export function ExerciseLoading({
+  title,
+  closeTo,
+  hasFailed,
+  missingText,
+  onRetry,
+}: ExerciseLoadingProps) {
   return (
     <ExerciseFrame title={title} closeTo={closeTo}>
-      {hasFailed ? (
+      {missingText ? (
+        <p role="alert">{missingText}</p>
+      ) : hasFailed ? (
         <LoadError message="Не вдалося завантажити вправи" onRetry={onRetry} />
       ) : (
         <Skeleton label="Завантажую вправи…" rows={4} />

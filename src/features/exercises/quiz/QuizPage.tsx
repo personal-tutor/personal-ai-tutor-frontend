@@ -5,6 +5,7 @@ import { paths } from '@/shared/routing/paths';
 import { ExerciseLoading } from '../common/ExerciseLoading';
 import { QuizExercisesQuery, ShownExerciseFragment } from '../common/exerciseOperations';
 import { ExerciseSession } from '../common/ExerciseSession';
+import { isNotFound } from '../common/isNotFound';
 import { useSessionExercises } from '../common/useSessionExercises';
 
 export function QuizPage() {
@@ -30,6 +31,7 @@ function Quiz({ subtopicId, closeTo }: { subtopicId: string; closeTo: string }) 
         title="Квіз"
         closeTo={closeTo}
         hasFailed={Boolean(read.error) && !read.fetching}
+        missingText={isNotFound(read.error) ? 'Підтему не знайдено' : undefined}
         onRetry={() => {
           reexecute({ requestPolicy: 'network-only' });
         }}

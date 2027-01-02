@@ -7,6 +7,7 @@ import {
   ShownExerciseFragment,
   SubmitAttemptMutation,
 } from './exerciseOperations';
+import { isNotFound } from './isNotFound';
 
 export type SaveState = 'idle' | 'saving' | 'saved' | 'failed';
 
@@ -66,7 +67,7 @@ export function useSubmitAttempt(
       }
     }
     // The subtopic or the whole topic is gone, and the exercise with it.
-    if (read.error?.graphQLErrors.some((error) => error.extensions.code === 'NOT_FOUND')) {
+    if (isNotFound(read.error)) {
       onReplaced(undefined);
       return false;
     }

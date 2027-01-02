@@ -51,6 +51,16 @@ describe('QuizPage', () => {
     expect(await screen.findByRole('heading', { name: firstQuiz.question })).toBeVisible();
   });
 
+  it('says that the subtopic does not exist, with no retry', async () => {
+    setMockExercises([]);
+
+    openExercisesAt(paths.quiz('langgraph', 'state'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Підтему не знайдено');
+    expect(screen.queryByRole('button', { name: 'Спробувати ще раз' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Закрити' })).toBeVisible();
+  });
+
   it('says when the subtopic has no exercises', async () => {
     setExercises();
 
