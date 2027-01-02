@@ -10,7 +10,7 @@ async function screenshot(page: Page, testInfo: TestInfo, name: string) {
 test('progress with the chart and the topics', async ({ page }, testInfo) => {
   await page.goto('/progress');
 
-  await expect(page.getByRole('heading', { name: 'За 7 днів повторено 42 вправи' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'За 7 днів: 42 повторення' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Прогалина' })).toBeVisible();
   await screenshot(page, testInfo, 'progress');
 

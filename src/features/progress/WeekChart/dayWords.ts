@@ -12,11 +12,15 @@ export const toLongDay = (date: string) => longDay.format(new Date(date));
 
 export const toShortDay = (date: string) => shortDay.format(new Date(date));
 
-/** `one` differs by case: "повторено 1 вправу", but "1 вправа". */
-export function exercisesWord(count: number, one: 'вправа' | 'вправу'): string {
+export function exercisesWord(count: number): string {
   const form = plural.select(count);
   if (form === 'one') {
-    return one;
+    return 'вправа';
   }
   return form === 'few' ? 'вправи' : 'вправ';
+}
+
+export function repetitionsWord(count: number): string {
+  const form = plural.select(count);
+  return form === 'one' || form === 'few' ? 'повторення' : 'повторень';
 }
