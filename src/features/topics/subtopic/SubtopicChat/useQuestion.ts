@@ -79,7 +79,13 @@ export function useQuestion(subtopicId: string, onFailure: () => void) {
         { subtopicId, text: question },
         { fetch: timedFetch(MODEL_TIMEOUT_MS) },
       );
-      isAnswered = !error || (await isSaved(question, before));
+      if (error) {
+        isAnswered = await isSaved(question, before);
+      } else {
+        // The question stays on the screen until the messages hold it.
+        await loadMessages();
+        isAnswered = true;
+      }
       setLastFailed({ question, before });
     }
     if (isAnswered) {

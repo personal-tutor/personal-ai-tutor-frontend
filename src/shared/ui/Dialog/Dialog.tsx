@@ -3,18 +3,20 @@ import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import styles from './Dialog.module.css';
 import menu from '../Menu.module.css';
 
-interface DialogProps {
+/**
+ * `sheet` sits at the bottom of a phone screen, `screen` covers it and has a back button.
+ * `panel` is a high sheet with a close button, whose content scrolls by itself. That button is
+ * only an icon, so it needs a name.
+ */
+type Variant =
+  | { variant?: 'center' | 'sheet' | 'screen'; closeLabel?: never }
+  | { variant: 'panel'; closeLabel: string };
+
+type DialogProps = Variant & {
   title: string;
-  /**
-   * `sheet` sits at the bottom of a phone screen, `screen` covers it and has a back button.
-   * `panel` is a high sheet with a close button, whose content scrolls by itself.
-   */
-  variant?: 'center' | 'sheet' | 'screen' | 'panel';
-  /** The name of the close button of a `panel`. */
-  closeLabel?: string;
   onClose: () => void;
   children: ReactNode;
-}
+};
 
 // A native modal dialog: the browser keeps the focus inside, closes it on Esc and then
 // gives the focus back. The parent shows it by rendering it.

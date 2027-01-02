@@ -242,6 +242,25 @@ describe('asking a question', () => {
     expect(chat.getByRole('textbox', { name: FIELD })).toHaveValue('');
   });
 
+  it('keeps the question on the screen until the saved messages come', async () => {
+    const { user, chat } = await openChat([]);
+    await chat.findByText('Запитань ще немає. Запитайте про цю підтему.');
+    server.use(
+      api.query('SubtopicMessages', async () => {
+        await delay(200);
+        return undefined;
+      }),
+    );
+
+    await user.type(chat.getByRole('textbox', { name: FIELD }), 'Що таке borrow?');
+    await user.click(chat.getByRole('button', { name: SEND }));
+    await act(() => delay(80));
+
+    expect(chat.getByText('Що таке borrow?', { selector: 'p' })).toBeVisible();
+    expect(chat.queryByText(/Запитань ще немає/)).not.toBeInTheDocument();
+    expect(await chat.findByText('Відповідь на запитання «Що таке borrow?».')).toBeVisible();
+  });
+
   it('sends nothing for an empty text', async () => {
     let sent = 0;
     server.use(
