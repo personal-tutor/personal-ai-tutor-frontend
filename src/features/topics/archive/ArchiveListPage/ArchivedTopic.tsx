@@ -1,3 +1,4 @@
+import { ErrorMessage } from '@/shared/ui/ErrorMessage/ErrorMessage';
 import { paths } from '@/shared/routing/paths';
 import { Link } from 'react-router';
 import { useMutation } from 'urql';
@@ -17,9 +18,7 @@ export function ArchivedTopic({ id, name }: { id: string; name: string }) {
         </Link>
       </h2>
       {error && !fetching && (
-        <p role="alert" className={styles.error}>
-          Не вдалося повернути тему. Спробуйте ще раз.
-        </p>
+        <ErrorMessage>Не вдалося повернути тему. Спробуйте ще раз.</ErrorMessage>
       )}
       <button
         className={button.secondary}

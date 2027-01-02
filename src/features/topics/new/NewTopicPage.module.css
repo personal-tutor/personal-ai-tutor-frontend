@@ -19,8 +19,3 @@
   color: var(--color-text-muted);
   font-size: var(--text-14);
 }
-
-.failure {
-  margin: 0;
-  color: var(--color-gap);
-}

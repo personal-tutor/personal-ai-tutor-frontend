@@ -1,3 +1,4 @@
+import { ErrorMessage } from '@/shared/ui/ErrorMessage/ErrorMessage';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import type { ShownExerciseFragment } from '@/gql/graphql';
@@ -116,11 +117,7 @@ export function ExerciseSession({ title, closeTo, exercises, emptyText }: Exerci
           {notice}
         </p>
       )}
-      {failure && failure.id === exercise?.id && (
-        <p role="alert" className={styles.failure}>
-          {failure.message}
-        </p>
-      )}
+      {failure && failure.id === exercise?.id && <ErrorMessage>{failure.message}</ErrorMessage>}
       {pending && (
         <p role="status" className={styles.notice}>
           {PENDING_TEXTS[pending]}

@@ -102,11 +102,6 @@
   font-weight: 600;
 }
 
-.error {
-  margin: 0;
-  color: var(--color-gap);
-}
-
 .archivedLink {
   display: flex;
   align-items: center;

@@ -1,3 +1,4 @@
+import { ErrorMessage } from '@/shared/ui/ErrorMessage/ErrorMessage';
 import { ExternalLink, Plus } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -234,14 +235,12 @@ export function PlanApproval({ topic }: { topic: PlanTopic }) {
         </p>
       )}
       {isReplaced && (
-        <p role="alert" className={styles.failure}>
+        <ErrorMessage>
           План змінився в іншому місці. Показано нову версію: перевірте її й затвердіть.
-        </p>
+        </ErrorMessage>
       )}
       {isFailed && !busy && !isReplaced && (
-        <p role="alert" className={styles.failure}>
-          Не вдалося затвердити план. Спробуйте ще раз.
-        </p>
+        <ErrorMessage>Не вдалося затвердити план. Спробуйте ще раз.</ErrorMessage>
       )}
       <button
         className={[button.primary, styles.approve].join(' ')}

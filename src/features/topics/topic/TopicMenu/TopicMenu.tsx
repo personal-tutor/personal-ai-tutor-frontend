@@ -1,3 +1,5 @@
+import { ConfirmDialog } from '@/shared/ui/ConfirmDialog/ConfirmDialog';
+import { ErrorMessage } from '@/shared/ui/ErrorMessage/ErrorMessage';
 import { paths } from '@/shared/routing/paths';
 import { Archive, ArchiveRestore, EllipsisVertical, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -75,11 +77,7 @@ export function TopicMenu({ id, name, isArchived, canEditPlan }: TopicMenuProps)
       >
         <EllipsisVertical aria-hidden="true" />
       </button>
-      {failure && (
-        <p role="alert" className={styles.failure}>
-          {failure}
-        </p>
-      )}
+      {failure && <ErrorMessage className={styles.failure}>{failure}</ErrorMessage>}
       {open === 'menu' && (
         <Dialog title="Тема" variant="sheet" onClose={close}>
           <div className={menu.items}>
@@ -114,18 +112,14 @@ export function TopicMenu({ id, name, isArchived, canEditPlan }: TopicMenuProps)
         </Dialog>
       )}
       {open === 'confirmDelete' && (
-        <Dialog title={`Видалити тему ${name}?`} onClose={close}>
-          <p>Зникнуть план, конспекти, вправи, сесії та пам’ять теми. Це не можна скасувати.</p>
-          <div className={menu.actions}>
-            {/* First, so that the dialog starts with the focus on the safe button. */}
-            <button className={button.secondary} type="button" onClick={close}>
-              Скасувати
-            </button>
-            <button className={button.danger} type="button" onClick={() => void change('delete')}>
-              Видалити
-            </button>
-          </div>
-        </Dialog>
+        <ConfirmDialog
+          title={`Видалити тему ${name}?`}
+          confirmLabel="Видалити"
+          onConfirm={() => void change('delete')}
+          onClose={close}
+        >
+          Зникнуть план, конспекти, вправи, сесії та пам’ять теми. Це не можна скасувати.
+        </ConfirmDialog>
       )}
     </>
   );
