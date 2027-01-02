@@ -585,6 +585,22 @@ describe('regenerating an exercise', () => {
     expect(menuButton()).toHaveAttribute('aria-disabled', 'false');
   });
 
+  it('shows the new exercise with no notice when only the response was lost', async () => {
+    setExercises(firstQuiz);
+    const { user } = await openQuiz();
+    server.use(
+      api.mutation('RegenerateExercise', () => {
+        setExercises({ ...firstQuiz, version: 2, question: 'Нове запитання?' });
+        return HttpResponse.error();
+      }),
+    );
+
+    await choose(user, 'Перегенерувати');
+
+    expect(await screen.findByRole('heading', { name: 'Нове запитання?' })).toBeVisible();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('tells about an old version and shows the current exercise', async () => {
     setExercises({ ...firstQuiz, changesElsewhere: true });
     const { user } = await openQuiz();

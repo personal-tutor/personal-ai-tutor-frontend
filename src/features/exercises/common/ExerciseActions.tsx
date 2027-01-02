@@ -172,10 +172,18 @@ export function ExerciseActions({
       onRegenerated(readFragment(ShownExerciseFragment, result.data.regenerateExercise));
     } else {
       const read = await readExercise(subtopic.id, id);
-      if (read && !read.current) {
+      const current = read?.current;
+      // Only the response was lost: one new version with no answer is what this run makes.
+      const isApplied =
+        Boolean(result.error?.networkError) &&
+        current?.version === version + 1 &&
+        !current.isAnswered;
+      if (read && !current) {
         onReplaced(undefined, 'Вправу видалено.');
-      } else if (read?.current && read.current.version !== version) {
-        onReplaced(read.current, 'Вправа змінилася. Показано поточну версію.');
+      } else if (current && isApplied) {
+        onRegenerated(current);
+      } else if (current && current.version !== version) {
+        onReplaced(current, 'Вправа змінилася. Показано поточну версію.');
       } else {
         onFailure('Не вдалося перегенерувати вправу. Залишилася попередня.');
       }
