@@ -164,6 +164,32 @@ describe('the result of a repetition', () => {
     expect(await screen.findByRole('region', { name: 'Варто ще раз' })).toBeVisible();
   });
 
+  it('counts the first choice of a quiz whose response was lost', async () => {
+    setExercises(firstQuiz);
+    const { user } = await openRepeat(firstQuiz.question);
+    server.use(
+      api.mutation(
+        'SubmitAttempt',
+        () => {
+          // The server saved the answer, and its response does not arrive.
+          setExercises({ ...firstQuiz, version: 2, isAnswered: true });
+          return HttpResponse.error();
+        },
+        { once: true },
+      ),
+    );
+    await user.click(option('Хибний А'));
+    await user.click(option('Правильний'));
+    const next = screen.getByRole('button', { name: 'Далі' });
+    await waitFor(() => {
+      expect(next).toHaveAttribute('aria-disabled', 'false');
+    });
+
+    await user.click(next);
+
+    expect(await screen.findByRole('region', { name: 'Варто ще раз' })).toBeVisible();
+  });
+
   it('tells a wrong answer whose response was lost', async () => {
     setExercises(card);
     const { user } = await openRepeat(card.question);
