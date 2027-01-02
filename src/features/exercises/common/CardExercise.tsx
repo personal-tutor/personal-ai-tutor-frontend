@@ -69,7 +69,8 @@ export function CardExercise({ exercise, onNext, onReplaced }: ExerciseProps) {
       )}
       <SaveFailure state={state} onRetry={() => void goOnWhenSaved(retry())} />
       <p className={styles.keys}>
-        Клавіші: Space показати відповідь · 1 Не знаю · 2 Важко · 3 Знаю · Esc вийти
+        Клавіші: {!isRevealed && 'Space показати відповідь · '}1 Не знаю · 2 Важко · 3 Знаю · Esc
+        вийти
       </p>
       <div className={styles.actions}>
         {isRevealed ? (

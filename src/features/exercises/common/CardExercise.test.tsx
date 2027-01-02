@@ -12,8 +12,12 @@ describe('a card', () => {
     expect(screen.queryByText(card.answer)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Знаю' })).not.toBeInTheDocument();
 
+    expect(screen.getByText(/^Клавіші/)).toHaveTextContent('Space показати відповідь');
+
     await user.click(screen.getByRole('button', SHOW));
 
+    // Space only scrolls from now on.
+    expect(screen.getByText(/^Клавіші/)).not.toHaveTextContent('Space');
     expect(screen.getByText(card.answer)).toBeVisible();
     expect(screen.getByText(card.explanation)).toBeVisible();
     expect(screen.getByRole('link', { name: 'docs.langchain.com' })).toBeVisible();
