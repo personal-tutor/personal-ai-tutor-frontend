@@ -131,12 +131,15 @@ describe('closing a quiz', () => {
   });
 
   it('opened by its address goes to the subtopic', async () => {
-    const { user, router } = openSubtopicFrom([`${subtopic}/quiz`]);
+    const { user, router } = openSubtopicFrom(['/topics', `${subtopic}/quiz`]);
 
     await screen.findByRole('heading', { level: 2 });
     await user.click(screen.getByRole('link', { name: 'Закрити' }));
 
     expect(router.state.location.pathname).toBe(subtopic);
+    // The quiz was replaced, so Back does not open it again.
+    await act(() => router.navigate(-1));
+    expect(router.state.location.pathname).toBe('/topics');
   });
 });
 
