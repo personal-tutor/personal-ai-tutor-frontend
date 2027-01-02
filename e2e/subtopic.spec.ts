@@ -102,7 +102,14 @@ test('a subtopic is generated on demand, from the topic', async ({ page }, testI
   const quiz = page.getByRole('link', { name: 'Пройти квіз' });
   await expect(quiz).toBeVisible({ timeout: GENERATION_TIMEOUT });
   await quiz.click();
-  await expect(page.getByText('Тут буде квіз.')).toBeVisible();
+  // The mock has no exercises for this subtopic.
+  await expect(page.getByText('У цій підтемі ще немає вправ')).toBeVisible();
+  await screenshot(page, testInfo, 'subtopic-quiz-empty');
+  await page.getByRole('link', { name: 'Закрити' }).click();
+  await expect(quiz).toBeVisible();
+  // Closing went back, so one more step back leaves the subtopic.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/topics\/langgraph$/);
 });
 
 test('a failed generation can be started again', async ({ page }, testInfo) => {

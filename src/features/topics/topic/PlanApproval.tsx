@@ -4,8 +4,9 @@ import { flushSync } from 'react-dom';
 import { useMutation } from 'urql';
 import type { TopicQuery } from '@/gql/graphql';
 import button from '@/shared/ui/Button.module.css';
+import { webAddress } from '@/shared/web/webAddress';
 import { TOPIC_CONTEXT } from '../common/topicCache';
-import { sourceName, webAddress } from '../common/sources';
+import { sourceName } from '../common/sources';
 import { ApprovePlanMutation, UpdatePlanMutation } from '../common/topicOperations';
 import { AddSubtopicDialog } from './AddSubtopicDialog';
 import {

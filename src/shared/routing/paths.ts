@@ -12,6 +12,7 @@ export const paths = {
   subtopic: (topicId: string, subtopicId: string) => `/topics/${topicId}/subtopics/${subtopicId}`,
   quizPattern: '/topics/:topicId/subtopics/:subtopicId/quiz',
   quiz: (topicId: string, subtopicId: string) => `/topics/${topicId}/subtopics/${subtopicId}/quiz`,
+  repeat: '/repeat',
   library: '/library',
   progress: '/progress',
   settings: '/settings',

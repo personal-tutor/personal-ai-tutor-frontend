@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { SubtopicQuery } from '@/gql/graphql';
-import { sourceName, webAddress } from '../common/sources';
+import { webAddress } from '@/shared/web/webAddress';
+import { sourceName } from '../common/sources';
 import styles from './SubtopicSources.module.css';
 
 export function SubtopicSources({ sources }: { sources: SubtopicQuery['subtopic']['sources'] }) {

@@ -68,6 +68,8 @@ export function SubtopicPage() {
           <Link
             className={[button.primary, styles.quiz].join(' ')}
             to={paths.quiz(topic.id, subtopic.id)}
+            // The quiz closes by going back to this page.
+            state={{ from: paths.subtopic(topic.id, subtopic.id) }}
           >
             Пройти квіз
           </Link>

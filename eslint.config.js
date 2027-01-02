@@ -6,7 +6,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-const features = ['today', 'topics', 'library', 'progress', 'settings', 'health'];
+const features = ['today', 'topics', 'library', 'progress', 'settings', 'health', 'exercises'];
 
 // A feature may use `shared/`, never another feature. `app/` puts features together.
 const featureBoundaries = features.map((feature) => ({
