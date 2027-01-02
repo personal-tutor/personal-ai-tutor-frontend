@@ -13,11 +13,11 @@ import { NewTopicPage } from '@/features/topics/new/NewTopicPage';
 import { SubtopicPage } from '@/features/topics/subtopic/SubtopicPage';
 import { TopicPage } from '@/features/topics/topic/TopicPage';
 import { TopicsPage } from '@/features/topics/list/TopicsPage';
-import { Placeholder } from '@/shared/ui/Placeholder';
+import { Placeholder } from '@/shared/ui/Placeholder/Placeholder';
 import { AppShell } from './shell/AppShell';
-import { ErrorPage } from './pages/ErrorPage';
+import { ErrorPage } from './pages/ErrorPage/ErrorPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { sections, type SectionPath } from './shell/sections';
+import { sections, type SectionPath } from './sections';
 
 const sectionPages: Record<SectionPath, ReactNode> = {
   [paths.today]: <TodayPage status={<HealthStatus />} />,

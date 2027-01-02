@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import button from '@/shared/ui/Button.module.css';
-import { LoadError } from '@/shared/ui/LoadError';
-import { Skeleton } from '@/shared/ui/Skeleton';
+import { LoadError } from '@/shared/ui/LoadError/LoadError';
+import { Skeleton } from '@/shared/ui/Skeleton/Skeleton';
 
 interface PageFooterProps {
   fetching: boolean;

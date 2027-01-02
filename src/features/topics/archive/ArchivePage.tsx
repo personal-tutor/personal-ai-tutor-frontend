@@ -1,4 +1,4 @@
-import { ArchiveListPage } from './ArchiveListPage';
+import { ArchiveListPage } from './ArchiveListPage/ArchiveListPage';
 import { BackToTopics } from '../common/BackToTopics';
 import styles from '../common/TopicList.module.css';
 

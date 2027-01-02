@@ -1,7 +1,7 @@
 import { paths } from '@/shared/routing/paths';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router';
-import styles from './BackToTopics.module.css';
+import styles from './BackLink.module.css';
 
 export function BackToTopics() {
   return (
