@@ -118,6 +118,18 @@ describe('closing a quiz', () => {
     expect(router.state.location.pathname).toBe('/topics');
   });
 
+  it('by «Готово» goes back too', async () => {
+    // The mock has no exercises for this subtopic, so the session is at its end at once.
+    const { user, router } = openSubtopicFrom(['/topics', '/topics/graphql/subtopics/graphql-1']);
+    await user.click(await screen.findByRole('link', { name: 'Пройти квіз' }));
+
+    await user.click(await screen.findByRole('link', { name: 'Готово' }));
+    await screen.findByRole('link', { name: 'Пройти квіз' });
+    await act(() => router.navigate(-1));
+
+    expect(router.state.location.pathname).toBe('/topics');
+  });
+
   it('opened by its address goes to the subtopic', async () => {
     const { user, router } = openSubtopicFrom([`${subtopic}/quiz`]);
 
