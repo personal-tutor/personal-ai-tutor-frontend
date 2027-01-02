@@ -14,13 +14,13 @@ function answer(spentUsd: number, limitUsd: number, isLimitReached: boolean) {
   server.use(api.query('Usage', () => HttpResponse.json({ data: { usage } })));
 }
 
-function open() {
-  render(
-    <Provider value={createClient()}>
+function open(client = createClient()) {
+  const { unmount } = render(
+    <Provider value={client}>
       <SettingsPage />
     </Provider>,
   );
-  return userEvent.setup();
+  return { user: userEvent.setup(), unmount };
 }
 
 const PAUSED = 'Ліміт досягнуто: генерацію та чат призупинено до кінця місяця. Повторення працює.';
@@ -78,11 +78,37 @@ describe('SettingsPage', () => {
 
   it('shows an error and loads again after retry', async () => {
     server.use(api.query('Usage', () => HttpResponse.error(), { once: true }));
-    const user = open();
+    const { user } = open();
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Не вдалося завантажити витрати');
     await user.click(screen.getByRole('button', { name: 'Спробувати ще раз' }));
 
     expect(await screen.findByText('$1.20 із $5')).toBeVisible();
+  });
+
+  it('asks again on a return visit', async () => {
+    const client = createClient();
+    answer(1.2, 5, false);
+    const { unmount } = open(client);
+    await screen.findByText('$1.20 із $5');
+    unmount();
+
+    answer(2, 5, false);
+    open(client);
+
+    expect(await screen.findByText('$2.00 із $5')).toBeVisible();
+  });
+
+  it('keeps the shown spend next to the error when a return visit has no network', async () => {
+    const client = createClient();
+    const { unmount } = open(client);
+    await screen.findByText('$1.20 із $5');
+    unmount();
+
+    server.use(api.query('Usage', () => HttpResponse.error()));
+    open(client);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Не вдалося завантажити витрати');
+    expect(screen.getByText('$1.20 із $5')).toBeVisible();
   });
 });

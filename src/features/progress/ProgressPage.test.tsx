@@ -33,14 +33,14 @@ function answer({
   server.use(api.query('Progress', () => HttpResponse.json({ data: { progress } })));
 }
 
-function open() {
+function open(client = createClient()) {
   const router = createMemoryRouter([{ path: '/', element: <ProgressPage /> }]);
-  render(
-    <Provider value={createClient()}>
+  const { unmount } = render(
+    <Provider value={client}>
       <RouterProvider router={router} />
     </Provider>,
   );
-  return userEvent.setup();
+  return { user: userEvent.setup(), unmount };
 }
 
 const dayTexts = async () => {
@@ -137,12 +137,38 @@ describe('ProgressPage', () => {
 
   it('shows an error and loads again after retry', async () => {
     server.use(api.query('Progress', () => HttpResponse.error(), { once: true }));
-    const user = open();
+    const { user } = open();
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Не вдалося завантажити прогрес');
     await user.click(screen.getByRole('button', { name: RETRY }));
 
     expect(await screen.findByRole('link', { name: 'LangGraph' })).toBeVisible();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('asks again on a return visit', async () => {
+    const client = createClient();
+    answer({ learnedTopics: [topic('a', 'GraphQL')] });
+    const { unmount } = open(client);
+    await screen.findByRole('link', { name: 'GraphQL' });
+    unmount();
+
+    answer({ learnedTopics: [topic('b', 'Terraform')] });
+    open(client);
+
+    expect(await screen.findByRole('link', { name: 'Terraform' })).toBeVisible();
+  });
+
+  it('keeps the shown progress next to the error when a return visit has no network', async () => {
+    const client = createClient();
+    const { unmount } = open(client);
+    await screen.findByRole('link', { name: 'LangGraph' });
+    unmount();
+
+    server.use(api.query('Progress', () => HttpResponse.error()));
+    open(client);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Не вдалося завантажити прогрес');
+    expect(screen.getByRole('link', { name: 'LangGraph' })).toBeVisible();
   });
 });
