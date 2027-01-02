@@ -179,6 +179,14 @@ describe('a generated subtopic', () => {
     expect(screen.getByText(/A --> B/)).toBeVisible();
   });
 
+  it('shows the source when the SVG cannot be made into an address', async () => {
+    // Half of a surrogate pair, which `encodeURIComponent` refuses.
+    vi.mocked(mermaid.render).mockResolvedValue({ svg: '<svg>\uD800</svg>' } as never);
+    ready(DIAGRAM);
+
+    expect(await screen.findByText('Не вдалося показати діаграму. Ось її код:')).toBeVisible();
+  });
+
   it('puts nothing of the SVG into the page, so nothing in it can run', async () => {
     vi.mocked(mermaid.render).mockResolvedValue({
       svg: '<svg onload="alert(1)"><script>alert(2)</script><a href="javascript:alert(3)">x</a></svg>',
