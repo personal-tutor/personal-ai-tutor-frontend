@@ -164,6 +164,26 @@ describe('the result of a repetition', () => {
     expect(await screen.findByRole('region', { name: 'Варто ще раз' })).toBeVisible();
   });
 
+  it('tells a wrong answer whose response was lost', async () => {
+    setExercises(card);
+    const { user } = await openRepeat(card.question);
+    server.use(
+      api.mutation(
+        'SubmitAttempt',
+        () => {
+          // The server saved the answer, and its response does not arrive.
+          setExercises({ ...card, version: 2, isAnswered: true });
+          return HttpResponse.error();
+        },
+        { once: true },
+      ),
+    );
+
+    await rateCard(user, 'Не знаю');
+
+    expect(await screen.findByRole('region', { name: 'Варто ще раз' })).toBeVisible();
+  });
+
   it('counts an exercise answered twice once, and its mistake stays', async () => {
     setExercises(firstQuiz);
     const { user } = await openRepeat(firstQuiz.question);
