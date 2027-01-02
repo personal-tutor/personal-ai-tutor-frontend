@@ -1,6 +1,7 @@
 import { HttpResponse } from 'msw/http';
 import type { MemoryState } from '@/gql/graphql';
 import { api } from '../api';
+import { failure, type Answer } from '../failure';
 import { failsNow, mockScenario } from '../mockScenario';
 import { mockTopicsInState } from '../topics/topicHandlers';
 
@@ -16,14 +17,6 @@ function mockDays() {
     exerciseCount,
   }));
 }
-
-// One response type for both outcomes, which the types of the MSW handlers need.
-interface Answer {
-  data?: Record<string, unknown>;
-  errors?: { message: string }[];
-}
-
-const failure = () => HttpResponse.json<Answer>({ errors: [{ message: 'Something went wrong' }] });
 
 export const progressHandlers = [
   api.query('Progress', () => {
@@ -41,17 +34,6 @@ export const progressHandlers = [
           fadingTopics: topics('FADING'),
           gapTopics: topics('GAP'),
         },
-      },
-    });
-  }),
-  api.query('Usage', () => {
-    if (failsNow('Usage')) {
-      return failure();
-    }
-    const spentUsd = { data: 1.2, empty: 0, limit: 5, failure: 1.2 }[mockScenario()];
-    return HttpResponse.json<Answer>({
-      data: {
-        usage: { __typename: 'Usage', spentUsd, limitUsd: 5, isLimitReached: spentUsd >= 5 },
       },
     });
   }),
