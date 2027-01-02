@@ -2,7 +2,7 @@ import { paths } from '@/shared/routing/paths';
 import { Link } from 'react-router';
 import { useFragment, type FragmentType } from '@/gql';
 import type { TopicStatus } from '@/gql/graphql';
-import { MemoryBadge } from './MemoryBadge/MemoryBadge';
+import { MemoryBadge } from '@/shared/ui/MemoryBadge/MemoryBadge';
 import { TopicCardFragment } from '@/features/topics/common/topicOperations';
 import styles from '@/features/topics/common/TopicList.module.css';
 

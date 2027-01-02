@@ -25,6 +25,8 @@ type Documents = {
     "\n  mutation DeleteExercise($id: ID!, $version: Int!) {\n    deleteExercise(id: $id, version: $version)\n  }\n": typeof types.DeleteExerciseDocument,
     "\n  mutation RegenerateExercise($id: ID!, $version: Int!) {\n    regenerateExercise(id: $id, version: $version) {\n      ...ShownExercise\n    }\n  }\n": typeof types.RegenerateExerciseDocument,
     "\n  query Health {\n    health {\n      status\n    }\n  }\n": typeof types.HealthDocument,
+    "\n  query Progress {\n    progress {\n      days {\n        date\n        exerciseCount\n      }\n      learnedTopics {\n        id\n        name\n      }\n      fadingTopics {\n        id\n        name\n      }\n      gapTopics {\n        id\n        name\n      }\n    }\n  }\n": typeof types.ProgressDocument,
+    "\n  query Usage {\n    usage {\n      spentUsd\n      limitUsd\n      isLimitReached\n    }\n  }\n": typeof types.UsageDocument,
     "\n  fragment TopicCard on Topic {\n    id\n    name\n    status\n    memoryState\n    passedSubtopicCount\n    subtopicCount\n  }\n": typeof types.TopicCardFragmentDoc,
     "\n  query Topics($after: String) {\n    topics(after: $after) {\n      totalCount\n      edges {\n        node {\n          id\n          ...TopicCard\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": typeof types.TopicsDocument,
     "\n  query ArchivedTopics($after: String) {\n    archivedTopics(after: $after) {\n      totalCount\n      edges {\n        node {\n          id\n          name\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": typeof types.ArchivedTopicsDocument,
@@ -49,6 +51,8 @@ const documents: Documents = {
     "\n  mutation DeleteExercise($id: ID!, $version: Int!) {\n    deleteExercise(id: $id, version: $version)\n  }\n": types.DeleteExerciseDocument,
     "\n  mutation RegenerateExercise($id: ID!, $version: Int!) {\n    regenerateExercise(id: $id, version: $version) {\n      ...ShownExercise\n    }\n  }\n": types.RegenerateExerciseDocument,
     "\n  query Health {\n    health {\n      status\n    }\n  }\n": types.HealthDocument,
+    "\n  query Progress {\n    progress {\n      days {\n        date\n        exerciseCount\n      }\n      learnedTopics {\n        id\n        name\n      }\n      fadingTopics {\n        id\n        name\n      }\n      gapTopics {\n        id\n        name\n      }\n    }\n  }\n": types.ProgressDocument,
+    "\n  query Usage {\n    usage {\n      spentUsd\n      limitUsd\n      isLimitReached\n    }\n  }\n": types.UsageDocument,
     "\n  fragment TopicCard on Topic {\n    id\n    name\n    status\n    memoryState\n    passedSubtopicCount\n    subtopicCount\n  }\n": types.TopicCardFragmentDoc,
     "\n  query Topics($after: String) {\n    topics(after: $after) {\n      totalCount\n      edges {\n        node {\n          id\n          ...TopicCard\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": types.TopicsDocument,
     "\n  query ArchivedTopics($after: String) {\n    archivedTopics(after: $after) {\n      totalCount\n      edges {\n        node {\n          id\n          name\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": types.ArchivedTopicsDocument,
@@ -114,6 +118,14 @@ export function graphql(source: "\n  mutation RegenerateExercise($id: ID!, $vers
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query Health {\n    health {\n      status\n    }\n  }\n"): (typeof documents)["\n  query Health {\n    health {\n      status\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Progress {\n    progress {\n      days {\n        date\n        exerciseCount\n      }\n      learnedTopics {\n        id\n        name\n      }\n      fadingTopics {\n        id\n        name\n      }\n      gapTopics {\n        id\n        name\n      }\n    }\n  }\n"): (typeof documents)["\n  query Progress {\n    progress {\n      days {\n        date\n        exerciseCount\n      }\n      learnedTopics {\n        id\n        name\n      }\n      fadingTopics {\n        id\n        name\n      }\n      gapTopics {\n        id\n        name\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Usage {\n    usage {\n      spentUsd\n      limitUsd\n      isLimitReached\n    }\n  }\n"): (typeof documents)["\n  query Usage {\n    usage {\n      spentUsd\n      limitUsd\n      isLimitReached\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

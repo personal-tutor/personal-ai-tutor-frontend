@@ -1,5 +1,6 @@
 import { HttpResponse } from 'msw/http';
 import { api } from './api';
+import { progressHandlers } from './progress/progressHandlers';
 import { exerciseHandlers } from './exercises/exerciseHandlers';
 import { subtopicHandlers } from './topics/subtopicHandlers';
 import { topicHandlers } from './topics/topicHandlers';
@@ -11,4 +12,5 @@ export const handlers = [
   ...topicHandlers,
   ...subtopicHandlers,
   ...exerciseHandlers,
+  ...progressHandlers,
 ];
