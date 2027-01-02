@@ -2,7 +2,7 @@ import { paths } from '@/shared/routing/paths';
 import { Settings } from 'lucide-react';
 import { NavLink } from 'react-router';
 import styles from './Navigation.module.css';
-import { sections } from '../sections';
+import { sections } from '../../sections';
 
 export function Navigation() {
   return (

@@ -17,7 +17,7 @@ import { Placeholder } from '@/shared/ui/Placeholder/Placeholder';
 import { AppShell } from './shell/AppShell';
 import { ErrorPage } from './pages/ErrorPage/ErrorPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { sections, type SectionPath } from './shell/sections';
+import { sections, type SectionPath } from './sections';
 
 const sectionPages: Record<SectionPath, ReactNode> = {
   [paths.today]: <TodayPage status={<HealthStatus />} />,
