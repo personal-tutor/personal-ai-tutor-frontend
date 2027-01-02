@@ -29,18 +29,22 @@ export function useQuestion(subtopicId: string, onFailure: () => void) {
     return shown?.data?.subtopic.messages.edges;
   }
 
-  /**
-   * Only the response may be lost: then the question and its answer are saved. Asks the server,
-   * so that the saved answer is shown and not paid for again.
-   */
-  async function isSaved(question: string, before: ReturnType<typeof shownMessages>) {
+  async function loadMessages() {
     const { data } = await client
       .query(SubtopicMessagesQuery, firstPage, {
         ...MESSAGES_CONTEXT,
         requestPolicy: 'network-only',
       })
       .toPromise();
-    const [answer, asked] = data?.subtopic.messages.edges ?? [];
+    return data?.subtopic.messages.edges;
+  }
+
+  /**
+   * Only the response may be lost: then the question and its answer are saved. Asks the server,
+   * so that the saved answer is shown and not paid for again.
+   */
+  async function isSaved(question: string, before: ReturnType<typeof shownMessages>) {
+    const [answer, asked] = (await loadMessages()) ?? [];
     // Without the messages from before, an earlier answer to the same words would look new.
     return (
       before !== undefined &&
@@ -57,7 +61,8 @@ export function useQuestion(subtopicId: string, onFailure: () => void) {
     }
     setFailed(false);
     setPending(question);
-    const before = shownMessages();
+    // A chat that is not loaded is read first: a new answer is told apart by what was there.
+    const before = shownMessages() ?? (await loadMessages());
     const { error } = await ask(
       { subtopicId, text: question },
       { fetch: timedFetch(MODEL_TIMEOUT_MS) },

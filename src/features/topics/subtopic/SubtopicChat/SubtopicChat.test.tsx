@@ -24,13 +24,17 @@ const ANSWER: MockMessage = {
   sourceId: 'docs',
 };
 
-function open(messages: MockMessage[] = [QUESTION, ANSWER], options = {}) {
+function open(
+  messages: MockMessage[] = [QUESTION, ANSWER],
+  options = {},
+  summary = 'Конспект про lifetimes.',
+) {
   const topic = mockTopic('rust', 'Rust', [['Lifetimes', 'READY']], {
     sources: [
       { id: 'docs', kind: 'OFFICIAL_DOC', url: 'https://doc.rust-lang.org/book/', approved: true },
     ],
   });
-  Object.assign(topic.sections[0]?.subtopics[0] ?? {}, { summary: 'Конспект про lifetimes.' });
+  Object.assign(topic.sections[0]?.subtopics[0] ?? {}, { summary });
   setMockTopics([topic]);
   setMockChat({ 'rust-1': messages }, options);
   return openTopicsAt('/topics/rust/subtopics/rust-1');
@@ -158,6 +162,28 @@ describe('an answer', () => {
     expect(chat.getByText(/onerror/)).toBeVisible();
   });
 
+  it('has footnotes of its own, apart from those of the summary', async () => {
+    const note = (text: string) => `Текст[^1].\n\n[^1]: ${text}`;
+    const { user } = open(
+      [{ id: 'a', role: 'ASSISTANT', content: note('Примітка відповіді.') }],
+      {},
+      note('Примітка конспекту.'),
+    );
+
+    await user.click(await screen.findByRole('button', { name: OPEN }));
+    await within(screen.getByRole('dialog')).findByText('Примітка відповіді.');
+    await screen.findByText('Примітка конспекту.');
+
+    const ids = [...document.querySelectorAll('[data-footnote-ref]')].map((link) =>
+      link.getAttribute('href'),
+    );
+    expect(new Set(ids).size).toBe(2);
+    for (const link of document.querySelectorAll('[data-footnote-ref]')) {
+      const target = document.getElementById(link.getAttribute('href')?.slice(1) ?? '');
+      expect(target?.closest('dialog')).toBe(link.closest('dialog'));
+    }
+  });
+
   it('is added to the summary, which then shows it', async () => {
     const { user, chat } = await openChat();
 
@@ -265,6 +291,26 @@ describe('asking a question', () => {
       expect(chat.getByRole('textbox', { name: FIELD })).toHaveValue('');
     });
     expect(chat.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('is not kept after a lost response also when the chat had not loaded', async () => {
+    server.use(
+      api.query('SubtopicMessages', () => HttpResponse.error(), { once: true }),
+      api.mutation('AskQuestion', () => {
+        setMockChat({ 'rust-1': [QUESTION, ANSWER] });
+        return HttpResponse.error();
+      }),
+    );
+    const { user, chat } = await openChat([]);
+    await chat.findByText('Не вдалося завантажити чат');
+
+    await user.type(chat.getByRole('textbox', { name: FIELD }), QUESTION.content);
+    await user.click(chat.getByRole('button', { name: SEND }));
+
+    expect(await chat.findByText('час життя')).toBeVisible();
+    await vi.waitFor(() => {
+      expect(chat.getByRole('textbox', { name: FIELD })).toHaveValue('');
+    });
   });
 
   it('stays when the same question was answered before and now failed', async () => {
