@@ -52,11 +52,18 @@ flowchart LR
 ---
 config:
   imageLabels: true
-  themeCSS: "svg { background: url(https://tracker.example.com/css.png) }"
 ---
 flowchart LR
   C["<img src='https://tracker.example.com/html.png'>"] --> D
-  style D fill:url(https://tracker.example.com/fill.png)
+\`\`\`
+
+\`\`\`mermaid
+---
+config:
+  themeCSS: "svg { background: url(https://tracker.example.com/css.png) }"
+---
+flowchart LR
+  E --> F
 \`\`\`
 `;
 

@@ -122,7 +122,8 @@ test('the monthly limit turns the button off', async ({ page }, testInfo) => {
 test('a diagram loads no picture from another site', async ({ page }) => {
   const requests = requestsOf(page);
   await page.goto('/topics/langgraph/subtopics/state');
-  await expect(page.getByRole('region', { name: 'Діаграма' }).first()).toBeVisible();
+  // All must be drawn: `networkidle` does not wait for the drawing.
+  await expect(page.getByRole('region', { name: 'Діаграма' })).toHaveCount(3);
   await page.waitForLoadState('networkidle');
 
   expect(requests.filter((url) => url.includes('tracker.example.com'))).toEqual([]);
