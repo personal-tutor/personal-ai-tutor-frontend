@@ -4,20 +4,20 @@ import { Link, useParams } from 'react-router';
 import { useQuery } from 'urql';
 import { paths } from '@/shared/routing/paths';
 import button from '@/shared/ui/Button.module.css';
-import { LoadError } from '@/shared/ui/LoadError';
-import { Skeleton } from '@/shared/ui/Skeleton';
-import { BackToTopics } from '../common/BackToTopics';
-import back from '../common/BackToTopics.module.css';
+import { LoadError } from '@/shared/ui/LoadError/LoadError';
+import { Skeleton } from '@/shared/ui/Skeleton/Skeleton';
+import { BackToTopics } from '../common/BackToTopics/BackToTopics';
+import back from '../common/BackToTopics/BackToTopics.module.css';
 import { SUBTOPIC_CONTEXT } from '../common/topicCache';
 import { SubtopicQuery } from '../common/topicOperations';
 import { usePolling } from '../common/usePolling';
 import { isGenerating } from './isGenerating';
-import { SubtopicGeneration } from './SubtopicGeneration';
-import { SubtopicSources } from './SubtopicSources';
+import { SubtopicGeneration } from './SubtopicGeneration/SubtopicGeneration';
+import { SubtopicSources } from './SubtopicSources/SubtopicSources';
 import styles from './SubtopicPage.module.css';
 
 // The Markdown library is large, and only this page needs it.
-const Summary = lazy(() => import('./Summary'));
+const Summary = lazy(() => import('./Summary/Summary'));
 
 export function SubtopicPage() {
   const { subtopicId = '' } = useParams();

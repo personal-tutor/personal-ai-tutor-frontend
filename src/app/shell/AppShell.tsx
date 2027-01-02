@@ -2,7 +2,7 @@ import { paths } from '@/shared/routing/paths';
 import { Settings } from 'lucide-react';
 import { Link, Outlet, useMatches } from 'react-router';
 import styles from './AppShell.module.css';
-import { Navigation } from './Navigation';
+import { Navigation } from './Navigation/Navigation';
 
 function hasTitle(handle: unknown): handle is { title: string } {
   return (

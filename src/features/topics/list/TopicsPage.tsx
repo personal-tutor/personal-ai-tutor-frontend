@@ -6,7 +6,7 @@ import button from '@/shared/ui/Button.module.css';
 import { TOPIC_CONTEXT } from '../common/topicCache';
 import { ArchivedTopicsQuery } from '../common/topicOperations';
 import styles from '../common/TopicList.module.css';
-import { TopicsListPage } from './TopicsListPage';
+import { TopicsListPage } from './TopicsListPage/TopicsListPage';
 
 export function TopicsPage() {
   // The first page of the archive, only for the number of topics in it.

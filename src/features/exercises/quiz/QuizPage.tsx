@@ -4,7 +4,7 @@ import { useFragment as readFragment } from '@/gql';
 import { paths } from '@/shared/routing/paths';
 import { ExerciseLoading } from '../common/ExerciseLoading';
 import { QuizExercisesQuery, ShownExerciseFragment } from '../common/exerciseOperations';
-import { ExerciseSession } from '../common/ExerciseSession';
+import { ExerciseSession } from '../common/ExerciseSession/ExerciseSession';
 import { isNotFound } from '../common/isNotFound';
 import { useSessionExercises } from '../common/useSessionExercises';
 

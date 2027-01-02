@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Placeholder } from '@/shared/ui/Placeholder';
+import { Placeholder } from '@/shared/ui/Placeholder/Placeholder';
 
 // `status` comes from app/, because a feature does not import another feature.
 export function TodayPage({ status }: { status: ReactNode }) {

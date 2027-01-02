@@ -3,7 +3,7 @@ import { useFragment as readFragment } from '@/gql';
 import { paths } from '@/shared/routing/paths';
 import { ExerciseLoading } from '../common/ExerciseLoading';
 import { RepeatExercisesQuery, ShownExerciseFragment } from '../common/exerciseOperations';
-import { ExerciseSession } from '../common/ExerciseSession';
+import { ExerciseSession } from '../common/ExerciseSession/ExerciseSession';
 import { useSessionExercises } from '../common/useSessionExercises';
 
 export function RepeatPage() {

@@ -1,6 +1,6 @@
-import { LoadError } from '@/shared/ui/LoadError';
-import { Skeleton } from '@/shared/ui/Skeleton';
-import { ExerciseFrame } from './ExerciseFrame';
+import { LoadError } from '@/shared/ui/LoadError/LoadError';
+import { Skeleton } from '@/shared/ui/Skeleton/Skeleton';
+import { ExerciseFrame } from './ExerciseFrame/ExerciseFrame';
 
 interface ExerciseLoadingProps {
   title: string;
