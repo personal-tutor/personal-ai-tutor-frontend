@@ -135,6 +135,20 @@ describe('NewTopicPage', () => {
     expect(alert).not.toHaveTextContent('з’єднання');
   });
 
+  it('drops the old failure when a field check stops the next submit', async () => {
+    server.use(api.mutation('CreateTopic', () => HttpResponse.error()));
+    const { user } = openTopicsAt('/topics/new');
+    await user.type(nameField(), 'Rust');
+    await user.click(screen.getByRole('button', { name: SUBMIT }));
+    await screen.findByRole('alert');
+
+    await user.clear(nameField());
+    await user.click(screen.getByRole('button', { name: SUBMIT }));
+
+    expect(nameField()).toBeInvalid();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('keeps the input when the topic is not created', async () => {
     server.use(api.mutation('CreateTopic', () => HttpResponse.error()));
     const { user } = openTopicsAt('/topics/new');

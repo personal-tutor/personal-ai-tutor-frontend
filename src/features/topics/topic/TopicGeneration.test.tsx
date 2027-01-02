@@ -167,6 +167,75 @@ describe('a topic that is generating', () => {
     expect((await stepItems())[0]).toHaveTextContent('(триває)');
   });
 
+  it('does not send a second retry while the topic is loaded again', async () => {
+    generating('SEARCH_FAILED');
+    let sent = 0;
+    server.use(
+      api.mutation('RetryTopicGeneration', () => {
+        sent += 1;
+      }),
+    );
+    const { user } = open('/topics/rust');
+    const button = await screen.findByRole('button', { name: RETRY });
+    server.use(
+      api.query('Topic', async () => {
+        await delay('infinite');
+        return HttpResponse.error();
+      }),
+    );
+
+    await user.click(button);
+    await later(INTERVAL_MS);
+    await user.click(button);
+
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(sent).toBe(1);
+  });
+
+  it('can be started again when the new run has failed too', async () => {
+    generating('SEARCH_FAILED');
+    const { user } = open('/topics/rust');
+    await user.click(await screen.findByRole('button', { name: RETRY }));
+    await stepItems();
+
+    generating('GENERATION_FAILED');
+    await later(INTERVAL_MS);
+
+    expect(await screen.findByRole('button', { name: RETRY })).toHaveAttribute(
+      'aria-disabled',
+      'false',
+    );
+  });
+
+  it('can be started again when the topic is loaded and is still failed', async () => {
+    generating('SEARCH_FAILED');
+    // The run has failed again before the topic was asked for.
+    server.use(
+      api.mutation('RetryTopicGeneration', () =>
+        HttpResponse.json({
+          data: {
+            retryTopicGeneration: {
+              __typename: 'Topic',
+              id: 'rust',
+              status: 'GENERATING',
+              generation: { __typename: 'TopicGeneration', step: null, errorCode: null },
+            },
+          },
+        }),
+      ),
+    );
+    const requests = countTopicRequests();
+    const { user } = open('/topics/rust');
+    const button = await screen.findByRole('button', { name: RETRY });
+
+    await user.click(button);
+
+    await vi.waitFor(() => {
+      expect(requests.count).toBe(2);
+      expect(button).toHaveAttribute('aria-disabled', 'false');
+    });
+  });
+
   it('says when it cannot start again', async () => {
     generating('MONTHLY_LIMIT_REACHED');
     const { user } = open('/topics/rust');

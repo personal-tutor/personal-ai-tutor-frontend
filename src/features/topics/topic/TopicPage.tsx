@@ -68,12 +68,7 @@ export function TopicPage() {
     return (
       <div className={styles.page}>
         {head}
-        <GenerationStatus
-          key={topic.id}
-          topicId={topic.id}
-          step={topic.generation?.step}
-          errorCode={topic.generation?.errorCode}
-        />
+        <GenerationStatus key={topic.id} topicId={topic.id} generation={topic.generation} />
       </div>
     );
   }

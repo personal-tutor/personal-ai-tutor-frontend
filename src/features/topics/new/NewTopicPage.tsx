@@ -20,7 +20,9 @@ export function NewTopicPage() {
   const [links, setLinks] = useState(['']);
   const [text, setText] = useState('');
   const [errors, setErrors] = useState<Errors | null>(null);
-  const [{ fetching, error }, createTopic] = useMutation(CreateTopicMutation);
+  // Not the error of the mutation, which stays until the next request.
+  const [failure, setFailure] = useState<string>();
+  const [{ fetching }, createTopic] = useMutation(CreateTopicMutation);
   const navigate = useNavigate();
   const isShown = useIsShown();
   const lastLink = useRef<HTMLInputElement>(null);
@@ -34,12 +36,20 @@ export function NewTopicPage() {
     const { errors: found, input } = validateNewTopic({ name, links, text });
     flushSync(() => {
       setErrors(found);
+      setFailure(undefined);
     });
     if (!input) {
       form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
       return;
     }
-    const { data } = await createTopic({ input }, TOPIC_CONTEXT);
+    const { data, error } = await createTopic({ input }, TOPIC_CONTEXT);
+    if (error) {
+      setFailure(
+        error.networkError
+          ? 'Не вдалося створити тему. Перевірте з’єднання і спробуйте ще раз.'
+          : 'Не вдалося створити тему. Спробуйте ще раз.',
+      );
+    }
     if (data && isShown.current) {
       // Back must not open the sent form again.
       await navigate(paths.topic(data.createTopic.id), { replace: true });
@@ -109,11 +119,9 @@ export function NewTopicPage() {
           }}
         />
         <p className={styles.note}>Офіційну документацію застосунок знайде сам.</p>
-        {error && !fetching && (
+        {failure && (
           <p role="alert" className={styles.failure}>
-            {error.networkError
-              ? 'Не вдалося створити тему. Перевірте з’єднання і спробуйте ще раз.'
-              : 'Не вдалося створити тему. Спробуйте ще раз.'}
+            {failure}
           </p>
         )}
         {fetching && (

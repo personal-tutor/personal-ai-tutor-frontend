@@ -1,7 +1,8 @@
 import { Circle, CircleCheck, LoaderCircle } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { useMutation } from 'urql';
-import type { TopicGenerationError, TopicGenerationStep } from '@/gql/graphql';
+import type { TopicGenerationError, TopicGenerationStep, TopicQuery } from '@/gql/graphql';
 import { paths } from '@/shared/routing/paths';
 import button from '@/shared/ui/Button.module.css';
 import { LoadError } from '@/shared/ui/LoadError';
@@ -23,21 +24,28 @@ const REASONS: Record<TopicGenerationError, string> = {
 
 interface GenerationStatusProps {
   topicId: string;
-  step: TopicGenerationStep | null | undefined;
-  errorCode: TopicGenerationError | null | undefined;
+  /** A new object after each load of the topic. */
+  generation: TopicQuery['topic']['generation'];
 }
 
 /** What a topic shows until its plan is ready: the current step, or why it stopped. */
-export function GenerationStatus({ topicId, step, errorCode }: GenerationStatusProps) {
+export function GenerationStatus({ topicId, generation }: GenerationStatusProps) {
   const [{ fetching, error }, retry] = useMutation(RetryTopicGenerationMutation);
+  const [retried, setRetried] = useState<GenerationStatusProps['generation']>();
+  const { step, errorCode } = generation ?? {};
+  // A run costs money: after a retry, no second one until the topic is loaded again.
+  const busy = fetching || (retried === generation && !error);
 
   if (errorCode) {
     return (
       <>
         <LoadError
           message={REASONS[errorCode]}
-          busy={fetching}
-          onRetry={() => void retry({ id: topicId }, TOPIC_CONTEXT)}
+          busy={busy}
+          onRetry={() => {
+            setRetried(generation);
+            void retry({ id: topicId }, TOPIC_CONTEXT);
+          }}
         />
         {error && !fetching && (
           <p role="alert" className={styles.note}>
