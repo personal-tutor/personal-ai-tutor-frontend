@@ -7,13 +7,19 @@ import { mockTopicsInState } from '../topics/topicHandlers';
 
 // Oldest first, today last.
 const COUNTS = [6, 9, 4, 10, 7, 0, 6];
-const DAY_MS = 24 * 60 * 60 * 1000;
+
+// The local date, not the one in UTC: after midnight they differ.
+function localDate(daysAgo: number) {
+  const day = new Date();
+  day.setDate(day.getDate() - daysAgo);
+  const twoDigits = (part: number) => String(part).padStart(2, '0');
+  return `${String(day.getFullYear())}-${twoDigits(day.getMonth() + 1)}-${twoDigits(day.getDate())}`;
+}
 
 function mockDays() {
-  const today = Date.now();
   return COUNTS.map((exerciseCount, index) => ({
     __typename: 'ProgressDay',
-    date: new Date(today - (COUNTS.length - 1 - index) * DAY_MS).toISOString().slice(0, 10),
+    date: localDate(COUNTS.length - 1 - index),
     exerciseCount,
   }));
 }

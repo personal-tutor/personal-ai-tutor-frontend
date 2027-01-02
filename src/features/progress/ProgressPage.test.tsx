@@ -5,7 +5,7 @@ import { delay } from 'msw/utils/delay';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { Provider } from 'urql';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/mocks/api';
 import { server } from '@/mocks/server';
 import { createClient } from '@/shared/api/client';
@@ -44,6 +44,21 @@ function open(client = createClient()) {
 }
 
 describe('ProgressPage', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
+  it('gets the local date as today from the mock, also just after midnight', async () => {
+    vi.stubEnv('TZ', 'Europe/Kyiv');
+    // 3 January in Kyiv, still 2 January in UTC.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-02T22:30:00Z') });
+
+    open();
+
+    expect(await screen.findByText(/3 січня, сьогодні/)).toBeInTheDocument();
+  });
+
   it('says the day and the count of each of the 7 days, and marks today', async () => {
     answer();
 
