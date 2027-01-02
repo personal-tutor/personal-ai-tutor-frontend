@@ -1,6 +1,6 @@
 import { HttpResponse } from 'msw/http';
 import { api } from '../api';
-import type { CreateTopicInput, UpdatePlanInput } from '@/gql/graphql';
+import type { CreateTopicInput, MemoryState, UpdatePlanInput } from '@/gql/graphql';
 import { advance, failureOf, type MockRun } from './mockGeneration';
 import type { MockSubtopic, MockTopic } from './mockTopic';
 import { seedTopics } from './seedTopics';
@@ -164,6 +164,11 @@ function changeStatus(id: unknown, status: MockTopic['status']) {
   }
   topic.status = status;
   return asTopic(topic);
+}
+
+/** The topics of one memory state, as `progress` lists them: without the archived ones. */
+export function mockTopicsInState(state: MemoryState) {
+  return topics.filter((topic) => !isArchived(topic) && topic.memoryState === state).map(asTopic);
 }
 
 export const topicHandlers = [
