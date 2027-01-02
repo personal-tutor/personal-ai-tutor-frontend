@@ -133,6 +133,21 @@ describe('the result of a repetition', () => {
     expect(screen.queryByRole('region', { name: 'Добре' })).not.toBeInTheDocument();
   });
 
+  it('still checks what is due after every exercise was deleted unanswered', async () => {
+    setExercises(card);
+    const { user } = await openRepeat(card.question);
+
+    await user.click(screen.getByRole('button', { name: 'Меню вправи' }));
+    const remove = () =>
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Видалити' });
+    await user.click(remove());
+    await user.click(remove());
+
+    expect(await screen.findByRole('heading', { name: 'Вправи закінчилися' })).toBeVisible();
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    expect(await screen.findByText('На сьогодні все')).toBeVisible();
+  });
+
   it('says that nothing more is due', async () => {
     setExercises(card);
     const { user } = await openRepeat(card.question);
