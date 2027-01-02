@@ -64,11 +64,18 @@ const components: Components = {
   ),
 };
 
+// The words of the footnotes are English by default. The heading is shown, so it needs no class.
+const FOOTNOTES = {
+  footnoteLabel: 'Примітки',
+  footnoteLabelProperties: {},
+  footnoteBackLabel: (index: number) => `Назад до тексту ${String(index + 1)}`,
+};
+
 /** Text of the AI. react-markdown shows its raw HTML as text and removes unsafe addresses. */
 export default function Summary({ markdown }: { markdown: string }) {
   return (
     <div className={styles.summary}>
-      <Markdown remarkPlugins={[remarkGfm]} components={components}>
+      <Markdown remarkPlugins={[remarkGfm]} remarkRehypeOptions={FOOTNOTES} components={components}>
         {markdown}
       </Markdown>
     </div>

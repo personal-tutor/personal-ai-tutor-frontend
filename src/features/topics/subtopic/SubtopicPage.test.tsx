@@ -130,6 +130,13 @@ describe('a generated subtopic', () => {
     expect(link).toHaveAttribute('rel', 'noreferrer');
   });
 
+  it('names the footnotes in Ukrainian', async () => {
+    ready('Текст[^1].\n\n[^1]: Пояснення.');
+
+    expect(await screen.findByRole('heading', { name: 'Примітки' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Назад до тексту 1' })).toBeVisible();
+  });
+
   it('shows code as code, which the keyboard can scroll', async () => {
     ready('```rust\nfn main() {}\n```');
 

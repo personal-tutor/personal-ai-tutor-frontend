@@ -46,7 +46,7 @@ for (const scheme of ['light', 'dark'] as const) {
   });
 }
 
-test('the diagram is drawn again when the colour scheme changes', async ({ page }) => {
+test('the diagram is drawn again when the colour scheme changes', async ({ page }, testInfo) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/topics/langgraph/subtopics/checkpointer');
   const svg = page.getByRole('region', { name: 'Діаграма' }).locator('svg');
@@ -58,6 +58,7 @@ test('the diagram is drawn again when the colour scheme changes', async ({ page 
   await page.emulateMedia({ colorScheme: 'dark' });
 
   await expect.poll(() => svg.getAttribute('style')).toContain('rgb(42, 53, 80)');
+  await screenshot(page, testInfo, 'subtopic-scheme-changed');
 });
 
 test('an invalid diagram shows its source, and raw HTML stays text', async ({ page }, testInfo) => {
@@ -71,7 +72,7 @@ test('an invalid diagram shows its source, and raw HTML stays text', async ({ pa
   await screenshot(page, testInfo, 'subtopic-invalid-diagram');
 });
 
-test('Mermaid is not loaded for a page without a diagram', async ({ page }) => {
+test('Mermaid is not loaded for a page without a diagram', async ({ page }, testInfo) => {
   const requests = requestsOf(page);
   await page.goto('/topics/langgraph/subtopics/tools');
 
@@ -79,6 +80,7 @@ test('Mermaid is not loaded for a page without a diagram', async ({ page }) => {
   await page.waitForLoadState('networkidle');
 
   expect(requests.filter(isMermaid)).toEqual([]);
+  await screenshot(page, testInfo, 'subtopic-without-diagram');
 });
 
 test('a subtopic is generated on demand, from the topic', async ({ page }, testInfo) => {
@@ -119,7 +121,7 @@ test('the monthly limit turns the button off', async ({ page }, testInfo) => {
   await screenshot(page, testInfo, 'subtopic-limit');
 });
 
-test('a diagram loads no picture from another site', async ({ page }) => {
+test('a diagram loads no picture from another site', async ({ page }, testInfo) => {
   const requests = requestsOf(page);
   await page.goto('/topics/langgraph/subtopics/state');
   // All must be drawn: `networkidle` does not wait for the drawing.
@@ -127,4 +129,5 @@ test('a diagram loads no picture from another site', async ({ page }) => {
   await page.waitForLoadState('networkidle');
 
   expect(requests.filter((url) => url.includes('tracker.example.com'))).toEqual([]);
+  await screenshot(page, testInfo, 'subtopic-outside-pictures');
 });
