@@ -50,6 +50,7 @@ export function ChatContent({
             subtopicId={subtopicId}
             after={null}
             actions={actions}
+            isAsking={pending !== undefined}
             limitNoteId={isLimitReached ? limitId : undefined}
           />
           {pending !== undefined && <p className={styles.question}>{pending}</p>}

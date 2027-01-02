@@ -13,6 +13,8 @@ interface MessagePageProps {
   subtopicId: string;
   after: string | null;
   actions: AnswerActions;
+  /** A question is on its way, and shown under the messages. */
+  isAsking: boolean;
   /** The note about the monthly limit, when it is reached. */
   limitNoteId: string | undefined;
 }
@@ -60,7 +62,7 @@ export function MessagePage({ after, ...page }: MessagePageProps) {
         />
       )}
       {!data && fetching && <Skeleton label="Завантажую чат…" rows={2} />}
-      {after === null && nodes.length === 0 && data && (
+      {after === null && nodes.length === 0 && data && !page.isAsking && (
         <p className={styles.note}>Запитань ще немає. Запитайте про цю підтему.</p>
       )}
       {nodes.length > 0 && (

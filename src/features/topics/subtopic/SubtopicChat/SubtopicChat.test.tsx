@@ -313,6 +313,33 @@ describe('asking a question', () => {
     });
   });
 
+  it('is not asked again when the network dropped after the server saved it', async () => {
+    let sent = 0;
+    const { user, chat } = await openChat([]);
+    await chat.findByText('Запитань ще немає. Запитайте про цю підтему.');
+    server.use(
+      api.mutation('AskQuestion', () => {
+        sent += 1;
+        setMockChat({ 'rust-1': [QUESTION, ANSWER] });
+        return HttpResponse.error();
+      }),
+      // The network is still down when the chat is read after the failure.
+      api.query('SubtopicMessages', () => HttpResponse.error(), { once: true }),
+    );
+    const field = chat.getByRole('textbox', { name: FIELD });
+
+    await user.type(field, QUESTION.content);
+    await user.click(chat.getByRole('button', { name: SEND }));
+    await chat.findByText(/Не вдалося отримати відповідь/);
+    await user.click(chat.getByRole('button', { name: SEND }));
+
+    expect(await chat.findByText('час життя')).toBeVisible();
+    await vi.waitFor(() => {
+      expect(field).toHaveValue('');
+    });
+    expect(sent).toBe(1);
+  });
+
   it('stays when the same question was answered before and now failed', async () => {
     server.use(api.mutation('AskQuestion', () => HttpResponse.error()));
     const { user, chat } = await openChat();
@@ -340,6 +367,7 @@ describe('asking a question', () => {
     await user.click(chat.getByRole('button', { name: SEND }));
     await user.click(chat.getByRole('button', { name: SEND }));
     expect(chat.getByText('Чекаю на відповідь…')).toBeVisible();
+    expect(chat.queryByText(/Запитань ще немає/)).not.toBeInTheDocument();
     await user.click(chat.getByRole('button', { name: 'Закрити чат' }));
     await user.click(screen.getByRole('button', { name: OPEN }));
 

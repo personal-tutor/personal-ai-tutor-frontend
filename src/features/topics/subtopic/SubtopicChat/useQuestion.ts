@@ -17,6 +17,11 @@ export function useQuestion(subtopicId: string, onFailure: () => void) {
   const client = useClient();
   const [pending, setPending] = useState<string>();
   const [hasFailed, setFailed] = useState(false);
+  // The failed question, and the messages from before it was first sent.
+  const [lastFailed, setLastFailed] = useState<{
+    question: string;
+    before: ReturnType<typeof shownMessages>;
+  }>();
 
   const firstPage = { id: subtopicId, after: null };
 
@@ -61,13 +66,22 @@ export function useQuestion(subtopicId: string, onFailure: () => void) {
     }
     setFailed(false);
     setPending(question);
-    // A chat that is not loaded is read first: a new answer is told apart by what was there.
-    const before = shownMessages() ?? (await loadMessages());
-    const { error } = await ask(
-      { subtopicId, text: question },
-      { fetch: timedFetch(MODEL_TIMEOUT_MS) },
-    );
-    if (!error || (await isSaved(question, before))) {
+    const retried = lastFailed?.question === question ? lastFailed : undefined;
+    // Without a network after the failure, the server could not be asked then whether it saved
+    // the question. So it is asked before the question is paid for again.
+    let isAnswered = retried !== undefined && (await isSaved(question, retried.before));
+    if (!isAnswered) {
+      // A chat that is not loaded is read first: a new answer is told apart by what was there.
+      const before = retried?.before ?? shownMessages() ?? (await loadMessages());
+      const { error } = await ask(
+        { subtopicId, text: question },
+        { fetch: timedFetch(MODEL_TIMEOUT_MS) },
+      );
+      isAnswered = !error || (await isSaved(question, before));
+      setLastFailed({ question, before });
+    }
+    if (isAnswered) {
+      setLastFailed(undefined);
       reset();
     } else {
       setFailed(true);
