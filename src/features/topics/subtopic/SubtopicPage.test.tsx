@@ -110,10 +110,10 @@ describe('a generated subtopic', () => {
 
     await screen.findByRole('link', { name: QUIZ });
 
-    expect(screen.getByText('натисни')).not.toHaveAttribute(
-      'href',
-      expect.stringContaining('javascript'),
-    );
+    // Only the text stays: a link without an address would open the app again.
+    expect(screen.getByText('натисни')).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'натисни' })).not.toBeInTheDocument();
+    expect(screen.queryByText('натисни', { selector: 'a' })).not.toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'лічильник' })).toHaveAttribute(
       'href',

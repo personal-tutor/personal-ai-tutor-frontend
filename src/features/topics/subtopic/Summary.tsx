@@ -38,6 +38,10 @@ const components: Components = {
   h5: 'h6',
   a: (props) => {
     const { href = '', children, ...rest } = attributes(props);
+    // react-markdown empties an unsafe address. Such a link would open the app again.
+    if (href === '') {
+      return children;
+    }
     // A link inside the text, for example to a footnote, stays in the tab.
     const tab = href.startsWith('#') ? {} : { target: '_blank', rel: 'noreferrer' };
     return (
