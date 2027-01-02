@@ -68,6 +68,34 @@ describe('saving an exercise', () => {
     expect(mockExercise('first')?.isSaved).toBe(false);
   });
 
+  it('stays off while it reads the exercise again after a failure', async () => {
+    setExercises(firstQuiz);
+    const { user } = await openQuiz();
+    let isRead = false;
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      api.mutation('ToggleExerciseSaved', () => HttpResponse.error(), { once: true }),
+      api.query('QuizExercises', async () => {
+        isRead = true;
+        await held;
+        return undefined;
+      }),
+    );
+
+    await user.click(saveButton());
+    await waitFor(() => {
+      expect(isRead).toBe(true);
+    });
+
+    expect(saveButton()).toHaveAttribute('aria-disabled', 'true');
+    release();
+    await screen.findByRole('alert');
+    expect(saveButton()).toHaveAttribute('aria-disabled', 'false');
+  });
+
   it('does not show a late failure on the next exercise', async () => {
     setExercises(firstQuiz, secondQuiz);
     const { user } = await openQuiz();
@@ -540,5 +568,44 @@ describe('regenerating an exercise', () => {
     release();
     await waitForSaved();
     expect(menuButton()).toHaveAttribute('aria-disabled', 'false');
+  });
+});
+
+describe('an exercise that was deleted elsewhere', () => {
+  it.each([
+    ['edit', 'Вправу видалено, зміни не збережено'],
+    ['regeneration', 'Вправу видалено.'],
+  ])('is told and left out after a refused %s', async (action, message) => {
+    setExercises(firstQuiz, secondQuiz);
+    const { user } = await openQuiz();
+    setExercises(secondQuiz);
+
+    if (action === 'edit') {
+      await choose(user, 'Редагувати');
+      await submitForm(user);
+    } else {
+      await choose(user, 'Перегенерувати');
+    }
+
+    expect(await screen.findByRole('heading', { name: secondQuiz.question })).toBeVisible();
+    expect(screen.getByRole('alert')).toHaveTextContent(message);
+    expect(screen.getByText('1 з 1')).toBeVisible();
+  });
+
+  it('counts as deleted by me when only the response of the delete was lost', async () => {
+    setExercises(firstQuiz, secondQuiz);
+    const { user } = await openQuiz();
+    server.use(
+      api.mutation('DeleteExercise', () => {
+        setExercises(secondQuiz);
+        return HttpResponse.error();
+      }),
+    );
+
+    await choose(user, 'Видалити');
+    await user.click(button('Видалити'));
+
+    expect(await screen.findByRole('heading', { name: secondQuiz.question })).toBeVisible();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

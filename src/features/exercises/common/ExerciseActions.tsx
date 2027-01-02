@@ -57,13 +57,15 @@ export function ExerciseActions({
   // The form can be closed while its save runs.
   const isFormOpen = useRef(false);
   const readExercise = useReadExercise();
-  const [toggling, toggleSaved] = useMutation(ToggleExerciseSavedMutation);
+  const [, toggleSaved] = useMutation(ToggleExerciseSavedMutation);
+  // Also while the exercise is read again after a failure: a second press would undo the first.
+  const [isToggling, setToggling] = useState(false);
   const [, updateExercise] = useMutation(UpdateExerciseMutation);
   const [, deleteExercise] = useMutation(DeleteExerciseMutation);
   const [, regenerateExercise] = useMutation(RegenerateExerciseMutation);
   const { id, version, isSaved, subtopic } = exercise;
   const isMenuOff = isSending || pending !== undefined;
-  const isSaveOff = toggling.fetching || pending !== undefined;
+  const isSaveOff = isToggling || pending !== undefined;
 
   const close = () => {
     isFormOpen.current = false;
@@ -75,9 +77,11 @@ export function ExerciseActions({
       return;
     }
     onFailure(undefined);
+    setToggling(true);
     const result = await toggleSaved({ id });
     if (result.data) {
       onSavedChange(result.data.toggleExerciseSaved.isSaved);
+      setToggling(false);
       return;
     }
     // A lost response may have changed it, and a second press would change it back.
@@ -87,6 +91,7 @@ export function ExerciseActions({
     } else {
       onFailure('Не вдалося зберегти вправу. Спробуйте ще раз.');
     }
+    setToggling(false);
   }
 
   async function edit(input: UpdateExerciseInput) {
