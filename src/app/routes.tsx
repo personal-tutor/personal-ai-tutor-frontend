@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import type { RouteObject } from 'react-router';
 import { QuizPage } from '@/features/exercises/quiz/QuizPage';
 import { RepeatPage } from '@/features/exercises/repeat/RepeatPage';
-import { HealthStatus } from '@/features/health/HealthStatus';
 import { LibraryPage } from '@/features/library/LibraryPage';
 import { ProgressPage } from '@/features/progress/ProgressPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
@@ -20,7 +19,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { sections, type SectionPath } from './sections';
 
 const sectionPages: Record<SectionPath, ReactNode> = {
-  [paths.today]: <TodayPage status={<HealthStatus />} />,
+  [paths.today]: <TodayPage />,
   [paths.topics]: <TopicsPage />,
   [paths.library]: <LibraryPage />,
   [paths.progress]: <ProgressPage />,

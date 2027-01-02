@@ -196,6 +196,12 @@ function regenerate({ id, version }: Change) {
   });
 }
 
+/** The exercises to repeat today, at most 10 as in the backend. */
+export function dueMockExercises() {
+  const all = sets.flatMap((set) => set.exercises.map((exercise) => asExercise(exercise, set)));
+  return all.slice(0, 10);
+}
+
 export const exerciseHandlers = [
   api.query('QuizExercises', ({ variables }) => {
     const set = sets.find((item) => item.subtopic.id === variables.id);
@@ -213,9 +219,8 @@ export const exerciseHandlers = [
     });
   }),
   api.query('RepeatExercises', () => {
-    const due = sets.flatMap((set) => set.exercises.map((exercise) => asExercise(exercise, set)));
     return HttpResponse.json<Answer>({
-      data: { today: { __typename: 'Today', exercises: due.slice(0, 10) } },
+      data: { today: { __typename: 'Today', exercises: dueMockExercises() } },
     });
   }),
   api.mutation('SubmitAttempt', ({ variables }) => submit(variables as unknown as MockAttempt)),

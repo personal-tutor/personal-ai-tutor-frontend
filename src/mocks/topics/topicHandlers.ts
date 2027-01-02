@@ -166,6 +166,21 @@ function changeStatus(id: unknown, status: MockTopic['status']) {
   return asTopic(topic);
 }
 
+export function mockTopicCount() {
+  return topics.filter((topic) => !isArchived(topic)).length;
+}
+
+/** The next subtopic of the newest topic that still has one to study. */
+export function nextMockSubtopic() {
+  for (const topic of topics) {
+    const { nextSubtopic } = asTopic(topic);
+    if (nextSubtopic) {
+      return { ...nextSubtopic, topic: { __typename: 'Topic', id: topic.id, name: topic.name } };
+    }
+  }
+  return null;
+}
+
 export const topicHandlers = [
   api.query('Topics', ({ variables }) => {
     const active = topics.filter((topic) => !isArchived(topic));
