@@ -40,6 +40,8 @@ export const seedExercises: MockExerciseSet[] = [
         {
           // Shows what the screen does with a failed save.
           failsOnce: true,
+          // And with a failed check for more exercises at the end of a repetition.
+          failsDueCheck: true,
         },
       ),
     ],

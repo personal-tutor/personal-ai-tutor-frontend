@@ -1,5 +1,6 @@
 .primary,
 .secondary,
+.quiet,
 .danger {
   display: inline-flex;
   align-items: center;
@@ -23,6 +24,12 @@
 .secondary {
   border-color: var(--color-border);
   background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+/* For the way out next to a main action. */
+.quiet {
+  background: transparent;
   color: var(--color-primary);
 }
 

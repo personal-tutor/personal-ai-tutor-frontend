@@ -18,6 +18,13 @@ function hasOnlyNewAttempt(current: ShownExercise, shown: ShownExercise) {
   );
 }
 
+/** The rule of the API for mistakes: the first choice counts, and «Важко» is still known. */
+function isCorrectResponse({ options }: ShownExercise, { quiz, card }: AttemptResponse) {
+  return quiz
+    ? options.some((option) => option.isCorrect && option.id === quiz.selectedOptionIds[0])
+    : card.rating !== 'AGAIN';
+}
+
 /**
  * Saves the answer of one showing. A refused save may mean that the version is old, which the
  * API has no own error code for, so the exercise is read again and the versions are compared.
@@ -36,9 +43,9 @@ export function useSubmitAttempt({
   // A request with no response may have saved the answer on the server.
   const mayBeSaved = useRef(false);
 
-  function saved(version: number) {
+  function saved(version: number, response: AttemptResponse) {
     setState('saved');
-    onAttemptSaved(version);
+    onAttemptSaved(version, isCorrectResponse(exercise, response));
     return true;
   }
 
@@ -46,7 +53,7 @@ export function useSubmitAttempt({
     const { id: exerciseId, version, subtopic } = exercise;
     const result = await submitAttempt({ exerciseId, version, response });
     if (!result.error) {
-      return saved(result.data?.submitAttempt.version ?? version + 1);
+      return saved(result.data?.submitAttempt.version ?? version + 1, response);
     }
     mayBeSaved.current ||= Boolean(result.error.networkError);
     const read = await readExercise(subtopic.id, exerciseId);
@@ -54,7 +61,7 @@ export function useSubmitAttempt({
       const { current } = read;
       // Saved already: sending it for the new version would count the showing twice.
       if (current && mayBeSaved.current && hasOnlyNewAttempt(current, exercise)) {
-        return saved(current.version);
+        return saved(current.version, response);
       }
       if (current?.version !== version) {
         onReplaced(current);

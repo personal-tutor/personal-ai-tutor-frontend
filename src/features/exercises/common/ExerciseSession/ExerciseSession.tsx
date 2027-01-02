@@ -1,5 +1,5 @@
 import { ErrorMessage } from '@/shared/ui/ErrorMessage/ErrorMessage';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { ShownExerciseFragment } from '@/gql/graphql';
 import button from '@/shared/ui/Button.module.css';
@@ -7,6 +7,7 @@ import { CardExercise } from './CardExercise/CardExercise';
 import { ExerciseActions, type PendingChange } from './ExerciseActions/ExerciseActions';
 import { ExerciseFrame } from '../ExerciseFrame/ExerciseFrame';
 import { QuizExercise } from './QuizExercise/QuizExercise';
+import type { ExerciseResult } from './exerciseResult';
 import { useClose } from '../useClose';
 import styles from './ExerciseSession.module.css';
 
@@ -16,6 +17,8 @@ interface ExerciseSessionProps {
   /** Read once: the exercises of a session do not change while it runs. */
   exercises: ShownExerciseFragment[];
   emptyText: string;
+  /** What to show after the last exercise, instead of the plain end. */
+  renderEnd?: (results: ExerciseResult[]) => ReactNode;
 }
 
 const PENDING_TEXTS: Record<PendingChange, string> = {
@@ -29,7 +32,8 @@ const optionsOf = ({ options }: ShownExerciseFragment) =>
   JSON.stringify(options.map(({ id, text, isCorrect }) => [id, text, isCorrect]));
 
 /** The exercises one after another. The user moves on, never the screen. */
-export function ExerciseSession({ title, closeTo, exercises, emptyText }: ExerciseSessionProps) {
+export function ExerciseSession(props: ExerciseSessionProps) {
+  const { title, closeTo, exercises, emptyText, renderEnd } = props;
   const [queue, setQueue] = useState(exercises);
   const [index, setIndex] = useState(0);
   // Grows when the same exercise must be shown from the start.
@@ -39,6 +43,8 @@ export function ExerciseSession({ title, closeTo, exercises, emptyText }: Exerci
   const [failure, setFailure] = useState<{ id: string; message: string }>();
   const [pending, setPending] = useState<PendingChange>();
   const [isSending, setSending] = useState(false);
+  // By exercise ID: one that is shown again stays one exercise of the result.
+  const [results, setResults] = useState<Partial<Record<string, ExerciseResult>>>({});
   const exercise = queue[index];
 
   function next() {
@@ -49,6 +55,14 @@ export function ExerciseSession({ title, closeTo, exercises, emptyText }: Exerci
   // All changes go by the ID: they may come after a request.
   function update(id: string, change: Partial<ShownExerciseFragment>) {
     setQueue((items) => items.map((item) => (item.id === id ? { ...item, ...change } : item)));
+  }
+
+  function record({ id, subtopic }: ShownExerciseFragment, isCorrect: boolean) {
+    setResults((all) => ({
+      ...all,
+      // A mistake stays one, also when the changed exercise is then answered well.
+      [id]: { subtopic, isCorrect: isCorrect && (all[id]?.isCorrect ?? true) },
+    }));
   }
 
   function remove(id: string) {
@@ -130,8 +144,9 @@ export function ExerciseSession({ title, closeTo, exercises, emptyText }: Exerci
           isLocked={pending !== undefined}
           onNext={next}
           onSendingChange={setSending}
-          onAttemptSaved={(version) => {
+          onAttemptSaved={(version, isCorrect) => {
             update(exercise.id, { version, isAnswered: true });
+            record(exercise, isCorrect);
           }}
           onReplaced={(current) => {
             replace(
@@ -143,6 +158,8 @@ export function ExerciseSession({ title, closeTo, exercises, emptyText }: Exerci
             );
           }}
         />
+      ) : renderEnd && exercises.length > 0 ? (
+        renderEnd(Object.values(results).filter((result) => result !== undefined))
       ) : (
         <SessionEnd
           // The first list: deleted exercises leave the queue.

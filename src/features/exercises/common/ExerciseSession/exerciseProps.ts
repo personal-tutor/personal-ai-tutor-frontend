@@ -9,5 +9,5 @@ export interface ExerciseProps {
   onReplaced: (current: ShownExerciseFragment | undefined) => void;
   onSendingChange: (isSending: boolean) => void;
   /** The answer is saved, which gave the exercise a new version. */
-  onAttemptSaved: (version: number) => void;
+  onAttemptSaved: (version: number, isCorrect: boolean) => void;
 }

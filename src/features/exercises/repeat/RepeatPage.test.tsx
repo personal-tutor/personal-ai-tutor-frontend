@@ -1,10 +1,19 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { HttpResponse } from 'msw/http';
+import { delay } from 'msw/utils/delay';
 import { describe, expect, it } from 'vitest';
 import { api } from '@/mocks/api';
+import { setMockExercises } from '@/mocks/exercises/exerciseHandlers';
 import { server } from '@/mocks/server';
 import { paths } from '@/shared/routing/paths';
-import { openExercisesAt, secondQuiz, setExercises } from '../common/testExercises';
+import {
+  card,
+  firstQuiz,
+  openExercisesAt,
+  option,
+  secondQuiz,
+  setExercises,
+} from '../common/testExercises';
 
 describe('RepeatPage', () => {
   it('shows the exercises to repeat, also the answered ones', async () => {
@@ -43,5 +52,153 @@ describe('RepeatPage', () => {
     await user.click(screen.getByRole('link', { name: 'Закрити' }));
 
     expect(screen.getByText('Екран «Сьогодні»')).toBeVisible();
+  });
+});
+
+async function openRepeat(question: string) {
+  const opened = openExercisesAt(paths.repeat);
+  await screen.findByRole('heading', { name: question });
+  return opened;
+}
+
+type User = Awaited<ReturnType<typeof openRepeat>>['user'];
+
+async function answerQuiz(user: User, ...choices: string[]) {
+  for (const text of choices) {
+    await user.click(option(text));
+  }
+  await user.click(screen.getByRole('button', { name: 'Далі' }));
+}
+
+async function rateCard(user: User, rating: string) {
+  await user.click(screen.getByRole('button', { name: 'Показати відповідь' }));
+  await user.click(screen.getByRole('button', { name: rating }));
+}
+
+const inState = (id: string, exercise: typeof card) => ({
+  subtopic: { id, title: id, topicName: 'LangGraph' },
+  exercises: [exercise],
+});
+
+const group = (name: string) => within(screen.getByRole('region', { name }));
+
+describe('the result of a repetition', () => {
+  it('tells by subtopic what was answered well and badly', async () => {
+    setMockExercises([
+      inState('State', firstQuiz),
+      inState('Edges', secondQuiz),
+      inState('Checkpointer', card),
+    ]);
+    const { user } = await openRepeat(firstQuiz.question);
+
+    await answerQuiz(user, 'Правильний');
+    // The second choice is right, but the first one counts.
+    await answerQuiz(user, 'Ні', 'Так');
+    await rateCard(user, 'Не знаю');
+
+    expect(await screen.findByRole('heading', { name: 'Повторено 3 вправи' })).toHaveFocus();
+    expect(
+      group('Добре')
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['State']);
+    expect(
+      group('Варто ще раз')
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Edges: 1 помилка', 'Checkpointer: 1 помилка']);
+  });
+
+  it.each(['Важко', 'Знаю'])('counts a card rated «%s» as answered well', async (rating) => {
+    setExercises(card);
+    const { user } = await openRepeat(card.question);
+
+    await rateCard(user, rating);
+
+    expect(await screen.findByRole('heading', { name: 'Повторено 1 вправу' })).toBeVisible();
+    expect(group('Добре').getByRole('listitem')).toHaveTextContent('State і nodes');
+    expect(screen.queryByRole('region', { name: 'Варто ще раз' })).not.toBeInTheDocument();
+  });
+
+  it('counts the mistakes of one subtopic together', async () => {
+    setExercises(firstQuiz, secondQuiz);
+    const { user } = await openRepeat(firstQuiz.question);
+
+    await answerQuiz(user, 'Хибний А', 'Правильний');
+    await answerQuiz(user, 'Ні', 'Так');
+
+    expect(group('Варто ще раз').getByRole('listitem')).toHaveTextContent(
+      'State і nodes: 2 помилки',
+    );
+    expect(screen.queryByRole('region', { name: 'Добре' })).not.toBeInTheDocument();
+  });
+
+  it('says that nothing more is due', async () => {
+    setExercises(card);
+    const { user } = await openRepeat(card.question);
+
+    await rateCard(user, 'Знаю');
+
+    expect(await screen.findByText('На сьогодні все')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Ще 10' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Готово' }));
+    expect(screen.getByText('Екран «Сьогодні»')).toBeVisible();
+  });
+
+  it('starts the next exercises with «Ще 10» while something is due', async () => {
+    setExercises(card, secondQuiz);
+    const { user } = await openRepeat(card.question);
+    await rateCard(user, 'Не знаю');
+    await answerQuiz(user, 'Так');
+
+    await user.click(await screen.findByRole('button', { name: 'Ще 10' }));
+
+    expect(await screen.findByRole('heading', { name: card.question })).toBeVisible();
+    expect(screen.getByText('1 з 1')).toBeVisible();
+
+    // The result is of this run only.
+    await rateCard(user, 'Знаю');
+    expect(await screen.findByRole('heading', { name: 'Повторено 1 вправу' })).toBeVisible();
+    expect(await screen.findByText('На сьогодні все')).toBeVisible();
+  });
+
+  it('starts the next exercises with Enter', async () => {
+    setExercises(card);
+    const { user } = await openRepeat(card.question);
+    await rateCard(user, 'Не знаю');
+    await screen.findByRole('button', { name: 'Ще 10' });
+    screen.getByRole('heading', { name: 'Повторено 1 вправу' }).focus();
+
+    await user.keyboard('{Enter}');
+
+    expect(await screen.findByRole('heading', { name: card.question })).toBeVisible();
+  });
+
+  it('shows a placeholder while it checks what is still due', async () => {
+    setExercises(card);
+    const { user } = await openRepeat(card.question);
+    server.use(api.query('DueExercises', () => delay('infinite')));
+
+    await rateCard(user, 'Знаю');
+
+    expect(await screen.findByText('Перевіряю, чи є ще вправи…')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Повторено 1 вправу' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Готово' })).toBeVisible();
+    expect(screen.queryByText('На сьогодні все')).not.toBeInTheDocument();
+  });
+
+  it('says that the check failed and checks again on retry', async () => {
+    setExercises(card);
+    const { user } = await openRepeat(card.question);
+    server.use(api.query('DueExercises', () => HttpResponse.error(), { once: true }));
+    await rateCard(user, 'Не знаю');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Не вдалося перевірити, чи є ще вправи',
+    );
+    expect(screen.getByRole('heading', { name: 'Повторено 1 вправу' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Спробувати ще раз' }));
+
+    expect(await screen.findByRole('button', { name: 'Ще 10' })).toHaveFocus();
   });
 });
