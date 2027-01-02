@@ -111,9 +111,12 @@ export function ExerciseActions({
           onReplaced(current, 'Вправа змінилася, зміни не збережено. Показано поточну версію.');
         }
       } else {
-        const message = input.options.length
-          ? 'Не вдалося зберегти зміни. Спробуйте ще раз.'
-          : 'Не вдалося зберегти зміни. Якщо у вправи є відкрита помилка, залиште варіанти.';
+        // The server refuses to remove the options of an exercise with an open mistake.
+        const mayBeOpenMistake =
+          !result.error?.networkError && exercise.options.length > 0 && input.options.length === 0;
+        const message = mayBeOpenMistake
+          ? 'Не вдалося зберегти зміни. Якщо у вправи є відкрита помилка, залиште варіанти.'
+          : 'Не вдалося зберегти зміни. Спробуйте ще раз.';
         if (isFormOpen.current) {
           setEditFailure(message);
         } else {

@@ -1,5 +1,6 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type SyntheticEvent } from 'react';
+import { flushSync } from 'react-dom';
 import type { ShownExerciseFragment, UpdateExerciseInput } from '@/gql/graphql';
 import button from '@/shared/ui/Button.module.css';
 import { Dialog } from '@/shared/ui/Dialog';
@@ -56,6 +57,7 @@ export function EditExercise({
   const added = useRef(0);
   const correctName = useId();
   const formRef = useRef<HTMLFormElement>(null);
+  const addRef = useRef<HTMLButtonElement>(null);
 
   // On a phone the refused field can be far above the button that was pressed.
   useEffect(() => {
@@ -69,10 +71,21 @@ export function EditExercise({
     setDraft((current) => ({ ...current, options: change(current.options) }));
   }
 
+  // The pressed button goes away (with ten options, also «Додати»), so the focus is moved.
   function addOption() {
     added.current += 1;
     const key = `new-${String(added.current)}`;
-    setOptions((options) => [...options, { key, text: '', isCorrect: false }]);
+    flushSync(() => {
+      setOptions((options) => [...options, { key, text: '', isCorrect: false }]);
+    });
+    formRef.current?.querySelector<HTMLElement>(`[data-option="${key}"] textarea`)?.focus();
+  }
+
+  function removeOption(key: string) {
+    flushSync(() => {
+      setOptions((options) => options.filter((item) => item.key !== key));
+    });
+    addRef.current?.focus();
   }
 
   function submit(event: SyntheticEvent) {
@@ -112,7 +125,7 @@ export function EditExercise({
           {draft.options.map((option, index) => {
             const number = String(index + 1);
             return (
-              <div key={option.key} className={styles.option}>
+              <div key={option.key} className={styles.option} data-option={option.key}>
                 <input
                   className={styles.correct}
                   type="radio"
@@ -145,7 +158,7 @@ export function EditExercise({
                   type="button"
                   aria-label={`Прибрати варіант ${number}`}
                   onClick={() => {
-                    setOptions((options) => options.filter((item) => item.key !== option.key));
+                    removeOption(option.key);
                   }}
                 >
                   <Trash2 aria-hidden="true" />
@@ -159,7 +172,7 @@ export function EditExercise({
             </p>
           )}
           {draft.options.length < MAX_OPTIONS && (
-            <button className={button.secondary} type="button" onClick={addOption}>
+            <button ref={addRef} className={button.secondary} type="button" onClick={addOption}>
               <Plus aria-hidden="true" />
               Додати варіант
             </button>

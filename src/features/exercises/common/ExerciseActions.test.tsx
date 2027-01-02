@@ -203,6 +203,77 @@ describe('editing an exercise', () => {
     expect(field('Підказка')).toHaveFocus();
   });
 
+  it('keeps the focus in the form when an option is removed or added', async () => {
+    setExercises(firstQuiz);
+    const { user } = await openQuiz();
+    await choose(user, 'Редагувати');
+
+    await user.click(button('Прибрати варіант 3'));
+    expect(button('Додати варіант')).toHaveFocus();
+    await user.click(button('Додати варіант'));
+
+    expect(field('Варіант 3')).toHaveFocus();
+  });
+
+  it('has no keys of the screen while it is open, also with the focus on the page', async () => {
+    setExercises(secondQuiz);
+    const { user } = await openQuiz(secondQuiz.question);
+    await choose(user, 'Редагувати');
+    (document.activeElement as HTMLElement).blur();
+
+    await user.keyboard('1{Enter}{Escape}');
+
+    expect(screen.getByRole('dialog')).toBeVisible();
+    expect(mockAttempts()).toEqual([]);
+  });
+
+  it('drops the notice of an old version after a successful edit', async () => {
+    setExercises({ ...firstQuiz, changesElsewhere: true });
+    const { user } = await openQuiz();
+    await choose(user, 'Редагувати');
+    await submitForm(user);
+    await screen.findByRole('alert');
+
+    await choose(user, 'Редагувати');
+    await replaceText(user, 'Пояснення', 'Краще пояснення.');
+    await submitForm(user);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(mockExercise('first')?.explanation).toBe('Краще пояснення.');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['a refusal, the options removed', true, false, true],
+    ['no network, the options removed', true, true, false],
+    ['a refusal, no options before', false, false, false],
+  ])(
+    'speaks about an open mistake only when it can be the reason: %s',
+    async (_, hasOptions, isOffline, isHinted) => {
+      const exercise = hasOptions ? secondQuiz : card;
+      setExercises(exercise);
+      server.use(
+        api.mutation('UpdateExercise', () =>
+          isOffline ? HttpResponse.error() : HttpResponse.json({ errors: [{ message: 'No' }] }),
+        ),
+      );
+      const { user } = await openQuiz(exercise.question);
+      await choose(user, 'Редагувати');
+      if (hasOptions) {
+        await user.click(button('Прибрати варіант 2'));
+        await user.click(button('Прибрати варіант 1'));
+      }
+
+      await submitForm(user);
+
+      const alert = await within(screen.getByRole('dialog')).findByRole('alert');
+      expect(alert).toHaveTextContent('Не вдалося зберегти зміни');
+      expect(alert.textContent.includes('відкрита помилка')).toBe(isHinted);
+    },
+  );
+
   it('allows no options, which makes a card', async () => {
     setExercises(secondQuiz);
     const { user } = await openQuiz(secondQuiz.question);

@@ -157,6 +157,9 @@ test('the form tells why it refuses the options', async ({ page }, testInfo) => 
 
   await expect(page.getByText('Позначте правильну відповідь')).toBeVisible();
   await screenshot(page, testInfo, 'exercise-edit-refused');
+  // The removed button had the focus: Esc must still close only the form.
+  await page.getByRole('button', { name: 'Прибрати варіант 1' }).click();
+  await expect(page.getByRole('button', { name: 'Додати варіант' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(menu(page)).toBeFocused();

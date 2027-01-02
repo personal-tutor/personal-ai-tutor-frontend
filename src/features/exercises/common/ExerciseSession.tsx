@@ -93,6 +93,7 @@ export function ExerciseSession({ title, closeTo, exercises, emptyText }: Exerci
               update(exercise.id, { isSaved });
             }}
             onEdited={(edited) => {
+              setNotice(undefined);
               if (optionsOf(edited) === optionsOf(exercise)) {
                 update(edited.id, edited);
               } else {
