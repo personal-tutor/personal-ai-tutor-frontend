@@ -146,3 +146,40 @@ export const RetryTopicGenerationMutation = graphql(`
     }
   }
 `);
+
+export const SubtopicQuery = graphql(`
+  query Subtopic($id: ID!) {
+    subtopic(id: $id) {
+      id
+      title
+      state
+      summary
+      generation {
+        step
+        errorCode
+      }
+      sources {
+        id
+        kind
+        url
+      }
+      topic {
+        id
+        name
+      }
+    }
+  }
+`);
+
+export const GenerateSubtopicMutation = graphql(`
+  mutation GenerateSubtopic($id: ID!) {
+    generateSubtopic(id: $id) {
+      id
+      state
+      generation {
+        step
+        errorCode
+      }
+    }
+  }
+`);

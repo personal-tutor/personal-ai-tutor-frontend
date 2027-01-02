@@ -1,4 +1,3 @@
-import { Circle, CircleCheck, LoaderCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useMutation } from 'urql';
@@ -6,6 +5,7 @@ import type { TopicGenerationError, TopicGenerationStep, TopicQuery } from '@/gq
 import { paths } from '@/shared/routing/paths';
 import button from '@/shared/ui/Button.module.css';
 import { LoadError } from '@/shared/ui/LoadError';
+import { Steps } from '../common/Steps';
 import { TOPIC_CONTEXT } from '../common/topicCache';
 import { RetryTopicGenerationMutation } from '../common/topicOperations';
 import styles from './GenerationStatus.module.css';
@@ -56,34 +56,9 @@ export function GenerationStatus({ topicId, generation }: GenerationStatusProps)
     );
   }
 
-  const current = Math.max(
-    0,
-    STEPS.findIndex(([name]) => name === step),
-  );
   return (
     <>
-      <ol className={styles.steps} aria-label="Кроки пошуку" aria-live="polite">
-        {STEPS.map(([name, label], index) => {
-          const isDone = index < current;
-          const isCurrent = index === current;
-          const Icon = isDone ? CircleCheck : isCurrent ? LoaderCircle : Circle;
-          return (
-            <li
-              key={name}
-              className={isDone ? styles.done : isCurrent ? styles.current : styles.pending}
-              aria-current={isCurrent ? 'step' : undefined}
-            >
-              <Icon aria-hidden="true" />
-              <span>
-                {label}
-                <span className={styles.hidden}>
-                  {isDone ? ' (готово)' : isCurrent ? ' (триває)' : ' (попереду)'}
-                </span>
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+      <Steps label="Кроки пошуку" steps={STEPS} current={step} />
       <p className={styles.note}>Пошук триває. Можна вийти й повернутися пізніше.</p>
       <Link className={button.secondary} to={paths.topics}>
         До списку тем

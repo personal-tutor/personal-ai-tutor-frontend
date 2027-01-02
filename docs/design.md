@@ -16,13 +16,12 @@ The built SPA is served by the same Cloud Run service as Nest.js. Access is cont
 
 - Works on a computer and a phone, for short (5 minute) and long sessions.
 - Exercise code runs in the browser. When a server is needed, it runs in a server sandbox.
-- Diagrams are drawn with Mermaid.
+- Diagrams are drawn with Mermaid, loaded with the first diagram and run with its `stricter` security level. The SVG is shown as an image, so nothing in it runs or loads, and it uses the system font. It needs real colour values for its theme, so the browser resolves the CSS variables first.
 - The topic map starts as a list with colours.
 
 ## To check early
 
 - PWA together with IAP: installing on Android, and what happens when the session ends.
-- Mermaid needs real colour values for its theme: how to pass it the CSS variables.
 
 # UI and UX
 

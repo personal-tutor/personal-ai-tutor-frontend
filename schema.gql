@@ -4,6 +4,24 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+input AttemptResponse @oneOf {
+  card: CardResponse
+  quiz: QuizResponse
+}
+
+type AttemptResult {
+  isCorrect: Boolean!
+  isMistakeOpen: Boolean!
+  nextDueAt: DateTime!
+
+  """The new version of the exercise."""
+  version: Int!
+}
+
+input CardResponse {
+  rating: Rating!
+}
+
 input CreateTopicInput {
   """At most 10 links with http or https."""
   links: [String!]! = []
@@ -13,6 +31,49 @@ input CreateTopicInput {
 
   """Pasted text of at most 20000 characters."""
   text: String
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Exercise {
+  answer: String!
+
+  """Empty when there is no documentation link."""
+  docUrl: String
+  explanation: String!
+  hint: String!
+  id: ID!
+
+  """It has an attempt since it was made or last regenerated."""
+  isAnswered: Boolean!
+  isSaved: Boolean!
+
+  """Empty for an exercise that is a card only."""
+  options: [ExerciseOption!]!
+  question: String!
+  shownAs: ShownAs!
+  subtopic: Subtopic!
+
+  """Grows with each edit, regeneration and saved attempt."""
+  version: Int!
+}
+
+type ExerciseOption {
+  id: ID!
+  isCorrect: Boolean!
+  text: String!
+}
+
+input ExerciseOptionInput {
+  """The ID of an existing option. A new option has none."""
+  id: ID
+  isCorrect: Boolean!
+
+  """1 to 500 characters."""
+  text: String!
 }
 
 type HealthStatus {
@@ -25,6 +86,45 @@ enum MemoryState {
   LEARNED
 }
 
+type Message {
+  """Markdown."""
+  content: String!
+
+  """
+  The exercise that the question is about. Empty when there is none, or after it was deleted or regenerated.
+  """
+  exercise: Exercise
+  id: ID!
+  isFromModelKnowledge: Boolean!
+  role: MessageRole!
+
+  """
+  The source that the answer comes from. Empty for a question and for model knowledge.
+  """
+  source: Source
+
+  """The text used from the source. Empty when `source` is."""
+  sourceFragment: String
+}
+
+type MessageConnection {
+  edges: [MessageEdge!]!
+  pageInfo: PageInfo!
+
+  """The number of items on all pages."""
+  totalCount: Int!
+}
+
+type MessageEdge {
+  cursor: String!
+  node: Message!
+}
+
+enum MessageRole {
+  ASSISTANT
+  USER
+}
+
 type Mutation {
   approvePlan(
     id: ID!
@@ -33,12 +133,54 @@ type Mutation {
     planVersion: Int!
   ): Topic!
   archiveTopic(id: ID!): Topic!
+
+  """Returns the whole answer."""
+  askQuestion(
+    """An exercise of this subtopic to talk about."""
+    exerciseId: ID
+    subtopicId: ID!
+
+    """1 to 2000 characters."""
+    text: String!
+  ): Message!
+  createExerciseFromAnswer(messageId: ID!): Exercise!
   createTopic(input: CreateTopicInput!): Topic!
+
+  """Returns the ID of the deleted exercise."""
+  deleteExercise(
+    id: ID!
+
+    """The version that the client read. An old one is refused."""
+    version: Int!
+  ): ID!
 
   """Returns the ID of the deleted topic."""
   deleteTopic(id: ID!): ID!
+  generateSubtopic(id: ID!): Subtopic!
+  regenerateExercise(
+    id: ID!
+
+    """The version that the client read. An old one is refused."""
+    version: Int!
+  ): Exercise!
   restoreTopic(id: ID!): Topic!
   retryTopicGeneration(id: ID!): Topic!
+  saveAnswerToSummary(messageId: ID!): Subtopic!
+  submitAttempt(
+    exerciseId: ID!
+    response: AttemptResponse!
+
+    """The version that the client read. An old one is refused."""
+    version: Int!
+  ): AttemptResult!
+  toggleExerciseSaved(id: ID!): Exercise!
+  updateExercise(
+    id: ID!
+    input: UpdateExerciseInput!
+
+    """The version that the client read. An old one is refused."""
+    version: Int!
+  ): Exercise!
   updatePlan(id: ID!, input: UpdatePlanInput!): Topic!
 }
 
@@ -79,6 +221,8 @@ type Query {
     first: Int! = 20
   ): TopicConnection!
   health: HealthStatus!
+  subtopic(id: ID!): Subtopic!
+  today: Today!
   topic(id: ID!): Topic!
 
   """Newest topics first."""
@@ -89,10 +233,28 @@ type Query {
   ): TopicConnection!
 }
 
+input QuizResponse {
+  isHintUsed: Boolean!
+
+  """The first choice: exactly one ID."""
+  selectedOptionIds: [ID!]!
+}
+
+enum Rating {
+  AGAIN
+  GOOD
+  HARD
+}
+
 type Section {
   id: ID!
   subtopics: [Subtopic!]!
   title: String!
+}
+
+enum ShownAs {
+  CARD
+  QUIZ
 }
 
 type Source {
@@ -111,9 +273,45 @@ enum SourceKind {
 }
 
 type Subtopic {
+  exercises: [Exercise!]!
+
+  """Empty when nothing runs and nothing failed."""
+  generation: SubtopicGeneration
   id: ID!
+
+  """The chat, newest messages first."""
+  messages(
+    """The cursor of the item that the page starts after."""
+    after: String
+    first: Int! = 20
+  ): MessageConnection!
+
+  """The approved sources of the topic."""
+  sources: [Source!]!
   state: SubtopicState!
+
+  """Markdown. Empty until generated."""
+  summary: String
   title: String!
+  topic: Topic!
+}
+
+type SubtopicGeneration {
+  """Empty when nothing failed."""
+  errorCode: SubtopicGenerationError
+
+  """Empty when nothing runs."""
+  step: SubtopicGenerationStep
+}
+
+enum SubtopicGenerationError {
+  GENERATION_FAILED
+  MONTHLY_LIMIT_REACHED
+}
+
+enum SubtopicGenerationStep {
+  CHECKING_CONTENT
+  GENERATING_CONTENT
 }
 
 enum SubtopicState {
@@ -122,6 +320,14 @@ enum SubtopicState {
   NOT_STARTED
   PASSED
   READY
+}
+
+type Today {
+  """At most 10 exercises to repeat."""
+  exercises: [Exercise!]!
+
+  """Empty when there is no subtopic to study."""
+  nextSubtopic: Subtopic
 }
 
 type Topic {
@@ -182,6 +388,25 @@ enum TopicStatus {
   ARCHIVED
   DRAFT
   GENERATING
+}
+
+input UpdateExerciseInput {
+  """1 to 5000 characters."""
+  answer: String!
+
+  """1 to 5000 characters."""
+  explanation: String!
+
+  """1 to 5000 characters."""
+  hint: String!
+
+  """
+  The whole list: empty for a card only, or 2 to 10 options with exactly one correct one.
+  """
+  options: [ExerciseOptionInput!]!
+
+  """1 to 2000 characters."""
+  question: String!
 }
 
 input UpdatePlanInput {

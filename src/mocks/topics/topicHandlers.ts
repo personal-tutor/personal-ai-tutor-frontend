@@ -20,10 +20,27 @@ export function resetMockTopics() {
   setMockTopics(seedTopics);
 }
 
+export function findMockSubtopic(id: unknown) {
+  for (const topic of topics) {
+    const subtopic = topic.sections
+      .flatMap((section) => section.subtopics)
+      .find((item) => item.id === id);
+    if (subtopic) {
+      return { topic, subtopic };
+    }
+  }
+  return undefined;
+}
+
 const STUDY_STATES = new Set(['NOT_STARTED', 'GENERATING', 'READY']);
 const PASSED_STATES = new Set(['PASSED', 'FADING']);
 
-const asSubtopic = (subtopic: MockSubtopic) => ({ __typename: 'Subtopic', ...subtopic });
+const asSubtopic = ({ id, title, state }: MockSubtopic) => ({
+  __typename: 'Subtopic',
+  id,
+  title,
+  state,
+});
 
 function asTopic(topic: MockTopic) {
   const subtopics = topic.sections.flatMap((section) => section.subtopics);

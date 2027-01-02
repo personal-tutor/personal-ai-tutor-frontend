@@ -10,6 +10,8 @@ export const paths = {
   planEdit: (topicId: string) => `/topics/${topicId}/plan`,
   subtopicPattern: '/topics/:topicId/subtopics/:subtopicId',
   subtopic: (topicId: string, subtopicId: string) => `/topics/${topicId}/subtopics/${subtopicId}`,
+  quizPattern: '/topics/:topicId/subtopics/:subtopicId/quiz',
+  quiz: (topicId: string, subtopicId: string) => `/topics/${topicId}/subtopics/${subtopicId}/quiz`,
   library: '/library',
   progress: '/progress',
   settings: '/settings',

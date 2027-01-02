@@ -66,7 +66,7 @@ describe('navigation', () => {
 describe('screens that are not built yet', () => {
   it.each([
     ['/topics/langgraph/plan', 'Редагування плану', 'Тут буде редагування плану.'],
-    ['/topics/langgraph/subtopics/edges', 'Підтема', 'Тут буде підтема.'],
+    ['/topics/langgraph/subtopics/edges/quiz', 'Квіз', 'Тут буде квіз.'],
   ])('shows a placeholder at %s', (path, title, text) => {
     openAt(path);
 

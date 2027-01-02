@@ -1,0 +1,38 @@
+.figure {
+  margin: 0;
+}
+
+.picture {
+  overflow-x: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+/*
+ * A diagram that shrinks to the width of the page is unreadable on a phone. It keeps its own
+ * width and scrolls inside its frame.
+ */
+.picture > img {
+  display: block;
+  width: var(--diagram-width);
+  margin: 0 auto;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-14);
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-14);
+  cursor: pointer;
+}
