@@ -1,0 +1,76 @@
+import Markdown, { type Components } from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { MermaidDiagram } from './MermaidDiagram';
+import styles from './Summary.module.css';
+
+// react-markdown gives each component the node of the text too, which is not an attribute.
+function attributes<Props extends { node?: unknown }>(props: Props): Omit<Props, 'node'> {
+  const rest = { ...props };
+  delete rest.node;
+  return rest;
+}
+
+// The page has its own title, so the headings of the text start under it.
+const components: Components = {
+  h1: 'h3',
+  h2: 'h3',
+  h3: 'h4',
+  h4: 'h5',
+  h5: 'h6',
+  a: (props) => {
+    const { href = '', children, ...rest } = attributes(props);
+    // A link inside the text, for example to a footnote, stays in the tab.
+    const tab = href.startsWith('#') ? {} : { target: '_blank', rel: 'noreferrer' };
+    return (
+      <a {...rest} {...tab} href={href}>
+        {children}
+      </a>
+    );
+  },
+  // A picture would be loaded from an address that the AI wrote, which can tell its owner
+  // what the page holds. So it is only a link, which the user decides to open.
+  img: ({ src, alt }) =>
+    typeof src === 'string' && src ? (
+      <a href={src} target="_blank" rel="noreferrer">
+        {alt === undefined || alt === '' ? src : alt}
+      </a>
+    ) : (
+      alt
+    ),
+  pre: ({ node, children }) => {
+    const code = node?.children[0];
+    if (code?.type === 'element') {
+      const { className } = code.properties;
+      const text = code.children[0];
+      if (
+        Array.isArray(className) &&
+        className.includes('language-mermaid') &&
+        text?.type === 'text'
+      ) {
+        return <MermaidDiagram source={text.value.trimEnd()} />;
+      }
+    }
+    return (
+      // A wide block scrolls inside itself, which a keyboard can do only when it has the focus.
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      <pre tabIndex={0}>{children}</pre>
+    );
+  },
+  table: (props) => (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrolls like a code block
+    <div className={styles.scroll} role="region" aria-label="Таблиця" tabIndex={0}>
+      <table {...attributes(props)} />
+    </div>
+  ),
+};
+
+/** Text of the AI. react-markdown shows its raw HTML as text and removes unsafe addresses. */
+export default function Summary({ markdown }: { markdown: string }) {
+  return (
+    <div className={styles.summary}>
+      <Markdown remarkPlugins={[remarkGfm]} components={components}>
+        {markdown}
+      </Markdown>
+    </div>
+  );
+}

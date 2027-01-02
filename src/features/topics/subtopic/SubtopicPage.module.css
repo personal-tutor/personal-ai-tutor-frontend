@@ -1,0 +1,24 @@
+@import url('@/shared/styles/breakpoints.css');
+
+/* The column may be narrower than its widest block, which then scrolls inside itself. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-22);
+}
+
+.quiz {
+  margin-top: var(--space-2);
+}
+
+@media (--from-tablet) {
+  .quiz {
+    justify-self: start;
+  }
+}

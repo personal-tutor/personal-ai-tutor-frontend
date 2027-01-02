@@ -11,7 +11,7 @@ import { SubtopicRow } from './SubtopicRow';
 import { TOPIC_CONTEXT } from '../common/topicCache';
 import { TopicMenu } from './TopicMenu';
 import { TopicQuery } from '../common/topicOperations';
-import { usePolling } from './usePolling';
+import { usePolling } from '../common/usePolling';
 import styles from './TopicPage.module.css';
 
 export function TopicPage() {

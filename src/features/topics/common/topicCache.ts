@@ -7,3 +7,8 @@ export const TOPIC_CONTEXT = {
   additionalTypenames: ['Topic'],
   requestPolicy: 'cache-and-network' as const,
 };
+
+export const SUBTOPIC_CONTEXT = {
+  additionalTypenames: ['Subtopic'],
+  requestPolicy: 'cache-and-network' as const,
+};

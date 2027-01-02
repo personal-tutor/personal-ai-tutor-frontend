@@ -1,0 +1,49 @@
+/** The variables of the theme of Mermaid and the colour of the app that each one takes. */
+const THEME_COLORS = {
+  background: '--color-surface',
+  primaryColor: '--color-primary-soft',
+  primaryTextColor: '--color-text',
+  primaryBorderColor: '--color-primary',
+  secondaryColor: '--color-bg',
+  tertiaryColor: '--color-bg',
+  lineColor: '--color-text-muted',
+  textColor: '--color-text',
+};
+
+// Mermaid needs real colour values. The value of a variable is the text `light-dark(…)`,
+// so the browser resolves it on an element first.
+function themeVariables() {
+  const probe = document.body.appendChild(document.createElement('span'));
+  const colors = Object.fromEntries(
+    Object.entries(THEME_COLORS).map(([name, variable]) => {
+      probe.style.color = `var(${variable})`;
+      return [name, getComputedStyle(probe).color];
+    }),
+  );
+  const fontFamily = getComputedStyle(probe).getPropertyValue('--font-ui');
+  probe.remove();
+  return { ...colors, ...(fontFamily && { fontFamily }) };
+}
+
+export interface Diagram {
+  svg: string;
+  /** The width of the drawing itself, as a CSS length. */
+  width: string | undefined;
+}
+
+/** Mermaid is large, so it is loaded with the first diagram. */
+export async function drawDiagram(id: string, source: string): Promise<Diagram> {
+  const { default: mermaid } = await import('mermaid');
+  mermaid.initialize({
+    startOnLoad: false,
+    // Strict, and also no address outside the app: a diagram is text of the AI, and a picture
+    // in it would be loaded at once. A diagram cannot change this level itself.
+    securityLevel: 'stricter',
+    suppressErrorRendering: true,
+    theme: 'base',
+    themeVariables: themeVariables(),
+  });
+  const { svg } = await mermaid.render(id, source);
+  const width = /viewBox="\S+ \S+ (\S+)/.exec(svg)?.[1];
+  return { svg, width: width && `${width}px` };
+}

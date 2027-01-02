@@ -8,6 +8,7 @@ import { SettingsPage } from '@/features/settings/SettingsPage';
 import { TodayPage } from '@/features/today/TodayPage';
 import { ArchivePage } from '@/features/topics/archive/ArchivePage';
 import { NewTopicPage } from '@/features/topics/new/NewTopicPage';
+import { SubtopicPage } from '@/features/topics/subtopic/SubtopicPage';
 import { TopicPage } from '@/features/topics/topic/TopicPage';
 import { TopicsPage } from '@/features/topics/list/TopicsPage';
 import { Placeholder } from '@/shared/ui/Placeholder';
@@ -50,8 +51,13 @@ export const routes: RouteObject[] = [
           },
           {
             path: paths.subtopicPattern,
-            element: <Placeholder text="Тут буде підтема." />,
+            element: <SubtopicPage />,
             handle: { title: 'Підтема' },
+          },
+          {
+            path: paths.quizPattern,
+            element: <Placeholder text="Тут буде квіз." />,
+            handle: { title: 'Квіз' },
           },
           { path: paths.settings, element: <SettingsPage />, handle: { title: 'Налаштування' } },
           { path: '*', element: <NotFoundPage />, handle: { title: 'Сторінку не знайдено' } },

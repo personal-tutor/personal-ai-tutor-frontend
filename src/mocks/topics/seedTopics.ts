@@ -6,7 +6,15 @@ const langGraph: MockTopic = {
   status: 'APPROVED',
   memoryState: 'FADING',
   planVersion: 1,
-  sources: [],
+  sources: [
+    {
+      id: 'langgraph-docs',
+      kind: 'OFFICIAL_DOC',
+      url: 'https://docs.example.com/guide',
+      approved: true,
+    },
+    { id: 'langgraph-notes', kind: 'TEXT', url: null, approved: true },
+  ],
   generation: null,
   sections: [
     {
@@ -30,11 +38,30 @@ const langGraph: MockTopic = {
       title: 'Агенти',
       subtopics: [
         { id: 'tools', title: 'Tools', state: 'NOT_STARTED' },
-        { id: 'subgraphs', title: 'Subgraphs', state: 'NOT_STARTED' },
+        {
+          id: 'subgraphs',
+          title: 'Subgraphs',
+          state: 'NOT_STARTED',
+          generation: { step: null, errorCode: 'GENERATION_FAILED' },
+        },
       ],
     },
   ],
 };
+
+// The monthly limit stopped the generation of its second subtopic.
+const terraform = mockTopic(
+  'terraform',
+  'Terraform',
+  [
+    ['State', 'PASSED'],
+    ['Modules', 'NOT_STARTED'],
+  ],
+  { memoryState: 'GAP' },
+);
+Object.assign(terraform.sections[0]?.subtopics[1] ?? {}, {
+  generation: { step: null, errorCode: 'MONTHLY_LIMIT_REACHED' },
+});
 
 // More than one page, to check "Показати ще" by hand.
 const olderTopics = Array.from({ length: 21 }, (_, index) =>
@@ -53,15 +80,7 @@ export const seedTopics: MockTopic[] = [
     ],
     { memoryState: 'LEARNED' },
   ),
-  mockTopic(
-    'terraform',
-    'Terraform',
-    [
-      ['State', 'PASSED'],
-      ['Modules', 'NOT_STARTED'],
-    ],
-    { memoryState: 'GAP' },
-  ),
+  terraform,
   mockTopic('kubernetes', 'Kubernetes', [['Pods', 'NOT_STARTED']], {
     status: 'DRAFT',
     sources: [
