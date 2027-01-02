@@ -1,5 +1,6 @@
 import { HttpResponse } from 'msw/http';
-import type { AttemptResponse } from '@/gql/graphql';
+import { delay } from 'msw/utils/delay';
+import type { AttemptResponse, UpdateExerciseInput } from '@/gql/graphql';
 import { api } from '../api';
 import { findMockSubtopic } from '../topics/topicHandlers';
 import type { MockExercise, MockExerciseSet } from './mockExercise';
@@ -24,6 +25,11 @@ export function resetMockExercises() {
   setMockExercises(seedExercises);
 }
 
+/** The exercise as the server has it, for tests. */
+export function mockExercise(id: string) {
+  return findExercise(id)?.exercise;
+}
+
 /** The saved attempts, for tests. */
 export function mockAttempts() {
   return attempts;
@@ -42,6 +48,7 @@ function asExercise(exercise: MockExercise, { subtopic }: MockExerciseSet) {
     docUrl,
     version: exercise.version,
     isAnswered: exercise.isAnswered,
+    isSaved: exercise.isSaved,
     options: options.map((option) => ({ __typename: 'ExerciseOption', ...option })),
     subtopic: {
       __typename: 'Subtopic',
@@ -50,6 +57,11 @@ function asExercise(exercise: MockExercise, { subtopic }: MockExerciseSet) {
       topic: { __typename: 'Topic', id: 'langgraph', name: subtopic.topicName },
     },
   };
+}
+
+interface Change {
+  id: string;
+  version: number;
 }
 
 // One response type for both outcomes, which the types of the MSW handlers need.
@@ -62,14 +74,31 @@ interface Answer {
 const refuse = (message: string, code?: string) =>
   HttpResponse.json<Answer>({ errors: [{ message, ...(code && { extensions: { code } }) }] });
 
-function submit({ exerciseId, version, response }: MockAttempt) {
-  const exercise = sets.flatMap((set) => set.exercises).find((item) => item.id === exerciseId);
-  if (!exercise) {
-    return refuse('Exercise not found');
+function findExercise(id: string) {
+  for (const set of sets) {
+    const exercise = set.exercises.find((item) => item.id === id);
+    if (exercise) {
+      return { set, exercise };
+    }
   }
+  return undefined;
+}
+
+/** Gives the exercise when a change of this version is allowed, and the refusal when not. */
+function checkChange(
+  id: string,
+  version: number,
+):
+  | { set: MockExerciseSet; exercise: MockExercise; refusal?: never }
+  | { refusal: HttpResponse<Answer>; set?: never; exercise?: never } {
+  const found = findExercise(id);
+  if (!found) {
+    return { refusal: refuse('Exercise not found') };
+  }
+  const { exercise } = found;
   if (exercise.failsOnce) {
     exercise.failsOnce = false;
-    return refuse('Something went wrong');
+    return { refusal: refuse('Something went wrong') };
   }
   if (exercise.changesElsewhere) {
     exercise.changesElsewhere = false;
@@ -77,7 +106,15 @@ function submit({ exerciseId, version, response }: MockAttempt) {
     exercise.question = `${exercise.question} (оновлене запитання)`;
   }
   if (exercise.version !== version) {
-    return refuse('The exercise has changed');
+    return { refusal: refuse('The exercise has changed') };
+  }
+  return found;
+}
+
+function submit({ exerciseId, version, response }: MockAttempt) {
+  const { exercise, refusal } = checkChange(exerciseId, version);
+  if (!exercise) {
+    return refusal;
   }
   exercise.version += 1;
   exercise.isAnswered = true;
@@ -92,6 +129,70 @@ function submit({ exerciseId, version, response }: MockAttempt) {
         version: exercise.version,
       },
     },
+  });
+}
+
+function toggleSaved(id: string) {
+  const found = findExercise(id);
+  if (!found) {
+    return refuse('Exercise not found');
+  }
+  const { set, exercise } = found;
+  if (exercise.failsOnce) {
+    exercise.failsOnce = false;
+    return refuse('Something went wrong');
+  }
+  exercise.isSaved = !exercise.isSaved;
+  return HttpResponse.json<Answer>({
+    data: { toggleExerciseSaved: asExercise(exercise, set) },
+  });
+}
+
+function update({ id, version, input }: Change & { input: UpdateExerciseInput }) {
+  const { set, exercise, refusal } = checkChange(id, version);
+  if (!exercise) {
+    return refusal;
+  }
+  const { options } = input;
+  const correct = options.filter((option) => option.isCorrect).length;
+  if (options.length > 0 && (options.length < 2 || correct !== 1)) {
+    return refuse('Options must be empty or have exactly one correct one');
+  }
+  exercise.version += 1;
+  const { question, answer, hint, explanation } = input;
+  Object.assign(exercise, { question, answer, hint, explanation });
+  exercise.options = options.map((option, index) => ({
+    id: option.id ? String(option.id) : `${id}-v${String(exercise.version)}-${String(index + 1)}`,
+    text: option.text,
+    isCorrect: option.isCorrect,
+  }));
+  exercise.shownAs = options.length > 0 ? 'QUIZ' : 'CARD';
+  return HttpResponse.json<Answer>({ data: { updateExercise: asExercise(exercise, set) } });
+}
+
+function remove({ id, version }: Change) {
+  const { set, exercise, refusal } = checkChange(id, version);
+  if (!exercise) {
+    return refusal;
+  }
+  set.exercises = set.exercises.filter((item) => item !== exercise);
+  return HttpResponse.json<Answer>({ data: { deleteExercise: id } });
+}
+
+function regenerate({ id, version }: Change) {
+  const { set, exercise, refusal } = checkChange(id, version);
+  if (!exercise) {
+    return refusal;
+  }
+  exercise.version += 1;
+  exercise.isAnswered = false;
+  exercise.question = `${exercise.question} (нове)`;
+  exercise.options = exercise.options.map((option) => ({
+    ...option,
+    id: `${option.id}-new`,
+  }));
+  return HttpResponse.json<Answer>({
+    data: { regenerateExercise: asExercise(exercise, set) },
   });
 }
 
@@ -118,4 +219,14 @@ export const exerciseHandlers = [
     });
   }),
   api.mutation('SubmitAttempt', ({ variables }) => submit(variables as unknown as MockAttempt)),
+  api.mutation('ToggleExerciseSaved', ({ variables }) => toggleSaved(variables.id as string)),
+  api.mutation('UpdateExercise', ({ variables }) =>
+    update(variables as unknown as Parameters<typeof update>[0]),
+  ),
+  api.mutation('DeleteExercise', ({ variables }) => remove(variables as unknown as Change)),
+  api.mutation('RegenerateExercise', async ({ variables }) => {
+    // The backend waits for the model.
+    await delay();
+    return regenerate(variables as unknown as Change);
+  }),
 ];

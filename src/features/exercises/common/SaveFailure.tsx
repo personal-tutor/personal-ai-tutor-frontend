@@ -3,7 +3,13 @@ import { LoadError } from '@/shared/ui/LoadError';
 import type { SaveState } from './useSubmitAttempt';
 
 /** Stays while the retry runs, so the focus stays on its button. */
-export function SaveFailure({ state, onRetry }: { state: SaveState; onRetry: () => void }) {
+interface SaveFailureProps {
+  state: SaveState;
+  isLocked: boolean;
+  onRetry: () => void;
+}
+
+export function SaveFailure({ state, isLocked, onRetry }: SaveFailureProps) {
   const [hasFailed, setHasFailed] = useState(false);
   if (state === 'failed' && !hasFailed) {
     setHasFailed(true);
@@ -14,7 +20,7 @@ export function SaveFailure({ state, onRetry }: { state: SaveState; onRetry: () 
   return (
     <LoadError
       message="Не вдалося зберегти відповідь"
-      busy={state === 'saving'}
+      busy={state === 'saving' || isLocked}
       onRetry={onRetry}
     />
   );

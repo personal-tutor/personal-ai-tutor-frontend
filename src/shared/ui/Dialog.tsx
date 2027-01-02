@@ -1,10 +1,12 @@
+import { ArrowLeft } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import styles from './Dialog.module.css';
+import menu from './Menu.module.css';
 
 interface DialogProps {
   title: string;
-  /** `sheet` sits at the bottom of a phone screen. */
-  variant?: 'center' | 'sheet';
+  /** `sheet` sits at the bottom of a phone screen, `screen` covers it and has a back button. */
+  variant?: 'center' | 'sheet' | 'screen';
   onClose: () => void;
   children: ReactNode;
 }
@@ -36,9 +38,20 @@ export function Dialog({ title, variant = 'center', onClose, children }: DialogP
         }
       }}
     >
-      <h2 id={titleId} className={styles.title}>
-        {title}
-      </h2>
+      {variant === 'screen' ? (
+        <div className={styles.header}>
+          <button className={menu.trigger} type="button" aria-label="Назад" onClick={onClose}>
+            <ArrowLeft aria-hidden="true" />
+          </button>
+          <h2 id={titleId} className={styles.heading}>
+            {title}
+          </h2>
+        </div>
+      ) : (
+        <h2 id={titleId} className={styles.title}>
+          {title}
+        </h2>
+      )}
       {children}
     </dialog>
   );

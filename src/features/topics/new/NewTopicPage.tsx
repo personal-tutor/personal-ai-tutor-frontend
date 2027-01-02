@@ -9,7 +9,7 @@ import { TextArea, TextField } from '@/shared/ui/TextField';
 import { BackToTopics } from '../common/BackToTopics';
 import { TOPIC_CONTEXT } from '../common/topicCache';
 import { CreateTopicMutation } from '../common/topicOperations';
-import { useIsShown } from '../common/useIsShown';
+import { useIsShown } from '@/shared/react/useIsShown';
 import { MAX_LINKS, validateNewTopic } from './validateNewTopic';
 import styles from './NewTopicPage.module.css';
 

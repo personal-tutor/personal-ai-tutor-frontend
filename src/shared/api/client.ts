@@ -41,6 +41,15 @@ function keepDataWithoutNetwork() {
   });
 }
 
+// urql sets its own signal to cancel requests, so the time limit is added here.
+export function timedFetch(timeoutMs: number) {
+  return (input: RequestInfo | URL, init?: RequestInit) => {
+    const timeout = AbortSignal.timeout(timeoutMs);
+    const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+    return fetch(input, { ...init, signal });
+  };
+}
+
 export function createClient({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}): Client {
   return new Client({
     url: '/graphql',
@@ -48,11 +57,6 @@ export function createClient({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}): Client {
     exchanges: [cacheExchange, keepCacheWithoutNetwork, keepDataWithoutNetwork(), fetchExchange],
     // urql uses GET for short queries by default, and Apollo Server blocks that as possible CSRF.
     preferGetMethod: false,
-    // urql sets its own signal to cancel requests, so the time limit is added here.
-    fetch: (input, init) => {
-      const timeout = AbortSignal.timeout(timeoutMs);
-      const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
-      return fetch(input, { ...init, signal });
-    },
+    fetch: timedFetch(timeoutMs),
   });
 }

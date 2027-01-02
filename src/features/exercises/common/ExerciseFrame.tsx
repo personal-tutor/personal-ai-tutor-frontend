@@ -11,11 +11,13 @@ interface ExerciseFrameProps {
   /** Where the close button and Esc lead. */
   closeTo: string;
   position?: { number: number; total: number };
+  /** Buttons for the shown exercise, at the end of the top bar. */
+  actions?: ReactNode;
   children: ReactNode;
 }
 
 /** The top bar and the column of every exercise, without the navigation of the app. */
-export function ExerciseFrame({ title, closeTo, position, children }: ExerciseFrameProps) {
+export function ExerciseFrame({ title, closeTo, position, actions, children }: ExerciseFrameProps) {
   const { close, linkProps } = useClose(closeTo);
   useKeys({ Escape: close });
 
@@ -31,6 +33,7 @@ export function ExerciseFrame({ title, closeTo, position, children }: ExerciseFr
             {`${String(position.number)} з ${String(position.total)}`}
           </p>
         )}
+        {actions && <div className={styles.barActions}>{actions}</div>}
       </header>
       {position && (
         <div className={styles.track} aria-hidden="true">
