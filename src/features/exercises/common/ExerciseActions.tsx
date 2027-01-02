@@ -173,7 +173,9 @@ export function ExerciseActions({
     } else {
       const read = await readExercise(subtopic.id, id);
       const current = read?.current;
-      // Only the response was lost: one new version with no answer is what this run makes.
+      // Only the response was lost: one new version with no answer is what this run makes. An
+      // edit from elsewhere of an unanswered exercise looks the same, and is shown without a
+      // notice: the API does not tell the two apart.
       const isApplied =
         Boolean(result.error?.networkError) &&
         current?.version === version + 1 &&

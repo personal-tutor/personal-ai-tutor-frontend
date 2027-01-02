@@ -601,6 +601,21 @@ describe('regenerating an exercise', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('tells about an answer saved elsewhere when the response was lost', async () => {
+    setExercises(firstQuiz);
+    const { user } = await openQuiz();
+    server.use(
+      api.mutation('RegenerateExercise', () => {
+        setExercises({ ...firstQuiz, version: 2, isAnswered: true });
+        return HttpResponse.error();
+      }),
+    );
+
+    await choose(user, 'Перегенерувати');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Вправа змінилася');
+  });
+
   it('tells about an old version and shows the current exercise', async () => {
     setExercises({ ...firstQuiz, changesElsewhere: true });
     const { user } = await openQuiz();
