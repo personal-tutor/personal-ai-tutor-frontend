@@ -1,7 +1,8 @@
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import styles from './ExerciseFrame.module.css';
+import { useClose } from './useClose';
 import { useKeys } from './useKeys';
 
 interface ExerciseFrameProps {
@@ -15,14 +16,13 @@ interface ExerciseFrameProps {
 
 /** The top bar and the column of every exercise, without the navigation of the app. */
 export function ExerciseFrame({ title, closeTo, position, children }: ExerciseFrameProps) {
-  const navigate = useNavigate();
-  // `replace`, so that Back does not open the closed exercise again.
-  useKeys({ Escape: () => void navigate(closeTo, { replace: true }) });
+  const { close, linkProps } = useClose(closeTo);
+  useKeys({ Escape: close });
 
   return (
     <div className={styles.frame}>
       <header className={styles.bar}>
-        <Link className={styles.close} to={closeTo} replace aria-label="Закрити">
+        <Link className={styles.close} {...linkProps} aria-label="Закрити">
           <X aria-hidden="true" />
         </Link>
         <h1 className={styles.hidden}>{title}</h1>

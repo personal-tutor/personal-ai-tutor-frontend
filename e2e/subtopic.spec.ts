@@ -107,6 +107,9 @@ test('a subtopic is generated on demand, from the topic', async ({ page }, testI
   await screenshot(page, testInfo, 'subtopic-quiz-empty');
   await page.getByRole('link', { name: 'Закрити' }).click();
   await expect(quiz).toBeVisible();
+  // Closing went back, so one more step back leaves the subtopic.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/topics\/langgraph$/);
 });
 
 test('a failed generation can be started again', async ({ page }, testInfo) => {

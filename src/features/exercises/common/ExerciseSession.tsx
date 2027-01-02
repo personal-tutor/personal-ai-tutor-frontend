@@ -5,6 +5,7 @@ import button from '@/shared/ui/Button.module.css';
 import { CardExercise } from './CardExercise';
 import { ExerciseFrame } from './ExerciseFrame';
 import { QuizExercise } from './QuizExercise';
+import { useClose } from './useClose';
 import styles from './ExerciseSession.module.css';
 
 interface ExerciseSessionProps {
@@ -73,6 +74,7 @@ export function ExerciseSession({ title, closeTo, exercises, emptyText }: Exerci
 
 function SessionEnd({ text, closeTo }: { text: string; closeTo: string }) {
   const ref = useRef<HTMLAnchorElement>(null);
+  const { linkProps } = useClose(closeTo);
   useEffect(() => {
     ref.current?.focus();
   }, []);
@@ -80,7 +82,7 @@ function SessionEnd({ text, closeTo }: { text: string; closeTo: string }) {
   return (
     <div className={styles.end}>
       <h2 className={styles.endText}>{text}</h2>
-      <Link ref={ref} className={button.primary} to={closeTo} replace>
+      <Link ref={ref} className={button.primary} {...linkProps}>
         Готово
       </Link>
     </div>

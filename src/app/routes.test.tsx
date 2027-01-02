@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
@@ -87,6 +87,45 @@ describe('exercise screens', () => {
       expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
     },
   );
+});
+
+describe('closing a quiz', () => {
+  const subtopic = '/topics/langgraph/subtopics/checkpointer';
+
+  function openSubtopicFrom(entries: string[]) {
+    const router = createMemoryRouter(routes, { initialEntries: entries });
+    render(
+      <Provider value={createClient()}>
+        <RouterProvider router={router} />
+      </Provider>,
+    );
+    return { user: userEvent.setup(), router };
+  }
+
+  it.each(['link', 'key'])('by the %s goes back, so Back leaves the subtopic', async (way) => {
+    const { user, router } = openSubtopicFrom(['/topics', subtopic]);
+    await user.click(await screen.findByRole('link', { name: 'Пройти квіз' }));
+    await screen.findByRole('heading', { level: 2 });
+
+    if (way === 'link') {
+      await user.click(screen.getByRole('link', { name: 'Закрити' }));
+    } else {
+      await user.keyboard('{Escape}');
+    }
+    await screen.findByRole('link', { name: 'Пройти квіз' });
+    await act(() => router.navigate(-1));
+
+    expect(router.state.location.pathname).toBe('/topics');
+  });
+
+  it('opened by its address goes to the subtopic', async () => {
+    const { user, router } = openSubtopicFrom([`${subtopic}/quiz`]);
+
+    await screen.findByRole('heading', { level: 2 });
+    await user.click(screen.getByRole('link', { name: 'Закрити' }));
+
+    expect(router.state.location.pathname).toBe(subtopic);
+  });
 });
 
 describe('unknown address', () => {
