@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { describe, expect, it } from 'vitest';
@@ -146,6 +146,42 @@ describe('the result of a repetition', () => {
     expect(await screen.findByRole('heading', { name: 'Вправи закінчилися' })).toBeVisible();
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
     expect(await screen.findByText('На сьогодні все')).toBeVisible();
+  });
+
+  it('takes from the server whether an answer was right', async () => {
+    setExercises(card);
+    const { user } = await openRepeat(card.question);
+    server.use(
+      api.mutation('SubmitAttempt', () =>
+        HttpResponse.json({
+          data: { submitAttempt: { __typename: 'AttemptResult', isCorrect: false, version: 2 } },
+        }),
+      ),
+    );
+
+    await rateCard(user, 'Знаю');
+
+    expect(await screen.findByRole('region', { name: 'Варто ще раз' })).toBeVisible();
+  });
+
+  it('counts an exercise answered twice once, and its mistake stays', async () => {
+    setExercises(firstQuiz);
+    const { user } = await openRepeat(firstQuiz.question);
+    await user.click(option('Хибний А'));
+    await user.click(option('Правильний'));
+    const menu = screen.getByRole('button', { name: 'Меню вправи' });
+    await waitFor(() => {
+      expect(menu).toHaveAttribute('aria-disabled', 'false');
+    });
+    await user.click(menu);
+    await user.click(screen.getByRole('button', { name: 'Перегенерувати' }));
+    await screen.findByRole('heading', { name: `${firstQuiz.question} (нове)` });
+
+    await answerQuiz(user, 'Правильний');
+
+    expect(await screen.findByRole('heading', { name: 'Повторено 1 вправу' })).toBeVisible();
+    expect(group('Варто ще раз').getByRole('listitem')).toHaveTextContent('1 помилка');
+    expect(screen.queryByRole('region', { name: 'Добре' })).not.toBeInTheDocument();
   });
 
   it('says that nothing more is due', async () => {

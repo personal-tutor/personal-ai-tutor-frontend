@@ -52,6 +52,7 @@ export const RepeatExercisesQuery = graphql(`
 export const SubmitAttemptMutation = graphql(`
   mutation SubmitAttempt($exerciseId: ID!, $version: Int!, $response: AttemptResponse!) {
     submitAttempt(exerciseId: $exerciseId, version: $version, response: $response) {
+      isCorrect
       version
     }
   }

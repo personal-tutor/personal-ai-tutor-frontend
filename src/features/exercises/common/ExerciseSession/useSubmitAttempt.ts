@@ -18,7 +18,10 @@ function hasOnlyNewAttempt(current: ShownExercise, shown: ShownExercise) {
   );
 }
 
-/** The rule of the API for mistakes: the first choice counts, and «Важко» is still known. */
+/**
+ * For a saved answer whose response was lost. The rule of the API: the first choice counts,
+ * and «Важко» is still known.
+ */
 function isCorrectResponse({ options }: ShownExercise, { quiz, card }: AttemptResponse) {
   return quiz
     ? options.some((option) => option.isCorrect && option.id === quiz.selectedOptionIds[0])
@@ -43,25 +46,26 @@ export function useSubmitAttempt({
   // A request with no response may have saved the answer on the server.
   const mayBeSaved = useRef(false);
 
-  function saved(version: number, response: AttemptResponse) {
+  function saved(version: number, isCorrect: boolean) {
     setState('saved');
-    onAttemptSaved(version, isCorrectResponse(exercise, response));
+    onAttemptSaved(version, isCorrect);
     return true;
   }
 
   async function send(response: AttemptResponse) {
     const { id: exerciseId, version, subtopic } = exercise;
     const result = await submitAttempt({ exerciseId, version, response });
-    if (!result.error) {
-      return saved(result.data?.submitAttempt.version ?? version + 1, response);
+    const attempt = result.data?.submitAttempt;
+    if (!result.error && attempt) {
+      return saved(attempt.version, attempt.isCorrect);
     }
-    mayBeSaved.current ||= Boolean(result.error.networkError);
+    mayBeSaved.current ||= Boolean(result.error?.networkError);
     const read = await readExercise(subtopic.id, exerciseId);
     if (read) {
       const { current } = read;
       // Saved already: sending it for the new version would count the showing twice.
       if (current && mayBeSaved.current && hasOnlyNewAttempt(current, exercise)) {
-        return saved(current.version, response);
+        return saved(current.version, isCorrectResponse(exercise, response));
       }
       if (current?.version !== version) {
         onReplaced(current);
