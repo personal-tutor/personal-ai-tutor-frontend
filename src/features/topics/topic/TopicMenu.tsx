@@ -1,6 +1,6 @@
 import { paths } from '@/shared/routing/paths';
 import { Archive, ArchiveRestore, EllipsisVertical, Pencil, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useMutation } from 'urql';
 import button from '@/shared/ui/Button.module.css';
@@ -11,12 +11,14 @@ import {
   DeleteTopicMutation,
   RestoreTopicMutation,
 } from '../common/topicOperations';
+import { useIsShown } from '../common/useIsShown';
 import styles from './TopicMenu.module.css';
 
 interface TopicMenuProps {
   id: string;
   name: string;
   isArchived: boolean;
+  canEditPlan: boolean;
 }
 
 const FAILED = {
@@ -25,21 +27,14 @@ const FAILED = {
   delete: 'Не вдалося видалити тему. Спробуйте ще раз.',
 };
 
-export function TopicMenu({ id, name, isArchived }: TopicMenuProps) {
+export function TopicMenu({ id, name, isArchived, canEditPlan }: TopicMenuProps) {
   const [open, setOpen] = useState<'menu' | 'confirmDelete' | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [archiving, archiveTopic] = useMutation(ArchiveTopicMutation);
   const [restoring, restoreTopic] = useMutation(RestoreTopicMutation);
   const [deleting, deleteTopic] = useMutation(DeleteTopicMutation);
   const navigate = useNavigate();
-  // A change can take seconds, and the user may be on another screen when it ends.
-  const isShown = useRef(false);
-  useEffect(() => {
-    isShown.current = true;
-    return () => {
-      isShown.current = false;
-    };
-  }, []);
+  const isShown = useIsShown();
   const busy = archiving.fetching || restoring.fetching || deleting.fetching;
 
   const close = () => {
@@ -87,10 +82,12 @@ export function TopicMenu({ id, name, isArchived }: TopicMenuProps) {
       {open === 'menu' && (
         <Dialog title="Тема" variant="sheet" onClose={close}>
           <div className={styles.items}>
-            <Link className={styles.item} to={paths.planEdit(id)}>
-              <Pencil aria-hidden="true" />
-              Редагувати план
-            </Link>
+            {canEditPlan && (
+              <Link className={styles.item} to={paths.planEdit(id)}>
+                <Pencil aria-hidden="true" />
+                Редагувати план
+              </Link>
+            )}
             <button
               className={styles.item}
               type="button"

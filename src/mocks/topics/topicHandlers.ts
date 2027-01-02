@@ -1,13 +1,19 @@
 import { HttpResponse } from 'msw/http';
 import { api } from '../api';
+import type { CreateTopicInput, UpdatePlanInput } from '@/gql/graphql';
+import { advance, failureOf, type MockRun } from './mockGeneration';
 import type { MockSubtopic, MockTopic } from './mockTopic';
 import { seedTopics } from './seedTopics';
 
 // The changes live in memory, so a reload of the page brings the seed topics back.
 let topics = structuredClone(seedTopics);
+const runs = new Map<string, MockRun>();
+let created = 0;
 
 export function setMockTopics(next: MockTopic[]) {
   topics = structuredClone(next);
+  runs.clear();
+  created = 0;
 }
 
 export function resetMockTopics() {
@@ -31,6 +37,9 @@ function asTopic(topic: MockTopic) {
     name: topic.name,
     status: topic.status,
     memoryState: topic.memoryState,
+    planVersion: topic.planVersion,
+    generation: topic.generation && { __typename: 'TopicGeneration', ...topic.generation },
+    sources: topic.sources.map((source) => ({ __typename: 'Source', ...source })),
     subtopicCount: subtopics.length,
     passedSubtopicCount: subtopics.filter((subtopic) => PASSED_STATES.has(subtopic.state)).length,
     nextSubtopic: next ? asSubtopic(next) : null,
@@ -70,6 +79,64 @@ function answer(field: string, value: unknown) {
   );
 }
 
+function createTopic(input: CreateTopicInput) {
+  created += 1;
+  const topic: MockTopic = {
+    id: `new-${String(created)}`,
+    name: input.name,
+    status: 'GENERATING',
+    memoryState: null,
+    sections: [],
+    planVersion: 1,
+    sources: [],
+    generation: { step: 'SEARCHING_SOURCES', errorCode: null },
+  };
+  topics.unshift(topic);
+  runs.set(topic.id, { polls: 0, failure: failureOf(input.name), input });
+  return asTopic(topic);
+}
+
+/** Starts a failed run again, which then succeeds. The monthly limit refuses it. */
+function retry(id: unknown) {
+  const topic = topics.find((item) => item.id === id);
+  const errorCode = topic?.generation?.errorCode;
+  if (!topic || !errorCode || errorCode === 'MONTHLY_LIMIT_REACHED') {
+    return undefined;
+  }
+  const input = runs.get(topic.id)?.input ?? { name: topic.name, links: [] };
+  runs.set(topic.id, { polls: 0, failure: null, input });
+  topic.generation = { step: 'SEARCHING_SOURCES', errorCode: null };
+  return asTopic(topic);
+}
+
+/** Refused when the client has read an older plan. */
+function updatePlan(id: unknown, input: UpdatePlanInput) {
+  const topic = topics.find((item) => item.id === id);
+  if (topic?.planVersion !== input.planVersion) {
+    return undefined;
+  }
+  topic.planVersion += 1;
+  const newId = (place: string) => `${topic.id}-${String(topic.planVersion)}-${place}`;
+  topic.sections = input.sections.map((section, at) => ({
+    id: String(section.id ?? newId(String(at))),
+    title: section.title,
+    subtopics: section.subtopics.map((subtopic, index) => ({
+      id: String(subtopic.id ?? newId(`${String(at)}-${String(index)}`)),
+      title: subtopic.title,
+      state: 'NOT_STARTED',
+    })),
+  }));
+  for (const source of topic.sources) {
+    source.approved = input.approvedSourceIds.map(String).includes(source.id);
+  }
+  return asTopic(topic);
+}
+
+function approvePlan(id: unknown, planVersion: unknown) {
+  const topic = topics.find((item) => item.id === id);
+  return topic?.planVersion === planVersion ? changeStatus(id, 'APPROVED') : undefined;
+}
+
 const isArchived = (topic: MockTopic) => topic.status === 'ARCHIVED';
 
 /** Gives the changed topic, or nothing when there is no such topic. */
@@ -93,8 +160,24 @@ export const topicHandlers = [
   }),
   api.query('Topic', ({ variables }) => {
     const topic = topics.find((item) => item.id === variables.id);
+    const run = topic && runs.get(topic.id);
+    if (topic && run) {
+      advance(topic, run);
+    }
     return answer('topic', topic && asTopic(topic));
   }),
+  api.mutation('CreateTopic', ({ variables }) =>
+    answer('createTopic', createTopic(variables.input as CreateTopicInput)),
+  ),
+  api.mutation('RetryTopicGeneration', ({ variables }) =>
+    answer('retryTopicGeneration', retry(variables.id)),
+  ),
+  api.mutation('UpdatePlan', ({ variables }) =>
+    answer('updatePlan', updatePlan(variables.id, variables.input as UpdatePlanInput)),
+  ),
+  api.mutation('ApprovePlan', ({ variables }) =>
+    answer('approvePlan', approvePlan(variables.id, variables.planVersion)),
+  ),
   api.mutation('ArchiveTopic', ({ variables }) =>
     answer('archiveTopic', changeStatus(variables.id, 'ARCHIVED')),
   ),

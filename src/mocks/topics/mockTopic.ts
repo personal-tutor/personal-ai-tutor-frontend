@@ -1,4 +1,11 @@
-import type { MemoryState, SubtopicState, TopicStatus } from '@/gql/graphql';
+import type {
+  MemoryState,
+  SourceKind,
+  SubtopicState,
+  TopicGenerationError,
+  TopicGenerationStep,
+  TopicStatus,
+} from '@/gql/graphql';
 
 export interface MockSubtopic {
   id: string;
@@ -12,12 +19,27 @@ export interface MockSection {
   subtopics: MockSubtopic[];
 }
 
+export interface MockSource {
+  id: string;
+  kind: SourceKind;
+  url: string | null;
+  approved: boolean;
+}
+
+export interface MockGeneration {
+  step: TopicGenerationStep | null;
+  errorCode: TopicGenerationError | null;
+}
+
 export interface MockTopic {
   id: string;
   name: string;
   status: TopicStatus;
   memoryState: MemoryState | null;
   sections: MockSection[];
+  planVersion: number;
+  sources: MockSource[];
+  generation: MockGeneration | null;
 }
 
 /** A topic with one section. The subtopic IDs are made from the topic ID. */
@@ -25,13 +47,21 @@ export function mockTopic(
   id: string,
   name: string,
   subtopics: [title: string, state: SubtopicState][] = [['Вступ', 'NOT_STARTED']],
-  { status = 'APPROVED', memoryState = null }: Partial<MockTopic> = {},
+  {
+    status = 'APPROVED',
+    memoryState = null,
+    sources = [],
+    generation = null,
+  }: Partial<MockTopic> = {},
 ): MockTopic {
   return {
     id,
     name,
     status,
     memoryState,
+    planVersion: 1,
+    sources,
+    generation,
     sections: [
       {
         id: `${id}-section`,

@@ -5,6 +5,9 @@ const langGraph: MockTopic = {
   name: 'LangGraph',
   status: 'APPROVED',
   memoryState: 'FADING',
+  planVersion: 1,
+  sources: [],
+  generation: null,
   sections: [
     {
       id: 'langgraph-basics',
@@ -59,7 +62,17 @@ export const seedTopics: MockTopic[] = [
     ],
     { memoryState: 'GAP' },
   ),
-  mockTopic('kubernetes', 'Kubernetes', [['Pods', 'NOT_STARTED']], { status: 'DRAFT' }),
+  mockTopic('kubernetes', 'Kubernetes', [['Pods', 'NOT_STARTED']], {
+    status: 'DRAFT',
+    sources: [
+      {
+        id: 'kubernetes-docs',
+        kind: 'OFFICIAL_DOC',
+        url: 'https://kubernetes.io/docs/',
+        approved: true,
+      },
+    ],
+  }),
   ...olderTopics,
   mockTopic('docker', 'Docker', [['Images', 'PASSED']], { status: 'ARCHIVED' }),
   mockTopic('rest', 'REST API', [['Методи', 'PASSED']], { status: 'ARCHIVED' }),

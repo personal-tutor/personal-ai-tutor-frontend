@@ -5,10 +5,13 @@ import button from '@/shared/ui/Button.module.css';
 import { LoadError } from '@/shared/ui/LoadError';
 import { Skeleton } from '@/shared/ui/Skeleton';
 import { BackToTopics } from '../common/BackToTopics';
+import { GenerationStatus } from './GenerationStatus';
+import { PlanApproval } from './PlanApproval';
 import { SubtopicRow } from './SubtopicRow';
 import { TOPIC_CONTEXT } from '../common/topicCache';
 import { TopicMenu } from './TopicMenu';
 import { TopicQuery } from '../common/topicOperations';
+import { usePolling } from './usePolling';
 import styles from './TopicPage.module.css';
 
 export function TopicPage() {
@@ -20,8 +23,11 @@ export function TopicPage() {
   });
   // While the address changes, urql still holds the previous topic.
   const topic = data?.topic.id === topicId ? data.topic : undefined;
+  const isPolling = topic?.status === 'GENERATING' && !topic.generation?.errorCode;
+  usePolling(isPolling, fetching, reexecute);
+  // While polling, the error stays until an answer comes: it would flicker at each request.
   const loadError =
-    error && !fetching && !stale ? (
+    error && (isPolling || !fetching) && !stale ? (
       <LoadError
         message="Не вдалося завантажити тему"
         onRetry={() => {
@@ -40,8 +46,8 @@ export function TopicPage() {
   }
 
   const { nextSubtopic } = topic;
-  return (
-    <div className={styles.page}>
+  const head = (
+    <>
       <BackToTopics />
       {loadError}
       <div className={styles.head}>
@@ -51,8 +57,33 @@ export function TopicPage() {
           id={topic.id}
           name={topic.name}
           isArchived={topic.status === 'ARCHIVED'}
+          // A new topic has its plan on this screen already, or has none yet.
+          canEditPlan={topic.status !== 'GENERATING' && topic.status !== 'DRAFT'}
         />
       </div>
+    </>
+  );
+
+  if (topic.status === 'GENERATING') {
+    return (
+      <div className={styles.page}>
+        {head}
+        <GenerationStatus key={topic.id} topicId={topic.id} generation={topic.generation} />
+      </div>
+    );
+  }
+  if (topic.status === 'DRAFT') {
+    return (
+      <div className={styles.page}>
+        {head}
+        <PlanApproval key={topic.id} topic={topic} />
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.page}>
+      {head}
       <p className={styles.progress}>
         Пройдено {`${String(topic.passedSubtopicCount)} з ${String(topic.subtopicCount)}`}
       </p>
