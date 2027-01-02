@@ -112,6 +112,15 @@
   font-size: var(--text-14);
 }
 
+/* `.secondary` shows a busy button; these are not waiting for anything. */
+.actions button.done {
+  cursor: default;
+}
+
+.actions button.paused {
+  cursor: not-allowed;
+}
+
 .note {
   margin: 0;
   color: var(--color-text-muted);

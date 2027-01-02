@@ -13,7 +13,8 @@ interface MessagePageProps {
   subtopicId: string;
   after: string | null;
   actions: AnswerActions;
-  isLimitReached: boolean;
+  /** The note about the monthly limit, when it is reached. */
+  limitNoteId: string | undefined;
 }
 
 /**
@@ -41,7 +42,9 @@ export function MessagePage({ after, ...page }: MessagePageProps) {
           <button
             className={button.secondary}
             type="button"
-            onClick={() => {
+            onClick={(event) => {
+              // The button goes away, and the focus of a keyboard user must not go with it.
+              event.currentTarget.closest<HTMLElement>('[role="region"]')?.focus();
               setOlderShown(true);
             }}
           >
@@ -70,11 +73,7 @@ export function MessagePage({ after, ...page }: MessagePageProps) {
                   {message.content}
                 </p>
               ) : (
-                <Answer
-                  message={message}
-                  actions={page.actions}
-                  isLimitReached={page.isLimitReached}
-                />
+                <Answer message={message} actions={page.actions} limitNoteId={page.limitNoteId} />
               )}
             </li>
           ))}

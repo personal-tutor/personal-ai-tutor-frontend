@@ -18,6 +18,38 @@ export function useQuestion(subtopicId: string, onFailure: () => void) {
   const [pending, setPending] = useState<string>();
   const [hasFailed, setFailed] = useState(false);
 
+  const firstPage = { id: subtopicId, after: null };
+
+  /** The messages of the first page, newest first. Empty until the chat is loaded. */
+  function shownMessages() {
+    const shown = client.readQuery(SubtopicMessagesQuery, firstPage, {
+      ...MESSAGES_CONTEXT,
+      requestPolicy: 'cache-only',
+    });
+    return shown?.data?.subtopic.messages.edges;
+  }
+
+  /**
+   * Only the response may be lost: then the question and its answer are saved. Asks the server,
+   * so that the saved answer is shown and not paid for again.
+   */
+  async function isSaved(question: string, before: ReturnType<typeof shownMessages>) {
+    const { data } = await client
+      .query(SubtopicMessagesQuery, firstPage, {
+        ...MESSAGES_CONTEXT,
+        requestPolicy: 'network-only',
+      })
+      .toPromise();
+    const [answer, asked] = data?.subtopic.messages.edges ?? [];
+    // Without the messages from before, an earlier answer to the same words would look new.
+    return (
+      before !== undefined &&
+      answer?.node.role === 'ASSISTANT' &&
+      asked?.node.content === question &&
+      !before.some(({ node }) => node.id === answer.node.id)
+    );
+  }
+
   async function send({ text }: { text: string }) {
     const question = text.trim();
     if (question === '') {
@@ -25,23 +57,16 @@ export function useQuestion(subtopicId: string, onFailure: () => void) {
     }
     setFailed(false);
     setPending(question);
+    const before = shownMessages();
     const { error } = await ask(
       { subtopicId, text: question },
       { fetch: timedFetch(MODEL_TIMEOUT_MS) },
     );
-    if (error) {
+    if (!error || (await isSaved(question, before))) {
+      reset();
+    } else {
       setFailed(true);
       onFailure();
-      // Only the response may be lost: then the saved answer is shown, not asked for again.
-      await client
-        .query(
-          SubtopicMessagesQuery,
-          { id: subtopicId, after: null },
-          { ...MESSAGES_CONTEXT, requestPolicy: 'network-only' },
-        )
-        .toPromise();
-    } else {
-      reset();
     }
     setPending(undefined);
   }

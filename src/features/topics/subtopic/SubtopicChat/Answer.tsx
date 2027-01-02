@@ -47,10 +47,10 @@ function Source({ source }: { source: NonNullable<Message['source']> }) {
 interface AnswerProps {
   message: Message;
   actions: AnswerActions;
-  isLimitReached: boolean;
+  limitNoteId: string | undefined;
 }
 
-export function Answer({ message, actions, isLimitReached }: AnswerProps) {
+export function Answer({ message, actions, limitNoteId }: AnswerProps) {
   const { id, content, source, isFromModelKnowledge } = message;
   const textId = useId();
   return (
@@ -71,16 +71,22 @@ export function Answer({ message, actions, isLimitReached }: AnswerProps) {
         {ACTIONS.map(([action, label, done]) => {
           const state = actions.stateOf(id, action);
           // A new exercise is written by the model, which the limit stops.
-          const isPaused = action === 'exercise' && isLimitReached && state !== 'done';
+          const isPaused = action === 'exercise' && limitNoteId !== undefined && state !== 'done';
           return (
             <button
               key={action}
-              className={button.secondary}
+              className={[
+                button.secondary,
+                state === 'done' && styles.done,
+                isPaused && styles.paused,
+              ]
+                .filter(Boolean)
+                .join(' ')}
               type="button"
               // Not `disabled`, which would drop the focus of a keyboard user.
               aria-disabled={state === 'running' || state === 'done' || isPaused}
               // Each answer has the same buttons: its text tells them apart.
-              aria-describedby={textId}
+              aria-describedby={isPaused ? `${textId} ${limitNoteId}` : textId}
               onClick={() => {
                 if (!isPaused) {
                   void actions.run(id, action);

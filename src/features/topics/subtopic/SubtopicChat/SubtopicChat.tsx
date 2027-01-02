@@ -27,10 +27,12 @@ export function SubtopicChat({ subtopicId }: { subtopicId: string }) {
     pause: !isOpen,
     context: USAGE_CONTEXT,
   });
-  const question = useQuestion(subtopicId, () => {
+  // A refusal may come from the monthly limit, which the chat then says.
+  const readUsageAgain = () => {
     readUsage({ requestPolicy: 'network-only' });
-  });
-  const actions = useAnswerActions();
+  };
+  const question = useQuestion(subtopicId, readUsageAgain);
+  const actions = useAnswerActions(readUsageAgain);
 
   // The sheet is a modal dialog, which moves the focus by itself.
   const focusField = useEffectEvent(question.focus);

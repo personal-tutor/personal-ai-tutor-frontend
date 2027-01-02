@@ -14,7 +14,7 @@ const EXERCISE_TYPES = ['Exercise'];
  * What was done with each answer. The API does not tell it, so it is known only until the page
  * is left.
  */
-export function useAnswerActions() {
+export function useAnswerActions(onFailure: () => void) {
   const [states, setStates] = useState<Record<string, ActionState | undefined>>({});
   const [, saveToSummary] = useMutation(SaveAnswerToSummaryMutation);
   const [, createExercise] = useMutation(CreateExerciseFromAnswerMutation);
@@ -34,6 +34,9 @@ export function useAnswerActions() {
         ? await saveToSummary({ messageId }, { fetch })
         : await createExercise({ messageId }, { fetch, additionalTypenames: EXERCISE_TYPES });
     setStates((all) => ({ ...all, [key]: error ? 'failed' : 'done' }));
+    if (error) {
+      onFailure();
+    }
   }
 
   return { stateOf, run };

@@ -83,6 +83,8 @@ describe('the saved messages', () => {
     expect(await chat.findByText('Запитання номер 24.')).toBeVisible();
     expect(chat.queryByText('Запитання номер 4.')).not.toBeInTheDocument();
     await user.click(chat.getByRole('button', { name: 'Показати раніші' }));
+    // The pressed button is gone, and the focus must not go with it.
+    expect(chat.getByRole('region', { name: 'Повідомлення' })).toHaveFocus();
 
     expect(await chat.findByText('Запитання номер 0.')).toBeVisible();
     const items = chat.getAllByRole('listitem').map((item) => item.textContent);
@@ -245,6 +247,38 @@ describe('asking a question', () => {
     expect(chat.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('is not kept when only the response was lost, so it is not paid for twice', async () => {
+    server.use(
+      api.mutation('AskQuestion', () => {
+        setMockChat({ 'rust-1': [QUESTION, ANSWER] });
+        return HttpResponse.error();
+      }),
+    );
+    const { user, chat } = await openChat([]);
+    await chat.findByText('Запитань ще немає. Запитайте про цю підтему.');
+
+    await user.type(chat.getByRole('textbox', { name: FIELD }), QUESTION.content);
+    await user.click(chat.getByRole('button', { name: SEND }));
+
+    expect(await chat.findByText('час життя')).toBeVisible();
+    await vi.waitFor(() => {
+      expect(chat.getByRole('textbox', { name: FIELD })).toHaveValue('');
+    });
+    expect(chat.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('stays when the same question was answered before and now failed', async () => {
+    server.use(api.mutation('AskQuestion', () => HttpResponse.error()));
+    const { user, chat } = await openChat();
+    await chat.findByText('час життя');
+
+    await user.type(chat.getByRole('textbox', { name: FIELD }), QUESTION.content);
+    await user.click(chat.getByRole('button', { name: SEND }));
+
+    expect(await chat.findByRole('alert')).toBeVisible();
+    expect(chat.getByRole('textbox', { name: FIELD })).toHaveValue(QUESTION.content);
+  });
+
   it('keeps the text while the chat is closed, and sends it once', async () => {
     let sent = 0;
     server.use(
@@ -294,6 +328,19 @@ describe('the monthly limit', () => {
       'true',
     );
     expect(sent).toBe(0);
+  });
+
+  it('is said after an action that it refused', async () => {
+    const { user, chat } = await openChat();
+    const button = await chat.findByRole('button', { name: TO_EXERCISE });
+    setMockChat({ 'rust-1': [QUESTION, ANSWER] }, { limitReached: true });
+
+    await user.click(button);
+
+    expect(await chat.findByText(PAUSED)).toBeVisible();
+    expect(chat.getByRole('button', { name: TO_EXERCISE })).toHaveAccessibleDescription(
+      new RegExp('Чат призупинено'),
+    );
   });
 
   it('is said after the question that reached it, which is not lost', async () => {
