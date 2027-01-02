@@ -19,11 +19,12 @@ type Documents = {
     "\n  fragment ShownExercise on Exercise {\n    id\n    version\n    shownAs\n    question\n    answer\n    hint\n    explanation\n    docUrl\n    isAnswered\n    isSaved\n    options {\n      id\n      text\n      isCorrect\n    }\n    subtopic {\n      id\n      title\n      topic {\n        id\n        name\n      }\n    }\n  }\n": typeof types.ShownExerciseFragmentDoc,
     "\n  query QuizExercises($id: ID!) {\n    subtopic(id: $id) {\n      id\n      exercises {\n        ...ShownExercise\n      }\n    }\n  }\n": typeof types.QuizExercisesDocument,
     "\n  query RepeatExercises {\n    today {\n      exercises {\n        ...ShownExercise\n      }\n    }\n  }\n": typeof types.RepeatExercisesDocument,
-    "\n  mutation SubmitAttempt($exerciseId: ID!, $version: Int!, $response: AttemptResponse!) {\n    submitAttempt(exerciseId: $exerciseId, version: $version, response: $response) {\n      version\n    }\n  }\n": typeof types.SubmitAttemptDocument,
+    "\n  mutation SubmitAttempt($exerciseId: ID!, $version: Int!, $response: AttemptResponse!) {\n    submitAttempt(exerciseId: $exerciseId, version: $version, response: $response) {\n      isCorrect\n      version\n    }\n  }\n": typeof types.SubmitAttemptDocument,
     "\n  mutation ToggleExerciseSaved($id: ID!) {\n    toggleExerciseSaved(id: $id) {\n      id\n      isSaved\n    }\n  }\n": typeof types.ToggleExerciseSavedDocument,
     "\n  mutation UpdateExercise($id: ID!, $version: Int!, $input: UpdateExerciseInput!) {\n    updateExercise(id: $id, version: $version, input: $input) {\n      ...ShownExercise\n    }\n  }\n": typeof types.UpdateExerciseDocument,
     "\n  mutation DeleteExercise($id: ID!, $version: Int!) {\n    deleteExercise(id: $id, version: $version)\n  }\n": typeof types.DeleteExerciseDocument,
     "\n  mutation RegenerateExercise($id: ID!, $version: Int!) {\n    regenerateExercise(id: $id, version: $version) {\n      ...ShownExercise\n    }\n  }\n": typeof types.RegenerateExerciseDocument,
+    "\n  query DueExercises {\n    today {\n      exercises {\n        id\n      }\n    }\n  }\n": typeof types.DueExercisesDocument,
     "\n  query Health {\n    health {\n      status\n    }\n  }\n": typeof types.HealthDocument,
     "\n  fragment TopicCard on Topic {\n    id\n    name\n    status\n    memoryState\n    passedSubtopicCount\n    subtopicCount\n  }\n": typeof types.TopicCardFragmentDoc,
     "\n  query Topics($after: String) {\n    topics(after: $after) {\n      totalCount\n      edges {\n        node {\n          id\n          ...TopicCard\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": typeof types.TopicsDocument,
@@ -43,11 +44,12 @@ const documents: Documents = {
     "\n  fragment ShownExercise on Exercise {\n    id\n    version\n    shownAs\n    question\n    answer\n    hint\n    explanation\n    docUrl\n    isAnswered\n    isSaved\n    options {\n      id\n      text\n      isCorrect\n    }\n    subtopic {\n      id\n      title\n      topic {\n        id\n        name\n      }\n    }\n  }\n": types.ShownExerciseFragmentDoc,
     "\n  query QuizExercises($id: ID!) {\n    subtopic(id: $id) {\n      id\n      exercises {\n        ...ShownExercise\n      }\n    }\n  }\n": types.QuizExercisesDocument,
     "\n  query RepeatExercises {\n    today {\n      exercises {\n        ...ShownExercise\n      }\n    }\n  }\n": types.RepeatExercisesDocument,
-    "\n  mutation SubmitAttempt($exerciseId: ID!, $version: Int!, $response: AttemptResponse!) {\n    submitAttempt(exerciseId: $exerciseId, version: $version, response: $response) {\n      version\n    }\n  }\n": types.SubmitAttemptDocument,
+    "\n  mutation SubmitAttempt($exerciseId: ID!, $version: Int!, $response: AttemptResponse!) {\n    submitAttempt(exerciseId: $exerciseId, version: $version, response: $response) {\n      isCorrect\n      version\n    }\n  }\n": types.SubmitAttemptDocument,
     "\n  mutation ToggleExerciseSaved($id: ID!) {\n    toggleExerciseSaved(id: $id) {\n      id\n      isSaved\n    }\n  }\n": types.ToggleExerciseSavedDocument,
     "\n  mutation UpdateExercise($id: ID!, $version: Int!, $input: UpdateExerciseInput!) {\n    updateExercise(id: $id, version: $version, input: $input) {\n      ...ShownExercise\n    }\n  }\n": types.UpdateExerciseDocument,
     "\n  mutation DeleteExercise($id: ID!, $version: Int!) {\n    deleteExercise(id: $id, version: $version)\n  }\n": types.DeleteExerciseDocument,
     "\n  mutation RegenerateExercise($id: ID!, $version: Int!) {\n    regenerateExercise(id: $id, version: $version) {\n      ...ShownExercise\n    }\n  }\n": types.RegenerateExerciseDocument,
+    "\n  query DueExercises {\n    today {\n      exercises {\n        id\n      }\n    }\n  }\n": types.DueExercisesDocument,
     "\n  query Health {\n    health {\n      status\n    }\n  }\n": types.HealthDocument,
     "\n  fragment TopicCard on Topic {\n    id\n    name\n    status\n    memoryState\n    passedSubtopicCount\n    subtopicCount\n  }\n": types.TopicCardFragmentDoc,
     "\n  query Topics($after: String) {\n    topics(after: $after) {\n      totalCount\n      edges {\n        node {\n          id\n          ...TopicCard\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": types.TopicsDocument,
@@ -93,7 +95,7 @@ export function graphql(source: "\n  query RepeatExercises {\n    today {\n     
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  mutation SubmitAttempt($exerciseId: ID!, $version: Int!, $response: AttemptResponse!) {\n    submitAttempt(exerciseId: $exerciseId, version: $version, response: $response) {\n      version\n    }\n  }\n"): (typeof documents)["\n  mutation SubmitAttempt($exerciseId: ID!, $version: Int!, $response: AttemptResponse!) {\n    submitAttempt(exerciseId: $exerciseId, version: $version, response: $response) {\n      version\n    }\n  }\n"];
+export function graphql(source: "\n  mutation SubmitAttempt($exerciseId: ID!, $version: Int!, $response: AttemptResponse!) {\n    submitAttempt(exerciseId: $exerciseId, version: $version, response: $response) {\n      isCorrect\n      version\n    }\n  }\n"): (typeof documents)["\n  mutation SubmitAttempt($exerciseId: ID!, $version: Int!, $response: AttemptResponse!) {\n    submitAttempt(exerciseId: $exerciseId, version: $version, response: $response) {\n      isCorrect\n      version\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -110,6 +112,10 @@ export function graphql(source: "\n  mutation DeleteExercise($id: ID!, $version:
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation RegenerateExercise($id: ID!, $version: Int!) {\n    regenerateExercise(id: $id, version: $version) {\n      ...ShownExercise\n    }\n  }\n"): (typeof documents)["\n  mutation RegenerateExercise($id: ID!, $version: Int!) {\n    regenerateExercise(id: $id, version: $version) {\n      ...ShownExercise\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query DueExercises {\n    today {\n      exercises {\n        id\n      }\n    }\n  }\n"): (typeof documents)["\n  query DueExercises {\n    today {\n      exercises {\n        id\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

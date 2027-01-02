@@ -12,6 +12,10 @@ export interface MockExercise {
   version: number;
   isAnswered: boolean;
   isSaved: boolean;
+  /** The repetition of today no longer gives it. A wrong answer keeps it due. */
+  isDone?: boolean;
+  /** For checks by hand and in the browser: the first check for due exercises after its answer fails. */
+  failsDueCheck?: boolean;
   /** For checks by hand and in the browser: the first save or change fails. */
   failsOnce?: boolean;
   /** The first save or change is refused, as if another tab had changed the exercise. */

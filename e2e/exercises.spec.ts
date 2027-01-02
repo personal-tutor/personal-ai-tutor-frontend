@@ -179,3 +179,48 @@ test('an exercise is regenerated, and a failure keeps the old one', async ({ pag
   await expect(question).toContainText('(нове)');
   await screenshot(page, testInfo, 'regenerated');
 });
+
+test('a repetition ends with its result and goes on', async ({ page }, testInfo) => {
+  await page.goto('/repeat');
+  const next = page.getByRole('button', { name: 'Далі' });
+  const know = page.getByRole('button', { name: 'Знаю', exact: true });
+  const retry = page.getByRole('button', { name: 'Спробувати ще раз' });
+
+  // Wrong first, so this one stays due.
+  await page.getByRole('button', { name: /Перекладає промпти/ }).click();
+  await page.getByRole('button', { name: RIGHT }).click();
+  await next.click();
+  await page.getByRole('button', { name: 'Показати відповідь' }).click();
+  await know.click();
+  // Changed elsewhere: the first answer is refused, the second is saved.
+  await page.getByRole('button', { name: /Часткове оновлення/ }).click();
+  await expect(page.getByRole('alert')).toContainText('Вправа змінилася');
+  await page.getByRole('button', { name: /Часткове оновлення/ }).click();
+  await next.click();
+  // The save of the last one fails once, and then the check for more exercises.
+  await page.getByRole('button', { name: 'Показати відповідь' }).click();
+  await know.click();
+  await retry.click();
+
+  await expect(page.getByRole('heading', { name: 'Повторено 4 вправи' })).toBeFocused();
+  await expect(page.getByRole('region', { name: 'Добре' })).toContainText('Edges');
+  await expect(page.getByRole('region', { name: 'Варто ще раз' })).toContainText(
+    'Checkpointer: 1 помилка',
+  );
+  await expect(page.getByRole('alert')).toContainText('Не вдалося перевірити');
+  await screenshot(page, testInfo, 'result-check-failed');
+  await retry.click();
+
+  const more = page.getByRole('button', { name: 'Ще 10' });
+  await expect(more).toBeFocused();
+  await screenshot(page, testInfo, 'result-more-due');
+  await more.click();
+  await expect(page.getByText('1 з 1')).toBeVisible();
+  await page.getByRole('button', { name: RIGHT }).click();
+  await next.click();
+
+  await expect(page.getByText('На сьогодні все')).toBeVisible();
+  await screenshot(page, testInfo, 'result-nothing-due');
+  await page.getByRole('link', { name: 'Готово' }).click();
+  await expect(page).toHaveURL('/');
+});

@@ -15,10 +15,12 @@ export interface MockAttempt {
 // The changes live in memory, so a reload of the page brings the seed exercises back.
 let sets = structuredClone(seedExercises);
 let attempts: MockAttempt[] = [];
+let dueCheckFails = false;
 
 export function setMockExercises(next: MockExerciseSet[]) {
   sets = structuredClone(next);
   attempts = [];
+  dueCheckFails = false;
 }
 
 export function resetMockExercises() {
@@ -118,12 +120,22 @@ function submit({ exerciseId, version, response }: MockAttempt) {
   }
   exercise.version += 1;
   exercise.isAnswered = true;
+  const correct = response.quiz
+    ? exercise.options.some(
+        (option) => option.isCorrect && option.id === response.quiz.selectedOptionIds[0],
+      )
+    : response.card.rating !== 'AGAIN';
+  exercise.isDone = correct;
+  if (exercise.failsDueCheck) {
+    exercise.failsDueCheck = false;
+    dueCheckFails = true;
+  }
   attempts.push({ exerciseId, version, response });
   return HttpResponse.json<Answer>({
     data: {
       submitAttempt: {
         __typename: 'AttemptResult',
-        isCorrect: true,
+        isCorrect: correct,
         isMistakeOpen: false,
         nextDueAt: '2027-01-05T09:00:00Z',
         version: exercise.version,
@@ -196,6 +208,15 @@ function regenerate({ id, version }: Change) {
   });
 }
 
+function today() {
+  const due = sets.flatMap((set) =>
+    set.exercises.filter((item) => !item.isDone).map((item) => asExercise(item, set)),
+  );
+  return HttpResponse.json<Answer>({
+    data: { today: { __typename: 'Today', exercises: due.slice(0, 10) } },
+  });
+}
+
 export const exerciseHandlers = [
   api.query('QuizExercises', ({ variables }) => {
     const set = sets.find((item) => item.subtopic.id === variables.id);
@@ -212,11 +233,13 @@ export const exerciseHandlers = [
       },
     });
   }),
-  api.query('RepeatExercises', () => {
-    const due = sets.flatMap((set) => set.exercises.map((exercise) => asExercise(exercise, set)));
-    return HttpResponse.json<Answer>({
-      data: { today: { __typename: 'Today', exercises: due.slice(0, 10) } },
-    });
+  api.query('RepeatExercises', () => today()),
+  api.query('DueExercises', () => {
+    if (dueCheckFails) {
+      dueCheckFails = false;
+      return refuse('Something went wrong');
+    }
+    return today();
   }),
   api.mutation('SubmitAttempt', ({ variables }) => submit(variables as unknown as MockAttempt)),
   api.mutation('ToggleExerciseSaved', ({ variables }) => toggleSaved(variables.id as string)),
