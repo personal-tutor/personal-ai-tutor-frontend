@@ -4,7 +4,7 @@ import { useQuery } from 'urql';
 import button from '@/shared/ui/Button.module.css';
 import { LoadError } from '@/shared/ui/LoadError/LoadError';
 import { Skeleton } from '@/shared/ui/Skeleton/Skeleton';
-import { BackToTopics } from '../common/BackToTopics/BackToTopics';
+import { BackToTopics } from '../common/BackToTopics';
 import { GenerationStatus } from './GenerationStatus/GenerationStatus';
 import { PlanApproval } from './PlanApproval/PlanApproval';
 import { SubtopicRow } from './SubtopicRow/SubtopicRow';

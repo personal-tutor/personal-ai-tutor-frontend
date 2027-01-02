@@ -6,7 +6,7 @@ import { useMutation } from 'urql';
 import { paths } from '@/shared/routing/paths';
 import button from '@/shared/ui/Button.module.css';
 import { TextArea, TextField } from '@/shared/ui/TextField/TextField';
-import { BackToTopics } from '../common/BackToTopics/BackToTopics';
+import { BackToTopics } from '../common/BackToTopics';
 import { TOPIC_CONTEXT } from '../common/topicCache';
 import { CreateTopicMutation } from '../common/topicOperations';
 import { useIsShown } from '@/shared/react/useIsShown';

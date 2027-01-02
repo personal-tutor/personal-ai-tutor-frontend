@@ -1,5 +1,5 @@
 import { ArchiveListPage } from './ArchiveListPage/ArchiveListPage';
-import { BackToTopics } from '../common/BackToTopics/BackToTopics';
+import { BackToTopics } from '../common/BackToTopics';
 import styles from '../common/TopicList.module.css';
 
 export function ArchivePage() {
