@@ -34,14 +34,14 @@ export function ExerciseSession({ title, closeTo, exercises, emptyText }: Exerci
   // Grows when the same exercise must be shown from the start.
   const [showing, setShowing] = useState(0);
   const [notice, setNotice] = useState<string>();
-  const [failure, setFailure] = useState<string>();
+  // Kept with its exercise: a request can fail after the user moved on.
+  const [failure, setFailure] = useState<{ id: string; message: string }>();
   const [pending, setPending] = useState<PendingChange>();
   const [isSending, setSending] = useState(false);
   const exercise = queue[index];
 
   function next() {
     setNotice(undefined);
-    setFailure(undefined);
     setIndex(index + 1);
   }
 
@@ -86,7 +86,9 @@ export function ExerciseSession({ title, closeTo, exercises, emptyText }: Exerci
             pending={pending}
             isSending={isSending}
             onPendingChange={setPending}
-            onFailure={setFailure}
+            onFailure={(message) => {
+              setFailure(message ? { id: exercise.id, message } : undefined);
+            }}
             onSavedChange={(isSaved) => {
               update(exercise.id, { isSaved });
             }}
@@ -113,9 +115,9 @@ export function ExerciseSession({ title, closeTo, exercises, emptyText }: Exerci
           {notice}
         </p>
       )}
-      {failure && (
+      {failure && failure.id === exercise?.id && (
         <p role="alert" className={styles.failure}>
-          {failure}
+          {failure.message}
         </p>
       )}
       {pending && (

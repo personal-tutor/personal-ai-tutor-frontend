@@ -68,6 +68,36 @@ describe('saving an exercise', () => {
     expect(mockExercise('first')?.isSaved).toBe(false);
   });
 
+  it('does not show a late failure on the next exercise', async () => {
+    setExercises(firstQuiz, secondQuiz);
+    const { user } = await openQuiz();
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let isAnswered = false;
+    server.use(
+      api.mutation('ToggleExerciseSaved', async () => {
+        await held;
+        isAnswered = true;
+        return HttpResponse.error();
+      }),
+    );
+    await user.click(saveButton());
+    await user.click(option('Правильний'));
+    await waitForSaved();
+    await user.click(screen.getByRole('button', NEXT));
+
+    release();
+    await waitFor(() => {
+      expect(isAnswered).toBe(true);
+    });
+    // The exercise is read again before the failure is told.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('says when it failed and keeps the old state', async () => {
     setExercises({ ...firstQuiz, failsOnce: true });
     const { user } = await openQuiz();
@@ -231,6 +261,7 @@ describe('editing an exercise', () => {
     await submitForm(user);
 
     expect(await screen.findByRole('button', { name: /^Інший/ })).toBeVisible();
+    expect(heading(firstQuiz.question)).toHaveFocus();
     expect(option('Правильний')).not.toHaveTextContent('Правильно');
     expect(screen.queryByRole('button', NEXT)).not.toBeInTheDocument();
   });
@@ -310,7 +341,7 @@ describe('deleting an exercise', () => {
     expect(mockExercise('first')).toBeDefined();
     await user.click(button('Видалити'));
 
-    expect(await screen.findByRole('heading', { name: secondQuiz.question })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: secondQuiz.question })).toHaveFocus();
     expect(screen.getByText('1 з 1')).toBeVisible();
     expect(mockExercise('first')).toBeUndefined();
   });
@@ -334,6 +365,7 @@ describe('deleting an exercise', () => {
     await user.click(button('Видалити'));
 
     expect(await screen.findByRole('heading', { name: 'Вправи закінчилися' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Готово' })).toHaveFocus();
     expect(screen.queryByRole('button', { name: 'Меню вправи' })).not.toBeInTheDocument();
   });
 
@@ -379,7 +411,11 @@ describe('regenerating an exercise', () => {
     release();
 
     const next = `${firstQuiz.question} (нове)`;
-    expect(await screen.findByRole('heading', { name: next })).toBeVisible();
+    const changed = await screen.findByRole('heading', { name: next });
+    // Not the removed menu button: the new exercise takes the focus, in an effect.
+    await waitFor(() => {
+      expect(changed).toHaveFocus();
+    });
     expect(menuButton()).toHaveAttribute('aria-disabled', 'false');
     expect(option('Правильний')).toHaveAttribute('aria-disabled', 'false');
   });
