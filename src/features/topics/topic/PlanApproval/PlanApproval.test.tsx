@@ -278,6 +278,25 @@ describe('the approval of a plan', () => {
     expect(titles('Основи')).toEqual(['Lifetimes']);
   });
 
+  it('says why for the title and for the section at once', async () => {
+    const full = Array.from({ length: 30 }, (_, index) => ({
+      id: `full-${String(index)}`,
+      title: `Підтема ${String(index + 1)}`,
+      state: 'NOT_STARTED' as const,
+    }));
+    setMockTopics([{ ...draft, sections: [{ id: 's1', title: 'Далі', subtopics: full }] }]);
+    const { user } = openTopicsAt('/topics/rust');
+    await user.click(await screen.findByRole('button', { name: 'Додати підтему' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Нова підтема' }));
+
+    await user.click(dialog.getByRole('button', { name: 'Додати' }));
+
+    const title = dialog.getByRole('textbox', { name: 'Назва підтеми' });
+    expect(title).toHaveAccessibleDescription('Напишіть назву підтеми');
+    expect(title).toHaveFocus();
+    expect(dialog.getByRole('combobox', { name: 'Розділ' })).toBeInvalid();
+  });
+
   it('leaves out a section without subtopics, and needs one subtopic', async () => {
     const sent = sentPlans();
     const { user } = await openDraft();

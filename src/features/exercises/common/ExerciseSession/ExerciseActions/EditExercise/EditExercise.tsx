@@ -1,28 +1,30 @@
 import { Plus, Trash2 } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type SyntheticEvent } from 'react';
+import { useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
+import { useFieldArray, useForm } from 'react-hook-form';
 import type { ShownExerciseFragment, UpdateExerciseInput } from '@/gql/graphql';
 import button from '@/shared/ui/Button.module.css';
 import { Dialog } from '@/shared/ui/Dialog/Dialog';
+import { ErrorMessage } from '@/shared/ui/ErrorMessage/ErrorMessage';
+import { TextArea } from '@/shared/ui/Field/Field';
 import menu from '@/shared/ui/Menu.module.css';
-import { TextArea } from '@/shared/ui/TextField/TextField';
 import styles from './EditExercise.module.css';
 import {
-  validateExercise,
-  type DraftErrors,
-  type DraftOption,
-  type ExerciseDraft,
-  type TextName,
-} from './validateExercise';
+  checkFilled,
+  checkOptions,
+  exerciseInput,
+  formOf,
+  type ExerciseForm,
+} from './exerciseForm';
 
 const MAX_OPTIONS = 10;
 
-const FIELDS: [name: TextName, label: string, maxLength: number, rows: number][] = [
+const FIELDS = [
   ['question', 'Питання', 2000, 3],
   ['answer', 'Відповідь', 5000, 4],
   ['hint', 'Підказка', 5000, 2],
   ['explanation', 'Пояснення', 5000, 4],
-];
+] as const;
 
 interface EditExerciseProps {
   exercise: ShownExerciseFragment;
@@ -40,81 +42,69 @@ export function EditExercise({
   onSubmit,
   onClose,
 }: EditExerciseProps) {
-  // A draft of the user: it does not follow the exercise.
-  const [draft, setDraft] = useState<ExerciseDraft>(() => ({
-    question: exercise.question,
-    answer: exercise.answer,
-    hint: exercise.hint,
-    explanation: exercise.explanation,
-    options: exercise.options.map(({ id, text, isCorrect }) => ({
-      key: id,
-      id,
-      text,
-      isCorrect,
-    })),
-  }));
-  const [errors, setErrors] = useState<DraftErrors>();
+  // The values of the form are a draft of the user: they do not follow the exercise.
+  const {
+    register,
+    control,
+    handleSubmit,
+    getValues,
+    formState: { errors, submitCount },
+  } = useForm<ExerciseForm>({ defaultValues: formOf(exercise), shouldFocusError: false });
+  const options = useFieldArray({
+    control,
+    name: 'options',
+    rules: { validate: (items) => checkOptions(items, getValues('correct')) },
+  });
   const added = useRef(0);
-  const correctName = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
+  const listError = errors.options?.root?.message;
 
-  // On a phone the refused field can be far above the button that was pressed.
+  // On a phone the refused field can be far above the button that was pressed. Not the focus
+  // of the library: the refusal of the whole list is not a field.
   useEffect(() => {
-    if (errors) {
-      const form = formRef.current;
-      form?.querySelector<HTMLElement>('[aria-invalid="true"], [data-refused]')?.focus();
+    if (submitCount > 0) {
+      formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-refused]')?.focus();
     }
-  }, [errors]);
+  }, [submitCount]);
 
-  function setOptions(change: (options: DraftOption[]) => DraftOption[]) {
-    setDraft((current) => ({ ...current, options: change(current.options) }));
-  }
-
-  // The pressed button goes away (with ten options, also «Додати»), so the focus is moved.
   function addOption() {
     added.current += 1;
-    const key = `new-${String(added.current)}`;
-    flushSync(() => {
-      setOptions((options) => [...options, { key, text: '', isCorrect: false }]);
-    });
-    formRef.current?.querySelector<HTMLElement>(`[data-option="${key}"] textarea`)?.focus();
+    // The new field gets the focus: with ten options the pressed button goes away.
+    options.append({ optionKey: `new-${String(added.current)}`, text: '' });
   }
 
-  function removeOption(key: string) {
+  // The pressed button goes away, so the focus is moved.
+  function removeOption(index: number) {
     flushSync(() => {
-      setOptions((options) => options.filter((item) => item.key !== key));
+      options.remove(index);
     });
     addRef.current?.focus();
   }
 
-  function submit(event: SyntheticEvent) {
-    event.preventDefault();
-    if (isSaving) {
-      return;
-    }
-    const result = validateExercise(draft);
-    setErrors(result.errors);
-    if (result.input) {
-      onSubmit(result.input);
-    }
-  }
-
   return (
     <Dialog title="Редагувати вправу" variant="screen" onClose={onClose}>
-      <form ref={formRef} className={styles.form} noValidate onSubmit={submit}>
+      <form
+        ref={formRef}
+        className={styles.form}
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!isSaving) {
+            void handleSubmit((form) => {
+              onSubmit(exerciseInput(form));
+            })(event);
+          }
+        }}
+      >
         {FIELDS.map(([name, label, maxLength, rows]) => (
           <TextArea
             key={name}
             label={label}
             rows={rows}
             maxLength={maxLength}
-            value={draft[name]}
-            error={errors?.fields[name]}
-            onChange={(event) => {
-              const { value } = event.target;
-              setDraft((current) => ({ ...current, [name]: value }));
-            }}
+            error={errors[name]?.message}
+            {...register(name, { validate: checkFilled })}
           />
         ))}
         <fieldset className={styles.options}>
@@ -122,43 +112,32 @@ export function EditExercise({
           <p className={styles.note}>
             Позначте правильний. Без варіантів вправа буде лише карткою.
           </p>
-          {draft.options.map((option, index) => {
+          {options.fields.map((option, index) => {
             const number = String(index + 1);
             return (
-              <div key={option.key} className={styles.option} data-option={option.key}>
+              <div key={option.id} className={styles.option}>
                 <input
                   className={styles.correct}
                   type="radio"
-                  name={correctName}
+                  value={option.optionKey}
                   aria-label={`Варіант ${number} правильний`}
-                  checked={option.isCorrect}
-                  onChange={() => {
-                    setOptions((options) =>
-                      options.map((item) => ({ ...item, isCorrect: item.key === option.key })),
-                    );
-                  }}
+                  {...register('correct', { deps: 'options' })}
                 />
                 <TextArea
                   label={`Варіант ${number}`}
                   rows={2}
                   maxLength={500}
-                  value={option.text}
-                  error={errors?.options[option.key]}
-                  onChange={(event) => {
-                    const { value } = event.target;
-                    setOptions((options) =>
-                      options.map((item) =>
-                        item.key === option.key ? { ...item, text: value } : item,
-                      ),
-                    );
-                  }}
+                  error={errors.options?.[index]?.text?.message}
+                  {...register(`options.${String(index)}.text` as `options.${number}.text`, {
+                    validate: checkFilled,
+                  })}
                 />
                 <button
                   className={menu.trigger}
                   type="button"
                   aria-label={`Прибрати варіант ${number}`}
                   onClick={() => {
-                    removeOption(option.key);
+                    removeOption(index);
                   }}
                 >
                   <Trash2 aria-hidden="true" />
@@ -166,12 +145,12 @@ export function EditExercise({
               </div>
             );
           })}
-          {errors?.list && (
-            <p role="alert" className={styles.error} tabIndex={-1} data-refused>
-              {errors.list}
-            </p>
+          {listError && (
+            <ErrorMessage tabIndex={-1} data-refused>
+              {listError}
+            </ErrorMessage>
           )}
-          {draft.options.length < MAX_OPTIONS && (
+          {options.fields.length < MAX_OPTIONS && (
             <button ref={addRef} className={button.secondary} type="button" onClick={addOption}>
               <Plus aria-hidden="true" />
               Додати варіант
@@ -179,11 +158,7 @@ export function EditExercise({
           )}
         </fieldset>
         <div className={styles.actions}>
-          {failure && (
-            <p role="alert" className={styles.error}>
-              {failure}
-            </p>
-          )}
+          {failure && <ErrorMessage>{failure}</ErrorMessage>}
           <button className={button.primary} type="submit" aria-disabled={isSaving}>
             Зберегти
           </button>

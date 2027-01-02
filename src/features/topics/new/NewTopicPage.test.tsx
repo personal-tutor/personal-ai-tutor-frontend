@@ -45,6 +45,21 @@ describe('NewTopicPage', () => {
     expect(screen.queryByText('Напишіть назву теми')).not.toBeInTheDocument();
   });
 
+  it('keeps the reason of a link until the link is right', async () => {
+    const { user } = openTopicsAt('/topics/new');
+    await user.type(nameField(), 'Rust');
+    const link = screen.getByRole('textbox', { name: 'Посилання 1' });
+    await user.type(link, 'example.com');
+    await user.click(screen.getByRole('button', { name: SUBMIT }));
+
+    await user.type(link, '/book');
+    expect(link).toBeInvalid();
+
+    await user.clear(link);
+    await user.type(link, 'https://example.com');
+    expect(link).toBeValid();
+  });
+
   it('refuses a link without http and a name that is too long', async () => {
     const sent = sentTopics();
     const { user } = openTopicsAt('/topics/new');

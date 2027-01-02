@@ -1,5 +1,5 @@
 import { useId, type ComponentPropsWithRef } from 'react';
-import styles from './TextField.module.css';
+import styles from './Field.module.css';
 
 interface FieldProps {
   label: string;
@@ -50,6 +50,21 @@ export function TextArea({
     <div className={styles.field}>
       <label htmlFor={control.id}>{label}</label>
       <textarea {...textarea} {...control} />
+      <FieldError id={errorId} error={error} />
+    </div>
+  );
+}
+
+export function SelectField({
+  label,
+  error,
+  ...select
+}: FieldProps & ComponentPropsWithRef<'select'>) {
+  const { control, errorId } = useFieldProps(error);
+  return (
+    <div className={styles.field}>
+      <label htmlFor={control.id}>{label}</label>
+      <select {...select} {...control} />
       <FieldError id={errorId} error={error} />
     </div>
   );

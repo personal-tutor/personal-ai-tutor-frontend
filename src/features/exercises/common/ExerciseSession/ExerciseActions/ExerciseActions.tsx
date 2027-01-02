@@ -5,6 +5,7 @@ import { useFragment as readFragment } from '@/gql';
 import type { ShownExerciseFragment as ShownExercise, UpdateExerciseInput } from '@/gql/graphql';
 import { timedFetch } from '@/shared/api/client';
 import { useIsShown } from '@/shared/react/useIsShown';
+import { ConfirmDialog } from '@/shared/ui/ConfirmDialog/ConfirmDialog';
 import button from '@/shared/ui/Button.module.css';
 import { Dialog } from '@/shared/ui/Dialog/Dialog';
 import menu from '@/shared/ui/Menu.module.css';
@@ -266,18 +267,14 @@ export function ExerciseActions({
         />
       )}
       {open === 'confirmDelete' && (
-        <Dialog title="Видалити вправу?" onClose={close}>
-          <p>Вправа та її історія повторень зникнуть. Це не можна скасувати.</p>
-          <div className={menu.actions}>
-            {/* First, so that the dialog starts with the focus on the safe button. */}
-            <button className={button.secondary} type="button" onClick={close}>
-              Скасувати
-            </button>
-            <button className={button.danger} type="button" onClick={() => void remove()}>
-              Видалити
-            </button>
-          </div>
-        </Dialog>
+        <ConfirmDialog
+          title="Видалити вправу?"
+          confirmLabel="Видалити"
+          onConfirm={() => void remove()}
+          onClose={close}
+        >
+          Вправа та її історія повторень зникнуть. Це не можна скасувати.
+        </ConfirmDialog>
       )}
     </>
   );

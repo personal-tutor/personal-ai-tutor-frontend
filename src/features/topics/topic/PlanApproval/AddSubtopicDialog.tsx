@@ -1,8 +1,7 @@
-import { useId, useState, type SubmitEvent } from 'react';
-import { flushSync } from 'react-dom';
+import { useForm } from 'react-hook-form';
 import button from '@/shared/ui/Button.module.css';
 import { Dialog } from '@/shared/ui/Dialog/Dialog';
-import { TextField } from '@/shared/ui/TextField/TextField';
+import { SelectField, TextField } from '@/shared/ui/Field/Field';
 import { isFull, MAX_SUBTOPICS, type DraftSection } from './planDraft';
 import styles from './PlanApproval.module.css';
 
@@ -16,79 +15,58 @@ interface AddSubtopicDialogProps {
 }
 
 export function AddSubtopicDialog({ sections, onAdd, onClose }: AddSubtopicDialogProps) {
-  const [title, setTitle] = useState('');
-  const [sectionId, setSectionId] = useState(sections.at(-1)?.id ?? '');
-  const [errors, setErrors] = useState<{ title?: string; section?: string }>({});
-  const selectId = useId();
-  const sectionErrorId = `${selectId}-error`;
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({ defaultValues: { title: '', sectionId: sections.at(-1)?.id ?? '' } });
 
-  function check(value: string) {
-    const section = sections.find((item) => item.id === sectionId);
-    if (value === '') {
-      return { title: 'Напишіть назву підтеми' };
+  function checkTitle(value: string) {
+    const title = value.trim();
+    if (title === '') {
+      return 'Напишіть назву підтеми';
     }
-    if (value.length > MAX_TITLE_LENGTH) {
-      return { title: `Назва має бути не довшою за ${String(MAX_TITLE_LENGTH)} символів` };
-    }
-    if (isFull(section)) {
-      return { section: `У розділі вже ${String(MAX_SUBTOPICS)} підтем. Виберіть інший.` };
-    }
-    return null;
+    return (
+      title.length <= MAX_TITLE_LENGTH ||
+      `Назва має бути не довшою за ${String(MAX_TITLE_LENGTH)} символів`
+    );
   }
 
-  function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const value = title.trim();
-    const found = check(value);
-    if (!found) {
-      onAdd(sectionId, value);
-      return;
-    }
-    flushSync(() => {
-      setErrors(found);
-    });
-    form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  function checkSection(sectionId: string) {
+    return (
+      !isFull(sections.find((section) => section.id === sectionId)) ||
+      `У розділі вже ${String(MAX_SUBTOPICS)} підтем. Виберіть інший.`
+    );
   }
 
   return (
     <Dialog title="Нова підтема" variant="sheet" onClose={onClose}>
-      <form className={styles.dialogForm} noValidate onSubmit={submit}>
+      <form
+        className={styles.dialogForm}
+        noValidate
+        onSubmit={(event) =>
+          void handleSubmit(({ title, sectionId }) => {
+            onAdd(sectionId, title.trim());
+          })(event)
+        }
+      >
         <TextField
           label="Назва підтеми"
           required
-          value={title}
-          error={errors.title}
-          onChange={(event) => {
-            setTitle(event.target.value);
-            setErrors({});
-          }}
+          error={errors.title?.message}
+          {...register('title', { validate: checkTitle })}
         />
-        <label className={styles.selectLabel} htmlFor={selectId}>
-          Розділ
-        </label>
-        <select
-          id={selectId}
-          className={styles.select}
-          value={sectionId}
-          aria-invalid={Boolean(errors.section)}
-          aria-describedby={errors.section ? sectionErrorId : undefined}
-          onChange={(event) => {
-            setSectionId(event.target.value);
-            setErrors({});
-          }}
+        <SelectField
+          label="Розділ"
+          error={errors.sectionId?.message}
+          {...register('sectionId', { validate: checkSection })}
         >
           {sections.map((section) => (
             <option key={section.id} value={section.id}>
               {section.title}
             </option>
           ))}
-        </select>
-        {errors.section && (
-          <p id={sectionErrorId} className={styles.failure}>
-            {errors.section}
-          </p>
-        )}
+        </SelectField>
         <div className={styles.dialogActions}>
           <button className={button.secondary} type="button" onClick={onClose}>
             Скасувати

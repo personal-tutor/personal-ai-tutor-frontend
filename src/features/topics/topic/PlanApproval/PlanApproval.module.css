@@ -124,11 +124,6 @@
   opacity: 0.35;
 }
 
-.failure {
-  margin: 0;
-  color: var(--color-gap);
-}
-
 .approve {
   justify-self: stretch;
 }
@@ -141,25 +136,6 @@
   margin: 0;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.selectLabel {
-  font-size: var(--text-14);
-  font-weight: 600;
-}
-
-.select {
-  min-height: var(--touch-target);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-text-muted);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-}
-
-.select[aria-invalid='true'] {
-  border-color: var(--color-gap);
 }
 
 .dialogActions {
