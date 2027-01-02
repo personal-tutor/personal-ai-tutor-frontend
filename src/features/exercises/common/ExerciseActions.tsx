@@ -66,7 +66,8 @@ export function ExerciseActions({
   const [, deleteExercise] = useMutation(DeleteExerciseMutation);
   const [, regenerateExercise] = useMutation(RegenerateExerciseMutation);
   const { id, version, isSaved, subtopic } = exercise;
-  const isMenuOff = isSending || pending !== undefined;
+  // Not while the save button works: an edit or a regeneration returns the saved state too.
+  const isMenuOff = isSending || isToggling || pending !== undefined;
   const isSaveOff = isToggling || pending !== undefined;
 
   const close = () => {

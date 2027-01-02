@@ -96,6 +96,23 @@ describe('saving an exercise', () => {
     expect(saveButton()).toHaveAttribute('aria-disabled', 'false');
   });
 
+  it('keeps the menu off while it runs', async () => {
+    setExercises(firstQuiz);
+    const { user } = await openQuiz();
+    const release = hold('ToggleExerciseSaved');
+
+    await user.click(saveButton());
+    await user.click(menuButton());
+
+    // Its response would bring the old saved state back.
+    expect(menuButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    release();
+    await waitFor(() => {
+      expect(menuButton()).toHaveAttribute('aria-disabled', 'false');
+    });
+  });
+
   it('leaves out an exercise that was deleted elsewhere', async () => {
     setExercises(firstQuiz, secondQuiz);
     const { user } = await openQuiz();
