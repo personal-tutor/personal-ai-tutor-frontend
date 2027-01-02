@@ -174,6 +174,18 @@ describe('the result of a repetition', () => {
     expect(await screen.findByRole('heading', { name: card.question })).toBeVisible();
   });
 
+  it('keeps the result on Enter while it does not yet know what is due', async () => {
+    setExercises(card);
+    const { user } = await openRepeat(card.question);
+    server.use(api.query('DueExercises', () => delay('infinite')));
+    await rateCard(user, 'Знаю');
+    await screen.findByRole('heading', { name: 'Повторено 1 вправу' });
+
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByRole('heading', { name: 'Повторено 1 вправу' })).toBeVisible();
+  });
+
   it('shows a placeholder while it checks what is still due', async () => {
     setExercises(card);
     const { user } = await openRepeat(card.question);

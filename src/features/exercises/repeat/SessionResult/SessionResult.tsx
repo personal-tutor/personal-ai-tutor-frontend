@@ -61,7 +61,8 @@ export function SessionResult({ results, closeTo, onMore }: SessionResultProps) 
     }
   }, [isChecked]);
 
-  useKeys({ Enter: hasMore ? onMore : close });
+  // Not before the check ends: an early Enter would lose the result and «Ще 10».
+  useKeys({ Enter: isChecked ? (hasMore ? onMore : close) : undefined });
 
   const subtopics = bySubtopic(results);
   const good = subtopics.filter((subtopic) => subtopic.mistakes === 0);
