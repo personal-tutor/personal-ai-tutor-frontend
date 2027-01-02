@@ -12,6 +12,7 @@ import { SUBTOPIC_CONTEXT } from '../common/topicCache';
 import { SubtopicQuery } from '../common/topicOperations';
 import { usePolling } from '../common/usePolling';
 import { isGenerating } from './isGenerating';
+import { SubtopicChat } from './SubtopicChat/SubtopicChat';
 import { SubtopicGeneration } from './SubtopicGeneration/SubtopicGeneration';
 import { SubtopicSources } from './SubtopicSources/SubtopicSources';
 import styles from './SubtopicPage.module.css';
@@ -75,6 +76,8 @@ export function SubtopicPage() {
           </Link>
         </Suspense>
       )}
+      {/* The chat is about the material, so a subtopic without one has none. */}
+      {summary && <SubtopicChat key={`chat-${subtopic.id}`} subtopicId={subtopic.id} />}
     </div>
   );
 }

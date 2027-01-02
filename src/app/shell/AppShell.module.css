@@ -39,6 +39,11 @@
   font-size: var(--text-22);
 }
 
+.actions {
+  display: flex;
+  flex-shrink: 0;
+}
+
 .settings {
   display: grid;
   flex-shrink: 0;
@@ -59,6 +64,10 @@
   grid-area: navigation;
   border-top: 1px solid var(--color-border);
   background: var(--color-surface);
+}
+
+.side:empty {
+  display: none;
 }
 
 .content {
@@ -90,8 +99,18 @@
 }
 
 @media (--from-desktop) {
+  /* The last column is as wide as what a page puts into it, and is empty for most pages. */
   .shell {
-    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template:
+      'navigation header side' auto
+      'navigation content side' 1fr / 15rem minmax(0, 1fr) auto;
+  }
+
+  .side {
+    position: sticky;
+    top: 0;
+    grid-area: side;
+    align-self: start;
   }
 
   .content {
