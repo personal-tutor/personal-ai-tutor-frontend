@@ -1,6 +1,8 @@
 import { paths } from '@/shared/routing/paths';
 import type { ReactNode } from 'react';
 import type { RouteObject } from 'react-router';
+import { QuizPage } from '@/features/exercises/quiz/QuizPage';
+import { RepeatPage } from '@/features/exercises/repeat/RepeatPage';
 import { HealthStatus } from '@/features/health/HealthStatus';
 import { LibraryPage } from '@/features/library/LibraryPage';
 import { ProgressPage } from '@/features/progress/ProgressPage';
@@ -24,6 +26,9 @@ const sectionPages: Record<SectionPath, ReactNode> = {
 };
 
 export const routes: RouteObject[] = [
+  // Outside the shell: an exercise has no navigation, so that the screen has one task.
+  { path: paths.quizPattern, element: <QuizPage />, errorElement: <ErrorPage /> },
+  { path: paths.repeat, element: <RepeatPage />, errorElement: <ErrorPage /> },
   {
     element: <AppShell />,
     children: [

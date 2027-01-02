@@ -16,6 +16,10 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
+    "\n  fragment ShownExercise on Exercise {\n    id\n    version\n    shownAs\n    question\n    answer\n    hint\n    explanation\n    docUrl\n    isAnswered\n    options {\n      id\n      text\n      isCorrect\n    }\n    subtopic {\n      id\n      title\n      topic {\n        id\n        name\n      }\n    }\n  }\n": typeof types.ShownExerciseFragmentDoc,
+    "\n  query QuizExercises($id: ID!) {\n    subtopic(id: $id) {\n      id\n      exercises {\n        ...ShownExercise\n      }\n    }\n  }\n": typeof types.QuizExercisesDocument,
+    "\n  query RepeatExercises {\n    today {\n      exercises {\n        ...ShownExercise\n      }\n    }\n  }\n": typeof types.RepeatExercisesDocument,
+    "\n  mutation SubmitAttempt($exerciseId: ID!, $version: Int!, $response: AttemptResponse!) {\n    submitAttempt(exerciseId: $exerciseId, version: $version, response: $response) {\n      version\n    }\n  }\n": typeof types.SubmitAttemptDocument,
     "\n  query Health {\n    health {\n      status\n    }\n  }\n": typeof types.HealthDocument,
     "\n  fragment TopicCard on Topic {\n    id\n    name\n    status\n    memoryState\n    passedSubtopicCount\n    subtopicCount\n  }\n": typeof types.TopicCardFragmentDoc,
     "\n  query Topics($after: String) {\n    topics(after: $after) {\n      totalCount\n      edges {\n        node {\n          id\n          ...TopicCard\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": typeof types.TopicsDocument,
@@ -30,6 +34,10 @@ type Documents = {
     "\n  mutation RetryTopicGeneration($id: ID!) {\n    retryTopicGeneration(id: $id) {\n      id\n      status\n      generation {\n        step\n        errorCode\n      }\n    }\n  }\n": typeof types.RetryTopicGenerationDocument,
 };
 const documents: Documents = {
+    "\n  fragment ShownExercise on Exercise {\n    id\n    version\n    shownAs\n    question\n    answer\n    hint\n    explanation\n    docUrl\n    isAnswered\n    options {\n      id\n      text\n      isCorrect\n    }\n    subtopic {\n      id\n      title\n      topic {\n        id\n        name\n      }\n    }\n  }\n": types.ShownExerciseFragmentDoc,
+    "\n  query QuizExercises($id: ID!) {\n    subtopic(id: $id) {\n      id\n      exercises {\n        ...ShownExercise\n      }\n    }\n  }\n": types.QuizExercisesDocument,
+    "\n  query RepeatExercises {\n    today {\n      exercises {\n        ...ShownExercise\n      }\n    }\n  }\n": types.RepeatExercisesDocument,
+    "\n  mutation SubmitAttempt($exerciseId: ID!, $version: Int!, $response: AttemptResponse!) {\n    submitAttempt(exerciseId: $exerciseId, version: $version, response: $response) {\n      version\n    }\n  }\n": types.SubmitAttemptDocument,
     "\n  query Health {\n    health {\n      status\n    }\n  }\n": types.HealthDocument,
     "\n  fragment TopicCard on Topic {\n    id\n    name\n    status\n    memoryState\n    passedSubtopicCount\n    subtopicCount\n  }\n": types.TopicCardFragmentDoc,
     "\n  query Topics($after: String) {\n    topics(after: $after) {\n      totalCount\n      edges {\n        node {\n          id\n          ...TopicCard\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": types.TopicsDocument,
@@ -58,6 +66,22 @@ const documents: Documents = {
  */
 export function graphql(source: string): unknown;
 
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment ShownExercise on Exercise {\n    id\n    version\n    shownAs\n    question\n    answer\n    hint\n    explanation\n    docUrl\n    isAnswered\n    options {\n      id\n      text\n      isCorrect\n    }\n    subtopic {\n      id\n      title\n      topic {\n        id\n        name\n      }\n    }\n  }\n"): (typeof documents)["\n  fragment ShownExercise on Exercise {\n    id\n    version\n    shownAs\n    question\n    answer\n    hint\n    explanation\n    docUrl\n    isAnswered\n    options {\n      id\n      text\n      isCorrect\n    }\n    subtopic {\n      id\n      title\n      topic {\n        id\n        name\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query QuizExercises($id: ID!) {\n    subtopic(id: $id) {\n      id\n      exercises {\n        ...ShownExercise\n      }\n    }\n  }\n"): (typeof documents)["\n  query QuizExercises($id: ID!) {\n    subtopic(id: $id) {\n      id\n      exercises {\n        ...ShownExercise\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query RepeatExercises {\n    today {\n      exercises {\n        ...ShownExercise\n      }\n    }\n  }\n"): (typeof documents)["\n  query RepeatExercises {\n    today {\n      exercises {\n        ...ShownExercise\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation SubmitAttempt($exerciseId: ID!, $version: Int!, $response: AttemptResponse!) {\n    submitAttempt(exerciseId: $exerciseId, version: $version, response: $response) {\n      version\n    }\n  }\n"): (typeof documents)["\n  mutation SubmitAttempt($exerciseId: ID!, $version: Int!, $response: AttemptResponse!) {\n    submitAttempt(exerciseId: $exerciseId, version: $version, response: $response) {\n      version\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

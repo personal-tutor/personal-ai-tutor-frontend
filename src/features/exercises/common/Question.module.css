@@ -1,0 +1,21 @@
+.question {
+  overflow-wrap: anywhere;
+}
+
+.subtopic {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-14);
+}
+
+.text {
+  margin: 0;
+  font-size: var(--text-22);
+  line-height: 1.35;
+  white-space: pre-wrap;
+}
+
+/* The focus comes here from the code only, and a heading is not a control. */
+.text:focus {
+  outline: none;
+}

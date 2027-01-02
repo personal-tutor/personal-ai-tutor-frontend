@@ -1,0 +1,134 @@
+@import url('@/shared/styles/breakpoints.css');
+
+.options {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: calc(var(--touch-target) + var(--space-2));
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.option[aria-disabled='true'] {
+  cursor: default;
+}
+
+.right {
+  border-color: var(--color-learned);
+  background: var(--color-learned-soft);
+}
+
+.wrong {
+  border-color: var(--color-gap);
+  background: var(--color-gap-soft);
+}
+
+.text {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-14);
+  font-weight: 600;
+}
+
+.right .mark {
+  color: var(--color-learned);
+}
+
+.wrong .mark {
+  color: var(--color-gap);
+}
+
+.key,
+.keys {
+  display: none;
+}
+
+.hint {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--color-primary-soft);
+  overflow-wrap: anywhere;
+}
+
+.hint svg {
+  flex: none;
+  color: var(--color-primary);
+}
+
+.hintHeading {
+  margin: 0;
+  font-size: var(--text-16);
+}
+
+.hintText {
+  margin: var(--space-1) 0 0;
+  white-space: pre-wrap;
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+
+  /* As wide as the column, so that nothing shows beside a stuck button. */
+  margin: auto calc(-1 * var(--space-4)) 0;
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  background: var(--color-bg);
+}
+
+.hidden {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+}
+
+@media (--from-desktop) {
+  .key {
+    display: inline-grid;
+    place-items: center;
+    width: var(--space-6);
+    height: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    font-size: var(--text-14);
+  }
+
+  .keys {
+    display: block;
+    margin: 0;
+    color: var(--color-text-muted);
+    text-align: center;
+    font-size: var(--text-14);
+  }
+
+  .actions {
+    position: static;
+    margin-top: 0;
+  }
+}

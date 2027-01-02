@@ -75,6 +75,20 @@ describe('screens that are not built yet', () => {
   });
 });
 
+describe('exercise screens', () => {
+  it.each(['/topics/langgraph/subtopics/checkpointer/quiz', '/repeat'])(
+    'hide the navigation at %s',
+    async (path) => {
+      openAt(path);
+
+      // The heading of the question: the exercises are loaded.
+      expect(await screen.findByRole('heading', { level: 2 })).toBeVisible();
+      expect(screen.getByRole('link', { name: 'Закрити' })).toBeVisible();
+      expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    },
+  );
+});
+
 describe('unknown address', () => {
   it('shows a not found page with a link to the start page', () => {
     openAt('/nope');

@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
+import { resetMockExercises } from '@/mocks/exercises/exerciseHandlers';
 import { server } from '@/mocks/server';
 import { resetMockTopics } from '@/mocks/topics/topicHandlers';
 
@@ -12,6 +13,7 @@ afterEach(() => {
   cleanup();
   server.resetHandlers();
   resetMockTopics();
+  resetMockExercises();
 });
 
 afterAll(() => {

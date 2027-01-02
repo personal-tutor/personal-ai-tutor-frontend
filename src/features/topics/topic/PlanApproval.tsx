@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom';
 import { useMutation } from 'urql';
 import type { TopicQuery } from '@/gql/graphql';
 import button from '@/shared/ui/Button.module.css';
+import { webAddress } from '@/shared/web/webAddress';
 import { TOPIC_CONTEXT } from '../common/topicCache';
 import { ApprovePlanMutation, UpdatePlanMutation } from '../common/topicOperations';
 import { AddSubtopicDialog } from './AddSubtopicDialog';
@@ -22,16 +23,6 @@ import { PlanSection } from './PlanSection';
 import styles from './PlanApproval.module.css';
 
 type PlanTopic = TopicQuery['topic'];
-
-/** The address comes from a search of the AI, so only a valid web address becomes a link. */
-function webAddress(url: string | null | undefined) {
-  try {
-    const address = new URL(url ?? '');
-    return ['http:', 'https:'].includes(address.protocol) ? address : null;
-  } catch {
-    return null;
-  }
-}
 
 function sourceName({ kind, url }: PlanTopic['sources'][number]) {
   if (!url) {
