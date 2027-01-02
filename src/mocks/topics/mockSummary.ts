@@ -63,7 +63,12 @@ config:
   themeCSS: "svg { background: url(https://tracker.example.com/css.png) }"
 ---
 flowchart LR
-  E --> F
+  E["a&nbsp;b<br/>c &amp; d"] --> F
+\`\`\`
+
+\`\`\`mermaid
+sequenceDiagram
+  Alice->>Bob: два<br/>рядки & знаки
 \`\`\`
 `;
 

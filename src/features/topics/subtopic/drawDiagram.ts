@@ -27,7 +27,8 @@ function themeVariables() {
 }
 
 export interface Diagram {
-  svg: string;
+  /** The SVG as the address of an image. */
+  url: string;
   /** The width of the drawing itself, as a CSS length. */
   width: string | undefined;
 }
@@ -46,5 +47,9 @@ export async function drawDiagram(id: string, source: string): Promise<Diagram> 
   });
   const { svg } = await mermaid.render(id, source);
   const width = /viewBox="\S+ \S+ (\S+)/.exec(svg)?.[1];
-  return { svg, width: width && `${width}px` };
+  // Encoded here, so that a text which cannot be encoded fails like one which cannot be drawn.
+  return {
+    url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+    width: width && `${width}px`,
+  };
 }

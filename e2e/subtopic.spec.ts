@@ -130,7 +130,14 @@ test('a diagram loads no picture from another site', async ({ page }, testInfo) 
   const requests = requestsOf(page);
   await page.goto('/topics/langgraph/subtopics/state');
   // All must be drawn: `networkidle` does not wait for the drawing.
-  await expect(page.getByRole('region', { name: 'Діаграма' })).toHaveCount(3);
+  const pictures = page.getByRole('region', { name: 'Діаграма' }).getByRole('img');
+  await expect(pictures).toHaveCount(4);
+  // Also a label with a line break or an entity gives a picture that the browser can read.
+  for (const picture of await pictures.all()) {
+    await expect
+      .poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBeGreaterThan(0);
+  }
   await page.waitForLoadState('networkidle');
 
   expect(requests.filter((url) => url.includes('tracker.example.com'))).toEqual([]);

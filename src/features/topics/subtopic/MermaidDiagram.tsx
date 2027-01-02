@@ -63,8 +63,11 @@ export function MermaidDiagram({ source }: { source: string }) {
         {/* The SVG is made from text of the AI. As an image it runs no script and loads nothing,
             so nothing of it has to be trusted. */}
         <img
-          src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(drawing.svg)}`}
+          src={drawing.url}
           alt="Схема, її код нижче"
+          onError={() => {
+            setDrawing('failed');
+          }}
         />
       </div>
       {/* The text description of the diagram. */}

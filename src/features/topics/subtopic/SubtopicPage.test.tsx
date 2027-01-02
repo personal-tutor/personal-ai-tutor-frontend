@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import mermaid from 'mermaid';
 import { HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
@@ -167,6 +167,16 @@ describe('a generated subtopic', () => {
     );
     expect(mermaid.render).toHaveBeenCalledWith(expect.any(String), 'flowchart LR\n  A --> B');
     expect(screen.getByText('Код діаграми')).toBeVisible();
+  });
+
+  it('shows the source when the browser cannot read the picture', async () => {
+    ready(DIAGRAM);
+    const diagram = await screen.findByRole('region', { name: 'Діаграма' });
+
+    fireEvent.error(within(diagram).getByRole('img'));
+
+    expect(screen.getByText('Не вдалося показати діаграму. Ось її код:')).toBeVisible();
+    expect(screen.getByText(/A --> B/)).toBeVisible();
   });
 
   it('puts nothing of the SVG into the page, so nothing in it can run', async () => {
