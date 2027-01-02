@@ -12,7 +12,7 @@ import {
   DeleteTopicMutation,
   RestoreTopicMutation,
 } from '../common/topicOperations';
-import { useIsShown } from '../common/useIsShown';
+import { useIsShown } from '@/shared/react/useIsShown';
 import styles from './TopicMenu.module.css';
 
 interface TopicMenuProps {

@@ -4,6 +4,7 @@ import { useMutation } from 'urql';
 import { useFragment as readFragment } from '@/gql';
 import type { ShownExerciseFragment as ShownExercise, UpdateExerciseInput } from '@/gql/graphql';
 import { timedFetch } from '@/shared/api/client';
+import { useIsShown } from '@/shared/react/useIsShown';
 import button from '@/shared/ui/Button.module.css';
 import { Dialog } from '@/shared/ui/Dialog';
 import menu from '@/shared/ui/Menu.module.css';
@@ -57,6 +58,7 @@ export function ExerciseActions({
   // The form can be closed while its save runs.
   const isFormOpen = useRef(false);
   const readExercise = useReadExercise();
+  const isShown = useIsShown();
   const [, toggleSaved] = useMutation(ToggleExerciseSavedMutation);
   // Also while the exercise is read again after a failure: a second press would undo the first.
   const [isToggling, setToggling] = useState(false);
@@ -86,7 +88,12 @@ export function ExerciseActions({
     }
     // A lost response may have changed it, and a second press would change it back.
     const read = await readExercise(subtopic.id, id);
-    if (read?.current && read.current.isSaved !== isSaved) {
+    if (read && !read.current) {
+      // When the user moved on, the exercise is behind them and stays in the count.
+      if (isShown.current) {
+        onReplaced(undefined, 'Вправу видалено.');
+      }
+    } else if (read?.current && read.current.isSaved !== isSaved) {
       onSavedChange(read.current.isSaved);
     } else {
       onFailure('Не вдалося зберегти вправу. Спробуйте ще раз.');
@@ -108,8 +115,13 @@ export function ExerciseActions({
       if (read && !current) {
         onReplaced(undefined, 'Вправу видалено, зміни не збережено.');
       } else if (current && current.version !== version) {
-        // Only the response was lost when the server has what was sent.
-        if (current.version === version + 1 && hasContentOf(current, input)) {
+        // Only the response was lost when the server has what was sent. An edit that changed
+        // nothing proves it not: a saved answer raises the version too, and must not be resent.
+        const isApplied =
+          current.version === version + 1 &&
+          hasContentOf(current, input) &&
+          !hasContentOf(exercise, input);
+        if (isApplied) {
           close();
           onEdited(current);
         } else {

@@ -96,6 +96,17 @@ describe('saving an exercise', () => {
     expect(saveButton()).toHaveAttribute('aria-disabled', 'false');
   });
 
+  it('leaves out an exercise that was deleted elsewhere', async () => {
+    setExercises(firstQuiz, secondQuiz);
+    const { user } = await openQuiz();
+    setExercises(secondQuiz);
+
+    await user.click(saveButton());
+
+    expect(await screen.findByRole('heading', { name: secondQuiz.question })).toBeVisible();
+    expect(screen.getByRole('alert')).toHaveTextContent('Вправу видалено.');
+  });
+
   it('does not show a late failure on the next exercise', async () => {
     setExercises(firstQuiz, secondQuiz);
     const { user } = await openQuiz();
@@ -414,6 +425,34 @@ describe('editing an exercise', () => {
 
     expect(await screen.findByRole('heading', { name: 'Нове запитання?' })).toBeVisible();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('does not count one showing twice after a lost answer and an unchanged edit', async () => {
+    setExercises(firstQuiz);
+    const { user } = await openQuiz();
+    // Saved on the server, and neither the response nor the read after it arrives.
+    server.use(
+      api.mutation(
+        'SubmitAttempt',
+        () => {
+          setExercises({ ...firstQuiz, version: 2, isAnswered: true });
+          return HttpResponse.error();
+        },
+        { once: true },
+      ),
+      api.query('QuizExercises', () => HttpResponse.error(), { once: true }),
+    );
+    await user.click(option('Правильний'));
+    await screen.findByRole('alert');
+
+    await choose(user, 'Редагувати');
+    await submitForm(user);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(screen.queryByRole('button', { name: 'Спробувати ще раз' })).not.toBeInTheDocument();
+    expect(mockAttempts()).toEqual([]);
   });
 
   it('is left without a change by the cancel button', async () => {
